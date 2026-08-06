@@ -123,9 +123,9 @@ meaningful.
 
 ## 11.4 Maintenance
 
-- **`12-glossary.md` is the naming authority.** A new noun in a spec or a new exported
+- **`CONTEXT.md` is the naming authority.** A new noun in a spec or a new exported
   symbol in `core/` lands there in the same change.
-- **`13-decisions.md` is append-only.** A reversal is a new record superseding an old
+- **`docs/adr/` is append-only.** A reversal is a new record superseding an old
   one, never an edit.
 - **The format is the asset.** Any change to `core/schema` or `codec/keyOrder` is a
   format change requiring a `version` bump, a migration, and new golden files.

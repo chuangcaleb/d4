@@ -1,4 +1,13 @@
-# 12 — Glossary
+# CONTEXT
+
+Web app for authoring and rendering narrative structure diagrams. Two kinds in v1: Theme
+Map and Plot Structure. Each diagram is one portable document carrying its structure,
+presentation, and content together.
+
+Decision records referenced as `DR-NNN` throughout the specs live at
+`docs/adr/NNNN-*.md` — `DR-007` is `docs/adr/0007-*.md`.
+
+## Glossary
 
 **Single source of truth for naming.** Every term is defined here exactly once. Other
 specs explain terms in depth; none redefine them.

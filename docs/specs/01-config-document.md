@@ -6,6 +6,7 @@ DR-007, DR-019.
 ## 1.1 Top level
 
 ```yaml
+# yaml-language-server: $schema=<schema-url>/v1/d4.schema.json   # DR-030
 version: 1                    # format version, integer, required
 kind: theme-map               # theme-map | plot-structure, required
 meta:
@@ -29,6 +30,7 @@ data:                         # what it says               — 02 / 03
 
 | Key | Rule |
 |-----|------|
+| `$schema` | Optional. URL of the published JSON Schema (DR-030). Never `UNKNOWN_TOP_KEY`; preserved on round-trip |
 | `version` | Bump only on breaking change. Greater than supported → refuse import, show version, offer read-only raw view |
 | `kind` | Discriminator. Selects the Zod schema and the renderer |
 | `meta` | All fields optional. `locale` drives segmentation, collation, number formatting |
@@ -38,6 +40,19 @@ data:                         # what it says               — 02 / 03
 | `data` | Optional. Unknown keys inside → **error** |
 
 Unknown top-level keys are a warning and are preserved on round-trip.
+
+### Editor validation
+
+The published JSON Schema (DR-030) gives any editor the shape and the vocabulary: required
+keys, enums, coordinate bounds, count caps. YAML documents carry the
+`# yaml-language-server: $schema=` header, JSON documents a `$schema` property, and both
+then validate with no editor configuration.
+
+The schema is deliberately **more permissive** than this app: it permits unknown top-level
+and `view` keys, does not constrain `view` dimensions (the app clamps, a schema can only
+reject), and omits text maxima (measured in text units, which `maxLength` cannot count).
+Everything cross-field — tiling, references, collisions, `integrity` — has no JSON Schema
+expression at all. A file can satisfy the schema and still carry errors here.
 
 There is no document `id` — the local store keys documents itself (DR-007).
 
@@ -112,8 +127,10 @@ Deterministic, so git diffs stay minimal and the YAML reads well in markdown.
 
 1. Key order **fixed** by spec, then frame declaration order for entries. Never
    alphabetical, never insertion order. Top level:
-   `version, kind, meta, integrity, frame, view, data`.
-2. 2-space indent, no tabs, no document start marker.
+   `$schema, version, kind, meta, integrity, frame, view, data`.
+2. 2-space indent, no tabs, no document start marker. One leading comment, the
+   `# yaml-language-server: $schema=` header, so an exported file validates in an editor
+   on open (DR-030). The only comment ever emitted.
 3. Scalars unquoted unless YAML requires it. Double quotes when needed, never single.
 4. `body` as a folded block scalar `>-` when over 60 units or containing a newline.
 5. Empty optional fields **omitted**, never emitted as `null`.

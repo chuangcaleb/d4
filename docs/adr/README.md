@@ -42,3 +42,4 @@ Format: **Context** (the forcing question) · **Decision** · **Rejected** ·
 | [DR-027](0027-toolchain-is-a-separate-dependency-budget.md) | The eight-dependency budget is runtime-only. The toolchain is budgeted separately |
 | [DR-028](0028-axis-direction-render-flag-and-project-wrapper-removed.md) | `axis.direction`, the per-entry `render` flag, and the project wrapper are removed from v1 |
 | [DR-029](0029-zod-is-the-single-shape-declaration.md) | Zod schemas are the single shape declaration. Format types are `z.infer` |
+| [DR-030](0030-published-json-schema-generated-from-zod.md) | A JSON Schema is published, generated from Zod, so editors validate documents inline |

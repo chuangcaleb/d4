@@ -66,7 +66,7 @@ nowhere to point is an error nobody will find.
 | `UNSAFE_YAML_FEATURE` | error | Anchor, alias, merge key, or custom tag |
 | `SIZE_EXCEEDED` | error | Byte or count cap breached (`07`) |
 | `INTEGRITY_MISMATCH` | warning | `integrity` counts disagree with actual |
-| `UNKNOWN_TOP_KEY` | warning | Unrecognised top-level key; preserved |
+| `UNKNOWN_TOP_KEY` | warning | Unrecognised top-level key; preserved. Never fires on `$schema` (DR-030) |
 | `VIEW_UNKNOWN_KEY` | warning | Unrecognised key in `view`; dropped |
 | `VIEW_VALUE_CLAMPED` | warning | `view` dimension outside range; clamped |
 
@@ -121,6 +121,17 @@ Only maxima are enforced. Values in `07 §7.1`.
 | `POINT_OUT_OF_AXIS` | error | Resolved position outside `[0,1]` |
 | `POINT_COINCIDENT` | info | Two or more points at the same position |
 | `AXIS_TICK_INVALID` | error | Tick outside `[0,1]`, or more than `LIMITS.axisTicks` |
+
+### Mirrored by the published schema
+
+These have a JSON Schema equivalent, so an editor reports them before the file reaches this
+app (DR-030): `VERSION_UNSUPPORTED`, `KIND_UNKNOWN`, `KEY_INVALID`, `INTERVAL_RANGE_INVALID`
+(bounds only, not `start >= end`), `AXIS_TICK_INVALID`, and the count caps of
+`SIZE_EXCEEDED`. Enum-valued `view` and `frame` fields are covered the same way.
+
+Everything else in `4.3` is cross-field or cross-collection and has no JSON Schema
+expression. The two validators are not redundant and the schema is not a subset check —
+`4.4` is why.
 
 ## 4.4 Making breakage obvious
 

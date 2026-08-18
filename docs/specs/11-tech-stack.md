@@ -63,6 +63,8 @@ src/
       themeMap.ts
       plot.ts
       document.ts          discriminated union on `kind`; exports the inferred types
+      jsonSchema.ts        z.toJSONSchema emit — the published artifact (DR-030)
+      d4.schema.json       generated, committed, diffed in CI
     text/
       units.ts             textUnits, NFC normalization
       segment.ts           grapheme + word segmentation wrappers

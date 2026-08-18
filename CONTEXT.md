@@ -29,6 +29,7 @@ Renaming any of these is a format break requiring a `version` bump (`11 §11.4`)
 | **version** | `version` | — | Format version integer. Not a document identity — there is no document id (DR-007) |
 | **meta** | `meta` | `Meta` | Title, author, locale, notes, timestamps |
 | **integrity** | `integrity` | `Integrity` | Optional self-asserted counts. Catches truncation |
+| **project wrapper** | `documents` | `ProjectFile` | `kind: project`. Holds several documents in one file. Never required for portability (`01 §1.5`) |
 | **key** | `key` | `EntryKey` | An entry's identifier, and its drawn name when it has no label. Grammar in `01 §1.3` |
 | **label** | `label` | — | Optional. **Always** overrides `key` for display (DR-004) |
 | **name** | — | — | The drawn string: `label ?? key`. Not a stored field |

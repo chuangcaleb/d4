@@ -16,8 +16,35 @@ Trendiness is not one. Exclusions and their reasons: DR-025, DR-020, DR-021.
 | `@mdx-js/rollup` | dev dependency. Compiles the five docs pages at build time |
 | `vitest` | tests, shares Vite config |
 
-That is the whole list. Pin exact versions; audit the lockfile in CI. A client-side app
-that parses third-party pasted content has real supply-chain exposure.
+That is the whole runtime list — everything that ships in the bundle. Pin exact versions;
+audit the lockfile in CI. A client-side app that parses third-party pasted content has
+real supply-chain exposure.
+
+## 11.1a Toolchain (dev dependencies)
+
+Never bundled, so judged on a different budget from `11.1` (DR-027). Still pinned, still
+audited.
+
+| Package | Why |
+|---------|-----|
+| `pnpm` | Package manager, pinned via `packageManager`. Strict node_modules catches phantom dependencies, which is what keeps `core/` importable from Node and a worker |
+| `eslint` + `typescript-eslint` | Flat config, type-aware. `react/no-danger` and the import-boundary rules of `11.2` are ESLint rules |
+| `prettier` | Formatting. Not ESLint's job |
+| `stylelint` + `stylelint-config-standard` | The logical-properties rule (`11.2`) |
+| `fast-check` | Property tests: round-trip idempotence, random tilings (`11.3`) |
+| `@playwright/test` | Golden images from Phase 2, plus `@axe-core/playwright` for the per-surface a11y pass |
+| `lint-staged` + `simple-git-hooks` | Pre-commit format and lint on changed files. Two tiny packages, no daemon |
+
+TypeScript is pinned to the **6.x** line: `typescript-eslint` does not support the TS 7
+API, and type-aware lint is what enforces `§11.2`. Move to 7 when it does.
+
+Node: latest LTS, pinned in `package.json` `engines` and in CI. CI is GitHub Actions:
+typecheck, lint, stylelint, test, `pnpm audit`, build. Hosting is not decided and Phase 0
+does not need it.
+
+Biome was the runner-up for lint plus format in one binary and was rejected — the rules
+`11.2` names are ESLint and stylelint rules, and Biome's CSS coverage does not reach the
+logical-properties one (DR-027).
 
 Excluded by decision: graph/flow libraries, `d3`, chart libraries, `html-to-image`,
 CSS-in-JS, form libraries, i18n frameworks, state libraries, `lodash`, date libraries,
@@ -98,7 +125,9 @@ src/
   `window`, no clock, no randomness. This is what makes golden tests and export fidelity
   possible.
 - `LIMITS` is imported, never inlined. No magic numbers in validators or renderers.
-- No `String.length` on user text — custom lint rule, error severity.
+- Text units (`08 §8.1`, DR-015) are an application rule, not a lint rule: every
+  counter, limit check, and diagnostic goes through `textUnits()`. A mechanical guard
+  against `.length` on user text is a convenience, not the enforcement.
 - No `left`/`right`/`margin-left` in layout CSS — stylelint logical-properties rule.
 - `react/no-danger` as an error, no exceptions.
 

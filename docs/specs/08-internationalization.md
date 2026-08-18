@@ -2,7 +2,8 @@
 
 ## 8.1 Text units
 
-Rationale in DR-015. `String.length` is banned on user text — lint rule.
+Rationale in DR-015. `String.length` is never used on user text: every length the app
+counts, limits, or reports is a text unit (`11 §11.2`).
 
 ```ts
 const CJK_WIDE = /^[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}\u3000-\u303F\uFF00-\uFF60\uFFE0-\uFFE6]/u;

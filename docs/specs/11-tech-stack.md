@@ -35,6 +35,9 @@ audited.
 | `@playwright/test` | Golden images from Phase 2, plus `@axe-core/playwright` for the per-surface a11y pass |
 | `lint-staged` + `simple-git-hooks` | Pre-commit format and lint on changed files. Two tiny packages, no daemon |
 
+TypeScript is pinned to the **6.x** line: `typescript-eslint` does not support the TS 7
+API, and type-aware lint is what enforces `§11.2`. Move to 7 when it does.
+
 Node: latest LTS, pinned in `package.json` `engines` and in CI. CI is GitHub Actions:
 typecheck, lint, stylelint, test, `pnpm audit`, build. Hosting is not decided and Phase 0
 does not need it.

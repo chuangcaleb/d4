@@ -125,10 +125,9 @@ src/
   `window`, no clock, no randomness. This is what makes golden tests and export fidelity
   possible.
 - `LIMITS` is imported, never inlined. No magic numbers in validators or renderers.
-- **User text is measured in text units, never `String.length`** (DR-015). This is an
-  application rule, not a lint rule: every counter, limit check, and diagnostic goes
-  through `textUnits()`. A mechanical guard against `.length` on user text is a
-  convenience, not the enforcement.
+- Text units (`08 §8.1`, DR-015) are an application rule, not a lint rule: every
+  counter, limit check, and diagnostic goes through `textUnits()`. A mechanical guard
+  against `.length` on user text is a convenience, not the enforcement.
 - No `left`/`right`/`margin-left` in layout CSS — stylelint logical-properties rule.
 - `react/no-danger` as an error, no exceptions.
 

@@ -1,4 +1,4 @@
-# dramagram
+# d4 — data-driven drama diagrams
 
 Web app for authoring and rendering narrative structure diagrams — Theme Map and Plot
 Structure in v1. Pre-implementation: the specs in `docs/specs/` are complete, the code is

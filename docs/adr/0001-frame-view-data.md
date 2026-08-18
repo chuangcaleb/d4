@@ -16,4 +16,4 @@ semantic. `structure` — "Plot Structure" is a diagram kind. `armature` was the
 and is exactly right, but obscure.
 
 **Consequences.** Never use `frame` for anything animation-related; use `keyframe` or
-`tick`. `schema`, `template`, and `layout` are reserved words (`12 §12.6`).
+`tick`. `schema`, `template`, and `layout` are reserved words (`CONTEXT.md §12.6`).

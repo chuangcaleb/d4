@@ -39,3 +39,4 @@ Format: **Context** (the forcing question) · **Decision** · **Rejected** ·
 | [DR-024](0024-phase-1-ships-without-a-renderer.md) | Phase 1 ships without a renderer |
 | [DR-025](0025-deliberate-dependency-exclusions.md) | Eight dependencies. Everything else excluded with a reason |
 | [DR-026](0026-no-network-requests-from-a-config-document.md) | A config document can never cause a network request |
+| [DR-027](0027-toolchain-is-a-separate-dependency-budget.md) | The eight-dependency budget is runtime-only. The toolchain is budgeted separately |

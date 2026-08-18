@@ -1,4 +1,4 @@
-# Narrative Diagrams — Spec Index
+# d4 — Spec Index
 
 Web app for authoring and rendering narrative structure diagrams. Two kinds in v1:
 **Theme Map** and **Plot Structure**. Each diagram is one portable document carrying its

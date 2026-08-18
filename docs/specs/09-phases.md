@@ -13,8 +13,11 @@ A phase is not done until its exit criteria pass.
 Headless library with tests. Runs in Node; canvas metrics stubbed.
 
 **Scope**
+- Repo scaffolding: pnpm, TypeScript strict, Vite, Vitest, ESLint, Prettier, stylelint,
+  GitHub Actions CI (`11 §11.1a`).
 - `Document` types for both kinds, TypeScript strict.
-- Zod schemas discriminated on `kind`, for all three groups.
+- Zod schemas discriminated on `kind`, for all three groups, including the `project`
+  wrapper (`01 §1.5`) and its `projectDocuments` limit.
 - `view` schema with per-kind defaults, merge-over-defaults, unknown-key dropping.
 - `LIMITS` as single source of truth (`07 §7.1`).
 - `textUnits`, grapheme segmentation, script weighting (`08 §8.1`).
@@ -38,7 +41,11 @@ Headless library with tests. Runs in Node; canvas metrics stubbed.
 - `textUnits` matches hand-computed values for all `08 §8.8` fixtures.
 - Malicious suite rejected: billion-laughs, deep nesting, `__proto__`, duplicate keys,
   case-fold duplicate keys, 300MB paste, single-line 100MB document.
-- Zero `String.length` on user text — lint rule.
+- Every user-text length in `core/` comes from `textUnits()`; no code path measures user
+  text with `String.length` (`11 §11.2`).
+- A `project` file parses to a list of documents; exporting one strips the wrapper;
+  21 documents is an error.
+- CI runs green from a clean clone: typecheck, lint, stylelint, test, `pnpm audit`.
 
 ---
 

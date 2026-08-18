@@ -36,6 +36,11 @@ export default defineConfig(
     },
   },
   {
+    // House style is `type`, not `interface`: the format's types are unions,
+    // intersections, and `z.infer` aliases, none of which an interface expresses.
+    rules: { '@typescript-eslint/consistent-type-definitions': 'off' },
+  },
+  {
     files: ['src/**/*.{ts,tsx}'],
     languageOptions: { globals: globals.browser },
     plugins: { react, 'react-hooks': reactHooks },

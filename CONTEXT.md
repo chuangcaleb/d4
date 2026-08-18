@@ -36,8 +36,12 @@ Renaming any of these is a format break requiring a `version` bump (`11 §11.4`)
 | **description** | `description` | — | Frame-authored authoring guidance. Form help text, never drawn |
 | **title** | `title` | — | User content, drawn on the diagram |
 | **body** | `body` | — | User content, **never** drawn on the diagram |
-| **empty-entry policy** | `emptyEntries` | — | `ghost` (draw faintly, default) \| `hide`. A `view` field: the entry exists either way |
+| **empty-entry policy** | `emptyEntries` | `EmptyEntryPolicy` | `ghost` (draw faintly, default) \| `hide`. A `view` field: the entry exists either way |
 | **render flag** | `render` | — | Per-entry boolean. `false` = never drawn, data or not. Distinct from `emptyEntries` |
+| **frame entry** | — | `FrameEntry` | The fields every slot, interval, and point shares (`01 §1.3`) |
+| **data entry** | — | `DataEntry` | One entry's `title` and `body`. Both optional; an empty entry is legal |
+| **unknown keys** | — | `UnknownKeys` | Unknown top-level keys. A warning, preserved verbatim so a round-trip loses nothing |
+| **parsed file** | — | `ParsedFile` | What the parser may return: a document or a project wrapper |
 
 ## 12.2 Theme Map
 
@@ -48,7 +52,7 @@ Renaming any of these is a format break requiring a `version` bump (`11 §11.4`)
 | **slot type** | `slotTypes` | `SlotType` | Reusable visual and semantic category. Optional |
 | **link** | `links[]` | `Link` | A relation line between two slots, by key, never coordinate (DR-008) |
 | **relation** | `relation` | — | Free-text token naming what a link means. Used as the line label |
-| **grid** | `grid` | — | `cols` × `rows` bounds. Sparse; empty cells render as nothing |
+| **grid** | `grid` | `Grid` | `cols` × `rows` bounds. Sparse; empty cells render as nothing |
 | **ghost** | — | — | Render state of an entry with no data: dashed border, reduced opacity |
 
 ## 12.3 Plot Structure
@@ -64,7 +68,7 @@ Renaming any of these is a format break requiring a `version` bump (`11 §11.4`)
 | **position expression** | `at` | `PositionExpr` | `0.375` \| `{after: k}` \| `{before: k}` \| `{center: k}` |
 | **resolved position** | — | `resolvedAt` | What a position expression evaluates to. The only thing renderers read |
 | **track** | — | `Track` | One interval set's band, stacked away from the axis |
-| **point rail** | `pointRail` | — | Which side of the axis point labels occupy |
+| **point rail** | `pointRail` | `PointRail` | Which side of the axis point labels occupy |
 | **lane** | — | `Lane` | One row of the point rail, assigned greedily to avoid overlap |
 
 ## 12.4 Rendering and validation
@@ -82,6 +86,7 @@ Renaming any of these is a format break requiring a `version` bump (`11 §11.4`)
 | **label density** | `labelDensity` | Ladder: `full` → `short` → `markers` → `markers+legend` |
 | **kinsoku** | — | CJK rules for which characters may not begin or end a line |
 | **canonical serialization** | `serialize()` | Deterministic emit with fixed key order |
+| **validation result** | `ValidationResult` | What the pipeline returns: the document it could build, plus every diagnostic |
 
 ## 12.5 UI
 

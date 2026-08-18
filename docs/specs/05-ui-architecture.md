@@ -38,7 +38,7 @@ Collapsible sections mirroring the frame object, advanced blocks collapsed:
 
 ```
 ▸ Document              title, author, locale, notes
-▾ Grid / Axis           (kind-dependent; direction and ticks, not tickFormat)
+▾ Grid / Axis           (kind-dependent; ticks, not tickFormat)
 ▾ Slots / Interval sets      ← primary work area
 ▸ Links / Points
 ▸ Slot types / Colors

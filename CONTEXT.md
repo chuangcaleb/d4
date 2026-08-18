@@ -20,16 +20,15 @@ symbol, is added here in the same change.
 Renaming any of these is a format break requiring a `version` bump (`11 §11.4`).
 
 | Term | YAML key | Code | Definition |
-|------|----------|------|------------|
+| ------ | ---------- | ------ | ------------ |
 | **document** | — | `Document` | One complete portable config. One document = one diagram. Carries `frame`, `view`, `data` |
 | **frame** | `frame` | `Frame` | What the diagram **asserts**. Slot metadata only, never content (DR-002) |
 | **view** | `view` | `View` | How the diagram is **drawn**. Optional, fully defaulted, keyed by nothing. Can never change an assertion (DR-003) |
 | **data** | `data` | `Data` | What the diagram **says**, keyed by frame key |
-| **kind** | `kind` | `DiagramKind` | Discriminator. `theme-map` \| `plot-structure` \| `project` |
+| **kind** | `kind` | `DiagramKind` | Discriminator. `theme-map` \| `plot-structure` |
 | **version** | `version` | — | Format version integer. Not a document identity — there is no document id (DR-007) |
 | **meta** | `meta` | `Meta` | Title, author, locale, notes, timestamps |
 | **integrity** | `integrity` | `Integrity` | Optional self-asserted counts. Catches truncation |
-| **project wrapper** | `documents` | `ProjectFile` | `kind: project`. Holds several documents in one file. Never required for portability (`01 §1.5`) |
 | **key** | `key` | `EntryKey` | An entry's identifier, and its drawn name when it has no label. Grammar in `01 §1.3` |
 | **label** | `label` | — | Optional. **Always** overrides `key` for display (DR-004) |
 | **name** | — | — | The drawn string: `label ?? key`. Not a stored field |
@@ -37,16 +36,14 @@ Renaming any of these is a format break requiring a `version` bump (`11 §11.4`)
 | **title** | `title` | — | User content, drawn on the diagram |
 | **body** | `body` | — | User content, **never** drawn on the diagram |
 | **empty-entry policy** | `emptyEntries` | `EmptyEntryPolicy` | `ghost` (draw faintly, default) \| `hide`. A `view` field: the entry exists either way |
-| **render flag** | `render` | — | Per-entry boolean. `false` = never drawn, data or not. Distinct from `emptyEntries` |
 | **frame entry** | — | `FrameEntry` | The fields every slot, interval, and point shares (`01 §1.3`) |
 | **data entry** | — | `DataEntry` | One entry's `title` and `body`. Both optional; an empty entry is legal |
 | **unknown keys** | — | `UnknownKeys` | Unknown top-level keys. A warning, preserved verbatim so a round-trip loses nothing |
-| **parsed file** | — | `ParsedFile` | What the parser may return: a document or a project wrapper |
 
 ## 12.2 Theme Map
 
 | Term | YAML key | Code | Definition |
-|------|----------|------|------------|
+| ------ | ---------- | ------ | ------------ |
 | **Theme Map** | `theme-map` | `ThemeMapDocument` | Grid of positioned slots plus relation lines |
 | **slot** | `slots[]` | `Slot` | A named position in the grid. Carries `at: [col, row]` |
 | **slot type** | `slotTypes` | `SlotType` | Reusable visual and semantic category. Optional |
@@ -58,9 +55,9 @@ Renaming any of these is a format break requiring a `version` bump (`11 §11.4`)
 ## 12.3 Plot Structure
 
 | Term | YAML key | Code | Definition |
-|------|----------|------|------------|
+| ------ | ---------- | ------ | ------------ |
 | **Plot Structure** | `plot-structure` | `PlotDocument` | A normalized axis carrying interval sets and points |
-| **plot axis** | `axis` | `Axis` | The normalized `0 → 1` line everything is positioned on |
+| **plot axis** | `axis` | `Axis` | The normalized `0 → 1` line everything is positioned on. Carries `ticks` only (DR-028) |
 | **interval set** | `intervalSets[]` | `IntervalSet` | A named collection of intervals partitioning the axis |
 | **interval** | `intervals[]` | `Interval` | One span, `range: [start, end]` |
 | **point** | `points[]` | `Point` | One position. Literal decimal or symbolic |
@@ -74,7 +71,7 @@ Renaming any of these is a format break requiring a `version` bump (`11 §11.4`)
 ## 12.4 Rendering and validation
 
 | Term | Code | Definition |
-|------|------|------------|
+| ------ | ------ | ------------ |
 | **layout** | `ThemeMapLayout`, `PlotLayout` | Absolute geometry from a pure function of `(document, metrics, orientation)` |
 | **text unit** | `textUnits()` | Script-weighted length. CJK grapheme = 2, else 1 (DR-015) |
 | **recommended** | `LIMITS.text.*.recommended` | Advisory length shown in the counter. Produces **no diagnostic** (DR-006) |
@@ -91,7 +88,7 @@ Renaming any of these is a format break requiring a `version` bump (`11 §11.4`)
 ## 12.5 UI
 
 | Term | Definition |
-|------|------------|
+| ------ | ------------ |
 | **surface** | One of three: Frame editor, Data editor, Diagram |
 | **view panel** | Presentation controls on the Diagram surface. Edits `view` (`05 §5.4`) |
 | **generated form** | The data form derived from the frame, never hand-authored |
@@ -104,7 +101,7 @@ Renaming any of these is a format break requiring a `version` bump (`11 §11.4`)
 ## 12.6 Reserved and forbidden
 
 | Name | Status |
-|------|--------|
+| ------ | -------- |
 | `schema` | **Reserved for Zod schemas only.** The shape-definition group is `frame` (DR-001) |
 | `style` | **Reserved** for the roadmap's per-entry override map. Not a synonym for `view` |
 | `layout` | **Reserved for computed geometry.** Authored presentation is `view` |
@@ -118,13 +115,16 @@ Renaming any of these is a format break requiring a `version` bump (`11 §11.4`)
 | `story` | **Retired.** Former name for the Plot Structure kind |
 | `narrative` (as a key) | **Retired.** The version key is `version` (DR-007) |
 | `id` (on a document) | **Retired.** Storage identity is the local store's concern (DR-007) |
+| `render` (per-entry flag) | **Retired.** An entry nobody wants drawn is an entry nobody should declare (DR-028) |
+| `axis.direction` | **Retired.** v1 has no axis reversal (DR-028) |
+| `project` (as a `kind`) | **Retired.** No project wrapper in v1 (DR-028) |
 
 ## 12.7 Rename log
 
 Format-affecting renames, so old exports and old conversations stay decodable.
 
 | Date | From | To | Notes |
-|------|------|----|-------|
+| ------ | ------ | ---- | ------- |
 | 2026-07-31 | `typedef` | `frame` | Format key |
 | 2026-07-31 | Story Structure / `story-structure` | Plot Structure / `plot-structure` | Kind name and value; `layoutStory`→`layoutPlot`, `StoryDocument`→`PlotDocument`, `StorySvg`→`PlotSvg`, `schema/story.ts`→`plot.ts`, "story axis"→"plot axis" |
 | 2026-07-31 | `frame.layout` | `view` (top level) | Presentation hoisted to a third group. `axis.tickFormat` moved; `axis.direction`/`.ticks` stayed. Per-entry `color`/`icon` stayed |
@@ -132,6 +132,9 @@ Format-affecting renames, so old exports and old conversations stay decodable.
 | 2026-07-31 | `narrative` | `version` | Version key. `narrativeProject` folded into `kind: project` |
 | 2026-07-31 | `id` | *(removed)* | Storage identity moved to the local store |
 | 2026-07-31 | soft/hard limits | recommended/max | `recommended` is advisory only; all `*_OVER_SOFT` codes deleted |
+| 2026-08-18 | `axis.direction` | *(removed)* | No axis reversal in v1 (DR-028) |
+| 2026-08-18 | `render` | *(removed)* | Per-entry render flag dropped; delete the entry instead (DR-028) |
+| 2026-08-18 | `kind: project` | *(removed)* | Project wrapper dropped; `documents`, `ProjectFile`, `projectDocuments` with it (DR-028) |
 
 All pre-implementation — no migrations needed. Any rename after Phase 0 ships requires a
 `version` bump, a migration function, and new golden files.

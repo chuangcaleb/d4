@@ -16,12 +16,11 @@ Headless library with tests. Runs in Node; canvas metrics stubbed.
 - Repo scaffolding: pnpm, TypeScript strict, Vite, Vitest, ESLint, Prettier, stylelint,
   GitHub Actions CI (`11 §11.1a`).
 - `Document` types for both kinds, TypeScript strict.
-- Zod schemas discriminated on `kind`, for all three groups, including the `project`
-  wrapper (`01 §1.5`) and its `projectDocuments` limit.
+- Schemas discriminated on `kind`, for all three groups.
 - `view` schema with per-kind defaults, merge-over-defaults, unknown-key dropping.
 - `LIMITS` as single source of truth (`07 §7.1`).
 - `textUnits`, grapheme segmentation, script weighting (`08 §8.1`).
-- Canonical YAML serializer/deserializer with fixed key order (`01 §1.6`); JSON codec
+- Canonical YAML serializer/deserializer with fixed key order (`01 §1.5`); JSON codec
   sharing it.
 - Safe-parse layer: YAML options, unsafe-feature scan, prototype-pollution guard, depth
   limit, size gate (`07 §7.2`–§7.3).
@@ -43,8 +42,6 @@ Headless library with tests. Runs in Node; canvas metrics stubbed.
   case-fold duplicate keys, 300MB paste, single-line 100MB document.
 - Every user-text length in `core/` comes from `textUnits()`; no code path measures user
   text with `String.length` (`11 §11.2`).
-- A `project` file parses to a list of documents; exporting one strips the wrapper;
-  21 documents is an error.
 - CI runs green from a clean clone: typecheck, lint, stylelint, test, `pnpm audit`.
 
 ---
@@ -88,7 +85,7 @@ A fully usable authoring tool that cannot yet draw (DR-024).
 - SVG renderer: slots, link geometry with rect clipping, relation labels, markers, ghost
   placeholders, body indicators.
 - Three `textOverflow` modes with row-height growth for `wrap`.
-- `emptyEntries` ghost and hide; per-entry `render: false`.
+- `emptyEntries` ghost and hide.
 - Error marks: ghosted slots, red-X link stubs, error ribbon.
 - Body popover from the diagram.
 - View panel on the Diagram surface with reset-to-defaults (`05 §5.4`). Ships with the
@@ -110,7 +107,7 @@ A fully usable authoring tool that cannot yet draw (DR-024).
 
 **Scope**
 - Pure `layoutPlot`, horizontal path.
-- Axis, ticks, `tickFormat`, `axis.direction` mirroring.
+- Axis, ticks, `tickFormat`.
 - Stacked interval tracks; `pointRail` leading and trailing.
 - Point rail, tick marks, leader lines, greedy lane assignment.
 - Coincident point stacking with count badges.

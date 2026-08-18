@@ -86,9 +86,6 @@ declares, which is why it is `view`.
 Under `hide`, links to a hidden slot are hidden too, and the accessible table (`05
 §5.9`) still lists the slot — hiding is a drawing decision, never a deletion.
 
-Distinct from per-slot `render: false` (`01 §1.3`), which suppresses one specific slot
-regardless of whether it has data.
-
 ## 2.3 Data
 
 ```yaml

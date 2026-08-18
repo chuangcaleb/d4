@@ -65,11 +65,11 @@ and nothing complains.
 |---------|-----------|
 | **UI chrome** | Mirrors with locale. CSS logical properties throughout, never `left`/`right` |
 | **Text runs** | Every user-content node gets `dir="auto"`, so an Arabic title in an English UI lays out correctly |
-| **Plot time axis** | Controlled **only** by `frame.axis.direction`, default `ltr`. Never inferred from UI locale |
+| **Plot time axis** | Always runs `0 → 1` in the reading direction of the axis labels. Never inferred from UI locale |
 
-Whether narrative time runs right-to-left for an RTL reader is an authorial choice, not
-a locale fact. Silently flipping a diagram when the interface language changes would be
-alarming — hence an explicit frame field with a visible toggle.
+The axis is not flipped by the UI locale: silently reversing a diagram when the interface
+language changes would be alarming, and whether narrative time reads right-to-left is an
+authorial question v1 does not answer (DR-028).
 
 In SVG, `dir` is not reliably honoured. Bidi runs are resolved during the wrap step into
 pre-ordered display strings, with `text-anchor` set from each run's resolved base

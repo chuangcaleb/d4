@@ -14,7 +14,6 @@ export const LIMITS = {
   docLines: 20_000,             // pre-parse scan — §7.2
   docLineBytes: 65_536,         // any single line, pre-parse scan — §7.2
   parseDepth: 12,               // maximum nesting — §7.3
-  projectDocuments: 20,
 
   // text, in TEXT UNITS (08), never characters.
   // `recommended` is advisory UI only and produces NO diagnostic (13 DR-006).

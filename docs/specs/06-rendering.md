@@ -70,7 +70,6 @@ Text never sits under a line.
 
 ```
 x(t) = padding + t * axisLength                 // t ∈ [0,1]
-x(t) = padding + (1 - t) * axisLength           // axis.direction: rtl
 
 bandOffset(i) = axisY + railDirection * (axisGap + Σ_{j<i}(trackHeight + trackGap))
 ```

@@ -28,6 +28,7 @@ Renaming any of these is a format break requiring a `version` bump (`11 §11.4`)
 | **view** | `view` | `View` | How the diagram is **drawn**. Optional, fully defaulted, keyed by nothing. Can never change an assertion (DR-003) |
 | **data** | `data` | `Data` | What the diagram **says**, keyed by frame key |
 | **kind** | `kind` | `DiagramKind` | Discriminator. `theme-map` \| `plot-structure` |
+| **published schema** | `$schema` | — | URL of the generated JSON Schema. Optional, preserved, never `UNKNOWN_TOP_KEY` (DR-030) |
 | **version** | `version` | — | Format version integer. Not a document identity — there is no document id (DR-007) |
 | **meta** | `meta` | `Meta` | Title, author, locale, notes, timestamps |
 | **integrity** | `integrity` | `Integrity` | Optional self-asserted counts. Catches truncation |
@@ -102,7 +103,7 @@ Renaming any of these is a format break requiring a `version` bump (`11 §11.4`)
 
 | Name | Status |
 | ------ | -------- |
-| `schema` | **Reserved for Zod schemas only.** The shape-definition group is `frame` (DR-001) |
+| `schema` | **Reserved for Zod schemas only.** The shape-definition group is `frame` (DR-001). The `$schema` *key* is the published-schema URL, a different thing (DR-030) |
 | `style` | **Reserved** for the roadmap's per-entry override map. Not a synonym for `view` |
 | `layout` | **Reserved for computed geometry.** Authored presentation is `view` |
 | `template` | **Reserved for app-provided starting frames.** Never a synonym for `frame` |

@@ -17,6 +17,7 @@ Headless library with tests. Runs in Node; canvas metrics stubbed.
   GitHub Actions CI (`11 §11.1a`).
 - `Document` types for both kinds, TypeScript strict.
 - Schemas discriminated on `kind`, for all three groups.
+- Published JSON Schema generated from them, committed as an artifact (DR-030).
 - `view` schema with per-kind defaults, merge-over-defaults, unknown-key dropping.
 - `LIMITS` as single source of truth (`07 §7.1`).
 - `textUnits`, grapheme segmentation, script weighting (`08 §8.1`).
@@ -43,6 +44,8 @@ Headless library with tests. Runs in Node; canvas metrics stubbed.
 - Every user-text length in `core/` comes from `textUnits()`; no code path measures user
   text with `String.length` (`11 §11.2`).
 - CI runs green from a clean clone: typecheck, lint, stylelint, test, `pnpm audit`.
+- The committed JSON Schema matches what the schemas generate — CI regenerates and diffs.
+- A malformed fixture opened in VS Code with the `$schema` header shows the error inline.
 
 ---
 

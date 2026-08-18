@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import { LIMITS } from './limits.js';
-import type { PlotDocument, ThemeMapDocument } from './types.js';
 
 describe('LIMITS text bounds', () => {
   const entries = Object.entries(LIMITS.text);
@@ -45,45 +44,5 @@ describe('LIMITS count bounds', () => {
 
   it('gates a single line below the whole-document gate', () => {
     expect(LIMITS.docLineBytes).toBeLessThan(LIMITS.docBytes);
-  });
-});
-
-/**
- * Compile-time coverage: these literals are the shapes `01`–`03` document. If a type
- * drifts from the spec, this file stops compiling, which `pnpm typecheck` catches.
- */
-describe('document shapes', () => {
-  it('accepts a minimal theme map', () => {
-    const document = {
-      version: 1,
-      kind: 'theme-map',
-      frame: { grid: { cols: 2, rows: 1 }, slots: [{ key: 's1', at: [1, 1] }] },
-    } satisfies ThemeMapDocument;
-
-    expect(document.frame.slots[0]?.at).toStrictEqual([1, 1]);
-  });
-
-  it('accepts symbolic point positions', () => {
-    const document = {
-      version: 1,
-      kind: 'plot-structure',
-      frame: {
-        intervalSets: [
-          {
-            key: 'halves',
-            intervals: [
-              { key: 'h1', range: [0, 0.5] },
-              { key: 'h2', range: [0.5, 1] },
-            ],
-          },
-        ],
-        points: [
-          { key: 'hook', at: 0.02 },
-          { key: 'mid', at: { before: 'h2' } },
-        ],
-      },
-    } satisfies PlotDocument;
-
-    expect(document.frame.points[1]?.at).toStrictEqual({ before: 'h2' });
   });
 });

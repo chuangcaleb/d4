@@ -12,8 +12,10 @@ Decision records referenced as `DR-NNN` throughout the specs live at
 **Single source of truth for naming.** Every term is defined here exactly once. Other
 specs explain terms in depth; none redefine them.
 
-A term does not exist until it is in this table. A new noun in a spec, or a new exported
-symbol, is added here in the same change.
+A term does not exist until it is in this table. A new domain term or format key is added
+here in the same change. Structural helper types are not terms — `LinkArrow` and
+`FrameEntry` are spellings, not concepts, and listing them would drown the authority in
+type names.
 
 ## 12.1 Format
 
@@ -36,8 +38,6 @@ Renaming any of these is a format break requiring a `version` bump (`11 §11.4`)
 | **title** | `title` | — | User content, drawn on the diagram |
 | **body** | `body` | — | User content, **never** drawn on the diagram |
 | **empty-entry policy** | `emptyEntries` | `EmptyEntryPolicy` | `ghost` (draw faintly, default) \| `hide`. A `view` field: the entry exists either way |
-| **frame entry** | — | `FrameEntry` | The fields every slot, interval, and point shares (`01 §1.3`) |
-| **data entry** | — | `DataEntry` | One entry's `title` and `body`. Both optional; an empty entry is legal |
 | **unknown keys** | — | `UnknownKeys` | Unknown top-level keys. A warning, preserved verbatim so a round-trip loses nothing |
 
 ## 12.2 Theme Map

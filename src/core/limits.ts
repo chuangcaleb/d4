@@ -1,12 +1,8 @@
 /**
- * Single source of truth for every bound in the app (`07 §7.1`).
+ * Every bound in the app (`07 §7.1`). Imported, never inlined (`11 §11.2`).
  *
- * Imported, never inlined: a magic number in a validator or a renderer is a bound that
- * drifts from the one the UI shows (`11 §11.2`).
- *
- * Text bounds are in **text units** (`08 §8.1`), never characters. `recommended` is
- * advisory display only and produces no diagnostic; `max` is enforced as an error
- * (DR-006).
+ * Text bounds are in text units (`08 §8.1`), never characters. `recommended` is advisory
+ * and produces no diagnostic; `max` is an error (DR-006).
  */
 export const LIMITS = {
   // document
@@ -14,7 +10,6 @@ export const LIMITS = {
   docLines: 20_000, // pre-parse scan (07 §7.2)
   docLineBytes: 65_536, // any single line, pre-parse scan (07 §7.2)
   parseDepth: 12, // maximum nesting (07 §7.3)
-  projectDocuments: 20,
 
   text: {
     key: { recommended: 24, max: 80 },
@@ -62,13 +57,12 @@ export const LIMITS = {
   parseTimeoutMs: 2_000,
 } as const;
 
-/** A text bound: what the counter suggests, and what the validator enforces. */
+/** What the counter suggests, and what the validator enforces. */
 export type TextLimit = (typeof LIMITS)['text'][keyof (typeof LIMITS)['text']];
 
-/** Which text bound applies to a field. */
 export type TextLimitName = keyof (typeof LIMITS)['text'];
 
-/** A clamped `view` range. Out-of-range values are clamped, never rejected (`07 §7.1`). */
+/** Out-of-range values are clamped, never rejected (`07 §7.1`). */
 export type ClampRange = {
   readonly min: number;
   readonly max: number;

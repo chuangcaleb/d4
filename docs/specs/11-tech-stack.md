@@ -55,14 +55,14 @@ icon packages, docs frameworks, routers, Vite+. Reasons in DR-025, DR-020, DR-02
 ```
 src/
   core/                    ← no React, no DOM (except metrics), fully unit-tested
-    types.ts               Document, Frame, View, Data, Diagnostic
+    types.ts               Diagnostic and friends — everything no schema parses
     limits.ts              LIMITS — single source of truth
     schema/
       common.ts            key grammar, base entry, meta
       view.ts              per-kind view schema + defaults
       themeMap.ts
       plot.ts
-      document.ts          discriminated union on `kind`
+      document.ts          discriminated union on `kind`; exports the inferred types
     text/
       units.ts             textUnits, NFC normalization
       segment.ts           grapheme + word segmentation wrappers
@@ -125,6 +125,8 @@ src/
   `window`, no clock, no randomness. This is what makes golden tests and export fidelity
   possible.
 - `LIMITS` is imported, never inlined. No magic numbers in validators or renderers.
+- **The Zod schemas are the format declaration; format types are `z.infer` of them**
+  (DR-029). `core/types.ts` holds only what no schema parses.
 - Text units (`08 §8.1`, DR-015) are an application rule, not a lint rule: every
   counter, limit check, and diagnostic goes through `textUnits()`. A mechanical guard
   against `.length` on user text is a convenience, not the enforcement.
@@ -152,8 +154,8 @@ meaningful.
 
 ## 11.4 Maintenance
 
-- **`CONTEXT.md` is the naming authority.** A new noun in a spec or a new exported
-  symbol in `core/` lands there in the same change.
+- **`CONTEXT.md` is the naming authority.** A new domain term or format key lands there in
+  the same change. Structural helper types do not — they are spellings, not concepts.
 - **`docs/adr/` is append-only.** A reversal is a new record superseding an old
   one, never an edit.
 - **The format is the asset.** Any change to `core/schema` or `codec/keyOrder` is a

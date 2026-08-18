@@ -8,8 +8,6 @@ frame has neither.
 ```yaml
 frame:
   axis:
-    direction: ltr          # ltr | rtl. The order narrative time runs — an
-                            # assertion, not a display choice. See 08 §8.5
     ticks: [0, 0.25, 0.5, 0.75, 1]   # optional gridlines, ≤ 50, each in [0,1],
                                      # sorted and deduped on parse
   intervalSets:
@@ -96,8 +94,8 @@ view:
   background: transparent   # transparent | opaque
 ```
 
-The axis splits across two groups deliberately: `frame.axis.direction` and `.ticks` are
-assertions; `view.tickFormat` is rendering — `25%` and `0.25` are the same tick.
+The axis splits across two groups deliberately: `frame.axis.ticks` asserts where the
+gridlines are; `view.tickFormat` is rendering — `25%` and `0.25` are the same tick.
 
 Under `emptyEntries: hide`, an unfilled interval still occupies its span (the tiling
 must stay complete or coverage validation becomes a lie) but renders unlabelled and
@@ -135,8 +133,6 @@ share one (`KEY_DUPLICATE`).
 - Interval sets stack in frame declaration order, growing away from the axis.
 - The rail sits on the `view.pointRail` side (`leading` = above). `trailing` reverses
   the arrangement: sets grow upward, rail at the bottom.
-- `axis.direction: rtl` mirrors the axis. Interval bar text does not mirror; it follows
-  its own text direction.
 
 ### Point label collisions
 

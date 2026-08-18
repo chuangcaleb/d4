@@ -40,3 +40,5 @@ Format: **Context** (the forcing question) · **Decision** · **Rejected** ·
 | [DR-025](0025-deliberate-dependency-exclusions.md) | Eight dependencies. Everything else excluded with a reason |
 | [DR-026](0026-no-network-requests-from-a-config-document.md) | A config document can never cause a network request |
 | [DR-027](0027-toolchain-is-a-separate-dependency-budget.md) | The eight-dependency budget is runtime-only. The toolchain is budgeted separately |
+| [DR-028](0028-axis-direction-render-flag-and-project-wrapper-removed.md) | `axis.direction`, the per-entry `render` flag, and the project wrapper are removed from v1 |
+| [DR-029](0029-zod-is-the-single-shape-declaration.md) | Zod schemas are the single shape declaration. Format types are `z.infer` |

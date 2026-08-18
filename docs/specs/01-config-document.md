@@ -7,7 +7,7 @@ DR-007, DR-019.
 
 ```yaml
 version: 1                    # format version, integer, required
-kind: theme-map               # theme-map | plot-structure | project, required
+kind: theme-map               # theme-map | plot-structure, required
 meta:
   title: "Act II theme tension"
   author: ""                  # optional
@@ -50,8 +50,8 @@ There is no document `id` — the local store keys documents itself (DR-007).
 | `data` | What each slot says | frame key | No |
 
 Dividing rule: **a field belongs in `view` if changing it can never change what the
-diagram asserts.** `slotWidth` cannot; `axis.direction` reverses the claimed order of
-narrative time, so it stays in `frame` (DR-003).
+diagram asserts.** `slotWidth` cannot; `axis.ticks` declares where the gridlines *are*,
+so it stays in `frame` (DR-003).
 
 `frame` carries slot metadata only, never content (DR-002):
 
@@ -69,7 +69,6 @@ key: spp                  # required, unique within its collection
 label: ""                 # optional. Always overrides key for display
 description: ""           # optional, authoring guidance. Shown in the data
                           # form as help text; NEVER rendered
-render: true              # optional, default true. false = not drawn at all
 icon: null                # optional, allowlisted name only — 07
 color: null               # optional, allowlisted token or #hex — 07
 ```
@@ -107,23 +106,7 @@ spp:
 - Extra key not in `frame` → **error**.
 - No other user fields in v1. Per-entry style overrides are roadmap.
 
-## 1.5 Project wrapper
-
-Only for holding several documents in one file. Never required for portability.
-
-```yaml
-version: 1
-kind: project
-meta: { title: "Untitled work" }
-documents:
-  - { version: 1, kind: theme-map, ... }
-  - { version: 1, kind: plot-structure, ... }
-```
-
-Importing a project offers a document picker. Exporting one document strips the
-wrapper. Max 20 documents (`07`).
-
-## 1.6 Canonical serialization
+## 1.5 Canonical serialization
 
 Deterministic, so git diffs stay minimal and the YAML reads well in markdown.
 

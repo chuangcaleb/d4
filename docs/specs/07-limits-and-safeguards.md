@@ -11,7 +11,9 @@ boundary.
 export const LIMITS = {
   // document
   docBytes: 262_144,            // 256 KiB, pre-parse
-  projectDocuments: 20,
+  docLines: 20_000,             // pre-parse scan — §7.2
+  docLineBytes: 65_536,         // any single line, pre-parse scan — §7.2
+  parseDepth: 12,               // maximum nesting — §7.3
 
   // text, in TEXT UNITS (08), never characters.
   // `recommended` is advisory UI only and produces NO diagnostic (13 DR-006).
@@ -89,8 +91,9 @@ if (bytes > LIMITS.docBytes) abort SIZE_EXCEEDED
 Bytes, not `String.length`: a 256k-character CJK document is 768 KB of UTF-8, and the
 gate exists to bound parser work, which scales with bytes.
 
-Also reject before parse: more than 20,000 lines, or any single line over 64 KiB. Cheap
-scans that stop pathological inputs technically under the byte cap.
+Also reject before parse: more than `LIMITS.docLines` lines, or any single line over
+`LIMITS.docLineBytes`. Cheap scans that stop pathological inputs technically under the
+byte cap.
 
 ## 7.3 Safe parsing
 
@@ -127,7 +130,7 @@ data record with `Object.create(null)` or a `Map`.
 
 ### Depth and timeout
 
-- Reject nesting deeper than 12 levels.
+- Reject nesting deeper than `LIMITS.parseDepth` levels.
 - Wrap parse in a 2s watchdog. Parsing runs in a Web Worker so `terminate()` is real
   (DR-023).
 

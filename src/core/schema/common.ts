@@ -2,7 +2,7 @@
  * Shared across both kinds (`01 §1.3`, `01 §1.4`, `01 §1.1`). TypeBox authors the format;
  * types are `Type.Static<typeof T>` (DR-031).
  */
-import { Type, type Static } from 'typebox';
+import { Type, type Static, type TSchema } from 'typebox';
 import { LIMITS } from '../limits.js';
 
 /** The single absurdity cap, on every string, everywhere (DR-036). */
@@ -77,3 +77,21 @@ export const Count = Type.Integer({ minimum: 0 });
 
 /** `dataEntryCount` is the one `integrity` field shared by both kinds (`01 §1.1`). */
 export const dataEntryCountField = Type.Optional(Count);
+
+/**
+ * A fixed-length tuple as 2020-12 `prefixItems` — TypeBox's own `Type.Tuple` still emits
+ * the draft-07 `items`-array form, which Ajv2020 rejects outright.
+ */
+export function Tuple<T extends TSchema[]>(
+  items: readonly [...T],
+  options?: { uniqueItems?: boolean },
+) {
+  return Type.Unsafe<{ [K in keyof T]: Static<T[K]> }>({
+    type: 'array',
+    prefixItems: items,
+    items: false,
+    minItems: items.length,
+    maxItems: items.length,
+    ...options,
+  });
+}

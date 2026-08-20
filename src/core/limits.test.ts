@@ -1,24 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import { LIMITS } from './limits.js';
 
-describe('LIMITS text bounds', () => {
-  const entries = Object.entries(LIMITS.text);
-
-  it.each(entries)('%s: recommended never exceeds max', (_name, limit) => {
-    expect(limit.recommended).toBeLessThanOrEqual(limit.max);
-  });
-
-  it.each(entries)('%s: both bounds are positive integers', (_name, limit) => {
-    expect(Number.isInteger(limit.recommended)).toBe(true);
-    expect(Number.isInteger(limit.max)).toBe(true);
-    expect(limit.recommended).toBeGreaterThan(0);
+describe('LIMITS text bound', () => {
+  it('is a positive integer', () => {
+    expect(Number.isInteger(LIMITS.text.max)).toBe(true);
+    expect(LIMITS.text.max).toBeGreaterThan(0);
   });
 });
 
-describe('LIMITS clamp ranges', () => {
+describe('LIMITS view ranges', () => {
   const ranges = {
-    slotWidth: LIMITS.slotWidth,
-    slotHeight: LIMITS.slotHeight,
+    nodeWidth: LIMITS.nodeWidth,
+    nodeHeight: LIMITS.nodeHeight,
     gapX: LIMITS.gapX,
     gapY: LIMITS.gapY,
     padding: LIMITS.padding,

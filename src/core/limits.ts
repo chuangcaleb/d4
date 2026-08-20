@@ -1,8 +1,9 @@
 /**
  * Every bound in the app (`07 §7.1`). Imported, never inlined (`11 §11.2`).
  *
- * Text bounds are in text units (`08 §8.1`), never characters. `recommended` is advisory
- * and produces no diagnostic; `max` is an error (DR-006).
+ * Text is bounded by one uniform absurdity cap, in code points, published as `maxLength`
+ * and enforced as `TEXT_TOO_LONG` (DR-036). `view` dimensions are rejected out of range,
+ * never clamped (DR-045).
  */
 export const LIMITS = {
   // document
@@ -11,34 +12,23 @@ export const LIMITS = {
   docLineBytes: 65_536, // any single line, pre-parse scan (07 §7.2)
   parseDepth: 12, // maximum nesting (07 §7.3)
 
-  text: {
-    key: { recommended: 24, max: 80 },
-    label: { recommended: 24, max: 80 },
-    description: { recommended: 200, max: 400 },
-    title: { recommended: 60, max: 120 },
-    body: { recommended: 400, max: 1_000 },
-    metaTitle: { recommended: 120, max: 240 },
-    metaNotes: { recommended: 1_000, max: 2_000 },
-    relation: { recommended: 24, max: 48 },
-  },
+  text: { max: 4_096 }, // code points, one uniform cap (DR-036)
 
-  // theme map
-  gridCols: 10,
-  gridRows: 10,
-  slots: 60,
-  slotTypes: 12,
-  links: 80,
+  // map — `at` carries `integer, minimum 1, maximum 10` per axis in the contract, which
+  // caps a map at 10×10 = 100 cells structurally; no separate canvas cap exists (DR-042)
+  nodes: 60,
+  edges: 80,
 
-  // plot structure
+  // timeline
   intervalSets: 4,
   intervalsPerSet: 8,
   intervalsTotal: 24,
   points: 50,
   axisTicks: 50,
 
-  // view — presentation only, clamped not rejected
-  slotWidth: { min: 80, max: 480, default: 200 },
-  slotHeight: { min: 60, max: 360, default: 120 },
+  // view — presentation only, rejected out of range, not clamped (DR-045)
+  nodeWidth: { min: 80, max: 480, default: 200 },
+  nodeHeight: { min: 60, max: 360, default: 120 },
   gapX: { min: 0, max: 160, default: 32 },
   gapY: { min: 0, max: 160, default: 32 },
   padding: { min: 0, max: 96, default: 24 },
@@ -57,13 +47,8 @@ export const LIMITS = {
   parseTimeoutMs: 2_000,
 } as const;
 
-/** What the counter suggests, and what the validator enforces. */
-export type TextLimit = (typeof LIMITS)['text'][keyof (typeof LIMITS)['text']];
-
-export type TextLimitName = keyof (typeof LIMITS)['text'];
-
-/** Out-of-range values are clamped, never rejected (`07 §7.1`). */
-export type ClampRange = {
+/** A `view` numeric bound: rejected outside `[min, max]`, never clamped (DR-045). */
+export type ViewRange = {
   readonly min: number;
   readonly max: number;
   readonly default: number;

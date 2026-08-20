@@ -43,3 +43,67 @@ Format: **Context** (the forcing question) · **Decision** · **Rejected** ·
 | [DR-028](0028-axis-direction-render-flag-and-project-wrapper-removed.md) | `axis.direction`, the per-entry `render` flag, and the project wrapper are removed from v1 |
 | [DR-029](0029-zod-is-the-single-shape-declaration.md) | Zod schemas are the single shape declaration. Format types are `z.infer` |
 | [DR-030](0030-published-json-schema-generated-from-zod.md) | A JSON Schema is published, generated from Zod, so editors validate documents inline |
+| [DR-031](0031-json-schema-is-the-normative-contract.md) | The published JSON Schema is the normative contract. TypeBox authors it, ajv validates, Zod is deleted |
+| [DR-032](0032-json-is-the-normative-data-model.md) | JSON is the normative data model. YAML is a restricted surface syntax |
+| [DR-033](0033-unknown-keys-are-errors.md) | Unknown keys are errors everywhere. `data` is the one open map |
+| [DR-034](0034-the-contract-boundary-is-the-hard-fail-boundary.md) | If the published schema rejects it, the app refuses it. Cross-field invalidity still draws |
+| [DR-035](0035-no-runtime-schema-compilation.md) | *(provisional)* No runtime schema compilation. ajv is precompiled at build time, `script-src 'self'` holds |
+| [DR-036](0036-one-absurdity-cap-replaces-text-limits.md) | One absurdity cap replaces the text-limit ladder. `recommended` is deleted |
+| [DR-037](0037-data-stays-separate-from-frame.md) | `data` stays separate from `frame`. Merging was considered and rejected |
+| [DR-038](0038-start-only-intervals.md) | Intervals declare only where they start. Gaps and overlaps become unrepresentable; `coverage` retires |
+| [DR-039](0039-the-contract-states-more-than-it-refuses.md) | The contract states every rule it can express. Refusal is reserved for violations that leave the renderer without usable data |
+| [DR-040](0040-kinds-are-map-and-timeline.md) | The kinds are `map` and `timeline`. "map" stops meaning keyed object |
+| [DR-041](0041-one-self-contained-artifact-per-kind.md) | One self-contained schema artifact per kind. No umbrella, no `$ref` between artifacts |
+| [DR-042](0042-grid-removed-node-bounds-in-contract.md) | `frame.grid` is removed. Bounds are implicit and node coordinates are bounded in-contract |
+| [DR-043](0043-edges-carry-no-data.md) | Nodes and edges. An edge is an unordered pair and nothing else |
+| [DR-044](0044-identity-keyed-collections.md) | Frame collections are identity-keyed mappings, except the two that are genuinely ordered |
+| [DR-045](0045-view-rejects-rather-than-clamps.md) | `view` rejects out-of-range values rather than clamping. The axis moves into `view` |
+| [DR-046](0046-presets-are-frame-only-and-immutable.md) | Presets define `frame` only, are immutable in their key set, and ship as d4 documents |
+| [DR-047](0047-data-is-one-flat-mapping.md) | `data` is one flat mapping in both kinds. The key index is built once at validation |
+
+## Superseded
+
+| Record | Superseded by |
+|--------|---------------|
+| DR-006 | DR-036 — `recommended` is deleted, not advisory |
+| DR-029 | DR-031 — TypeBox authors the schema; Zod is deleted |
+| DR-030 | DR-031 — the schema is the contract, not a generated projection of one |
+
+Amended rather than superseded: DR-012 by DR-034 (still governs cross-field invalidity),
+DR-015 by DR-036 (narrowed to layout), DR-025 by DR-031 and DR-035 (seven runtime
+dependencies), DR-011 by DR-038 (tiling becomes structural and the `coverage` key retires;
+drawn coverage errors stand), DR-031 by DR-041 (its second authoring constraint — discriminate
+`kind` with `if`/`then` — loses its subject, since no artifact carries two kinds), DR-037 by
+DR-046 (its open per-preset-schema option is taken), DR-034 by DR-039 (schema-invalid still
+refuses by default, with a closed two-item exception list that draws annotated), DR-008 by
+DR-043 (edges still name keys,
+but carry nothing else), DR-010 by DR-044 (interval keys stay globally unique; interval sets
+lose their own key).
+
+## Open, not yet decided
+
+Recorded so they are not mistaken for settled. Each needs its own session.
+
+- **Overriding a preset's `frame`** (DR-046). Deferred rather than rejected, and gated on
+  DR-035: an overriding `frame` makes the frame document-dependent, so `data` cannot be closed
+  at build time. If DR-035 softens, this reopens on its own. Suggested `data` and inherited
+  `view` are deferred with it.
+- **Colour configuration** (DR-043, DR-045). Every colour field is deleted from v1, not
+  designed away. `07`'s colour-token allowlist is unreferenced meanwhile. A later phase decides
+  where colour lives — per entry, per set, or per `view` — and the roadmap's reserved `style`
+  map is the likely home.
+- **Interior whitespace in a map** (DR-042). With `grid` gone, an empty row or column can no
+  longer be declared as breathing room. `view.padding` covers the outer case only.
+- **`$defs` versus inlining** (DR-031). Settled as inlining on readability grounds; freely
+  reversible now that `learning-records/0001` shows the editor resolves either.
+- **Web app editor decisions.** Form manager, and the ajv-error to diagnostic-code mapping.
+- **`integrity`.** Deferred to a much later phase. It is the only mechanism `04 §4.4` names
+  for catching *coherent but wrong* documents, so that class is unguarded meanwhile.
+- **The safe-parse layer.** Deferred, and gated: it must land before the first public
+  deployment. Nothing else in the stack does what it does.
+- **How the app validates** (DR-035, provisional). The constraint is fixed — nothing compiles
+  a schema under `script-src 'self'`. The response is not: standalone precompilation, a
+  relaxed CSP, a non-compiling validator, or no in-app validation are all still open. Revisit
+  before the web app validates anything.
+- **Where the document-size gate belongs** (DR-036). Currently pre-parse only, so a document
+  built in the editor is ungated and can exceed what import would accept.

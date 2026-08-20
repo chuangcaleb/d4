@@ -1,8 +1,8 @@
 # d4 — data-driven drama diagrams
 
-Web app for authoring and rendering narrative structure diagrams — Theme Map and Plot
-Structure in v1. Pre-implementation: the specs in `docs/specs/` are complete, the code is
-not written yet.
+Web app for authoring and rendering narrative structure diagrams — Map and Timeline in v1.
+Pre-implementation: the specs in `docs/specs/` are complete, the code is not written yet.
+`docs/specs/` is mid-revision against DR-038…DR-047 and lags the records.
 
 ## Agent skills
 

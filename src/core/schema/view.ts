@@ -33,6 +33,14 @@ export const MapView = Type.Object(
 );
 export type MapView = Static<typeof MapView>;
 
+/** Merge-over-defaults (`04 §4.2`): an absent field takes `defaults`'s value. */
+function mergeOverDefaults<T extends object>(
+  defaults: Required<T>,
+  partial?: T,
+): Required<T> {
+  return { ...defaults, ...partial };
+}
+
 export const MAP_VIEW_DEFAULTS: Required<MapView> = {
   nodeWidth: LIMITS.nodeWidth.default,
   nodeHeight: LIMITS.nodeHeight.default,
@@ -44,9 +52,8 @@ export const MAP_VIEW_DEFAULTS: Required<MapView> = {
   background: 'transparent',
 };
 
-/** Merge-over-defaults (`04 §4.2`): an absent field takes `MAP_VIEW_DEFAULTS`'s value. */
 export function mergeMapView(partial?: MapView): Required<MapView> {
-  return { ...MAP_VIEW_DEFAULTS, ...partial };
+  return mergeOverDefaults(MAP_VIEW_DEFAULTS, partial);
 }
 
 /** `03 §3.2`. */
@@ -94,7 +101,6 @@ export const TIMELINE_VIEW_DEFAULTS: Required<TimelineView> = {
   background: 'transparent',
 };
 
-/** Merge-over-defaults (`04 §4.2`): an absent field takes `TIMELINE_VIEW_DEFAULTS`'s value. */
 export function mergeTimelineView(partial?: TimelineView): Required<TimelineView> {
-  return { ...TIMELINE_VIEW_DEFAULTS, ...partial };
+  return mergeOverDefaults(TIMELINE_VIEW_DEFAULTS, partial);
 }

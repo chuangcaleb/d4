@@ -15,37 +15,27 @@ export const LIMITS = {
   docLineBytes: 65_536,         // any single line, pre-parse scan — §7.2
   parseDepth: 12,               // maximum nesting — §7.3
 
-  // text, in TEXT UNITS (08), never characters.
-  // `recommended` is advisory UI only and produces NO diagnostic (13 DR-006).
-  // `max` is enforced as an error.
-  text: {
-    key:         { recommended: 24,    max: 80    },
-    label:       { recommended: 24,    max: 80    },
-    description: { recommended: 200,   max: 400   },
-    title:       { recommended: 60,    max: 120   },
-    body:        { recommended: 400,   max: 1_000 },
-    metaTitle:   { recommended: 120,   max: 240   },
-    metaNotes:   { recommended: 1_000, max: 2_000 },
-    relation:    { recommended: 24,    max: 48    },
-  },
+  // text, in code points, never text units — text units are layout-only and
+  // govern no limit (DR-036 narrows DR-015). One uniform absurdity cap,
+  // published as `maxLength`, enforced as one code, `TEXT_TOO_LONG`.
+  text: { max: 4096 },
 
-  // theme map
-  gridCols: 10,
-  gridRows: 10,
-  slots: 60,
-  slotTypes: 12,
-  links: 80,
+  // map — `grid` is retired; `at` carries `integer, minimum 1, maximum 10`
+  // per axis in the contract, which caps a map at 10×10 = 100 cells
+  // structurally, so no separate canvas cap exists (DR-042).
+  nodes: 60,
+  edges: 80,
 
-  // plot structure
+  // timeline
   intervalSets: 4,
   intervalsPerSet: 8,
   intervalsTotal: 24,
   points: 50,
   axisTicks: 50,
 
-  // view — presentation only, clamped not rejected
-  slotWidth:    { min: 80,  max: 480,   default: 200 },
-  slotHeight:   { min: 60,  max: 360,   default: 120 },
+  // view — presentation only, rejected out of range, not clamped (DR-045)
+  nodeWidth:    { min: 80,  max: 480,   default: 200 },
+  nodeHeight:   { min: 60,  max: 360,   default: 120 },
   gapX:         { min: 0,   max: 160,   default: 32  },
   gapY:         { min: 0,   max: 160,   default: 32  },
   padding:      { min: 0,   max: 96,    default: 24  },
@@ -70,16 +60,17 @@ export const LIMITS = {
 | Breach | Response |
 |--------|----------|
 | Counts | `error`. Still render what is renderable, with the error ribbon |
-| Text `max` | `error` |
-| Text `recommended` | **Nothing.** Advisory display only (DR-006) |
-| `view` dimensions | Clamp to range, `VIEW_VALUE_CLAMPED` warning. A 40,000px slot is a typo, not an attack |
+| Text `max` | `error`, `TEXT_TOO_LONG`. In contract as `maxLength` — refuses to render (DR-034) |
+| `view` dimensions | `error`, `VIEW_VALUE_OUT_OF_RANGE`. In contract — refuses to render. The clamp is gone, not renamed (DR-045) |
+| `SET_EMPTY` | In contract, yet draws annotated with a warning rather than refusing. A closed exception list of one; any addition is a new record (DR-039) |
+| `SET_HEAD_UNCOVERED` | Out of contract — cross-field, no 2020-12 expression under identity-keyed intervals (DR-050). Draws annotated regardless |
 | `docBytes` | Hard abort before parse |
 | `exportMaxPx` | Refuse with computed dimensions, offer a lower scale |
 
-Worst case at every maximum: 60 slots × (80+80+1000+400 units) ≈ 94k units, 80 links, 24
-intervals, 50 points — and bounded by `docBytes` long before layout sees it. Caps are
-chosen for legibility and resource bounds, not performance; performance is not the
-constraint at these sizes.
+Worst case at every maximum: 60 nodes and 80 edges, each string at the 4096-code-point
+cap; 4 interval sets × 8 intervals (24 total), 50 points, 50 axis ticks — bounded by
+`docBytes` long before layout sees it. Caps are chosen for legibility and resource
+bounds, not performance; performance is not the constraint at these sizes.
 
 ## 7.2 Pre-parse size gate
 
@@ -95,7 +86,25 @@ Also reject before parse: more than `LIMITS.docLines` lines, or any single line 
 `LIMITS.docLineBytes`. Cheap scans that stop pathological inputs technically under the
 byte cap.
 
+`docBytes` fires **pre-parse, and only pre-parse.** Nothing gates a document assembled
+in the app, so it can build and export a document it would then refuse to
+re-import. The document-size gate belongs at **every boundary that produces or accepts
+a document** — import, export, autosave, and the app's own commit path — not only in
+front of the parser (DR-036).
+
 ## 7.3 Safe parsing
+
+### The d4 YAML profile
+
+A document is valid iff its **JSON projection** validates (DR-032). The **d4 YAML
+profile** is the subset of YAML that maps losslessly onto that JSON model. Beyond
+anchors, aliases, merge keys, and custom tags — already rejected below — these are
+`YAML_PROFILE_VIOLATION`:
+
+- Non-string mapping keys (`1: foo`, `true: foo`)
+- Duplicate mapping keys
+- Multi-document streams (`---` separated)
+- `.inf`, `-.inf`, `.nan` — no JSON representation exists
 
 ### YAML
 
@@ -103,7 +112,7 @@ byte cap.
 
 ```ts
 parse(raw, {
-  schema: 'core',
+  schema: 'core',        // YAML 1.2 core schema, pinned by name (DR-032)
   merge: false,           // no << merge keys
   maxAliasCount: 0,       // no aliases at all → kills billion-laughs
   customTags: [],         // no custom constructors
@@ -113,26 +122,36 @@ parse(raw, {
 });
 ```
 
+Pinning `core` by name is what makes `createdAt: 2026-07-31T00:00:00Z` a string rather
+than a Date, and what stops `on`/`yes`/`off` resolving as YAML 1.1 booleans. Three
+consequences follow: timestamps are strings, `format: date-time`; numbers are
+parse-permissive and emit-canonical; and explicit `null` on an optional scalar is
+accepted as absent.
+
 Then scan the raw text for anchor (`&name`), alias (`*name`), merge (`<<:`), or tag
 (`!`) syntax outside quoted scalars → `UNSAFE_YAML_FEATURE`. Belt and braces: relying
 only on parser options means a dependency upgrade changing a default silently reopens
 the hole.
 
-`uniqueKeys` matters specifically because a document defining the same slot twice, with
+`uniqueKeys` matters specifically because a document defining the same node twice, with
 the second silently winning, is exactly the *coherent but wrong* class (`04 §4.4`).
 
 ### JSON
 
 `JSON.parse` is safe by construction. Afterward, reject `__proto__`, `constructor`, or
-`prototype` as keys at any depth. Zod `.strict()` catches these in most positions, but
-`data` is a record with dynamic keys, so an explicit check is required there. Build the
-data record with `Object.create(null)` or a `Map`.
+`prototype` as keys at any depth. The precompiled ajv validator closes every object with
+`additionalProperties: false` (DR-033), so this check is needed only where `data` is
+open — its properties are author-chosen frame keys, so it is the one object not closed
+(DR-037, DR-047). Build the data record with `Object.create(null)` or a `Map`.
 
 ### Depth and timeout
 
 - Reject nesting deeper than `LIMITS.parseDepth` levels.
 - Wrap parse in a 2s watchdog. Parsing runs in a Web Worker so `terminate()` is real
   (DR-023).
+
+This safe-parse layer is **deferred** out of the earliest phases. It must land **before
+the first public deployment** — a hard gate, not a preference.
 
 ## 7.4 Injection defence
 
@@ -144,7 +163,9 @@ user text goes through React children or SVG `<text>` children, which escape by
 construction. `react/no-danger` is a project-wide error with no exceptions. No markdown
 rendering of `title` or `body` in v1.
 
-**Colour.** Never pass a config string into a style. Two accepted forms:
+**Colour.** All colour configuration is deferred to a later phase (DR-045): v1 has no
+`color` field, so no document string ever reaches a style. `safeColor`, `PALETTE`, and
+`HEX` below are **specified and unreferenced** in v1, retained for when colour returns:
 
 ```ts
 const PALETTE = ['slate','emerald','sky','violet','amber','rose', ...] as const;
@@ -158,8 +179,9 @@ function safeColor(input: unknown, fallback: Token): string {
 }
 ```
 
-Rejects `url(https://tracker/x.png)`, `expression(...)`, `var(--anything)`, and any
-attribute-breakout attempt during serialization.
+The rule they encode — never pass a config string into a style — is what stops
+`url(https://tracker/x.png)`, `expression(...)`, `var(--anything)`, and attribute
+breakout when colour returns.
 
 **Icons.** Allowlisted name only, resolved against a bundled set. Never inline SVG, data
 URIs, or URLs (DR-026).
@@ -187,6 +209,12 @@ form-action 'none';
 
 `img-src blob: data:` is required for PNG export. `style-src 'unsafe-inline'` is
 accepted in v1 — rationale and the deferred tightening in DR-022.
+
+`script-src 'self'` is precisely what forces the schema validator to be compiled at
+**build time**: ajv compiles with `new Function`, which cannot coexist with this CSP.
+The runtime artifact is ajv's standalone codegen output, and ajv itself is a
+devDependency (DR-035, **provisional**: the constraint is settled, the response is
+not).
 
 The future markdown code-block renderer (`10`) will run in a sandboxed iframe
 (`sandbox="allow-scripts"`, no `allow-same-origin`) with its own CSP, since at that

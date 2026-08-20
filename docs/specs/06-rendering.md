@@ -5,8 +5,8 @@ SVG only, screen and export, no `<foreignObject>` (DR-013). Layout is pure (DR-0
 ## 6.1 Pure layout
 
 ```ts
-function layoutThemeMap(doc: ThemeMapDocument, metrics: TextMetrics): ThemeMapLayout;
-function layoutPlot(doc: PlotDocument, metrics: TextMetrics, o: Orientation): PlotLayout;
+function layoutMap(doc: MapDocument, metrics: TextMetrics): MapLayout;
+function layoutTimeline(doc: TimelineDocument, metrics: TextMetrics, o: Orientation): TimelineLayout;
 ```
 
 `doc` carries frame plus resolved view; view defaults are merged before layout runs.
@@ -41,32 +41,33 @@ Wrapping is script-aware, never `split(' ')`:
 
 **Font floor: 11px.** If text doesn't fit at 11px, degrade content (§6.4), don't shrink.
 
-## 6.3 Theme Map layout
+## 6.3 Map layout
 
 ```
-cellX(col) = padding + (col-1) * (slotWidth + gapX)
+cellX(col) = padding + (col-1) * (nodeWidth + gapX)
 cellY(row) = padding + Σ_{r<row} (rowHeight(r) + gapY)
 ```
 
-Row heights uniform at `slotHeight` unless `textOverflow: wrap` forces growth; the row
+Row heights uniform at `nodeHeight` unless `textOverflow: wrap` forces growth; the row
 then takes the max required height across its occupied cells, keeping the grid
 rectangular.
 
-Draw order, back to front: link lines and labels → slot rectangles → slot text → body
-indicators → error marks.
+Draw order, back to front: edge lines → node rectangles → node text → body
+indicators → error marks. There are no edge labels to draw.
 
-### Link geometry
+### Edge geometry
 
 Take the segment between rect centres, clip against each rect boundary, draw the middle.
 Text never sits under a line.
 
-- Relation label at the segment midpoint on a filled rounded rect, so it reads over
-  anything behind it.
-- Collinear duplicate links offset perpendicular by 8px each way.
-- Arrowheads via `<marker>`.
-- A link to a missing slot draws a stub from the valid endpoint ending in a red X.
+- Collinear duplicate edges offset perpendicular by 8px each way. Reversed-pair
+  duplicates are not checked at all — 2020-12 has no comparator between array items, so
+  canonicalising an unordered pair is inexpressible (DR-043) — and the same pair may
+  legitimately be drawn twice; the offset keeps both readable.
+- An edge naming an unknown node draws a stub from the valid endpoint ending in a red X.
+  Code `EDGE_UNKNOWN_NODE`, formerly `LINK_UNKNOWN_SLOT` (DR-043).
 
-## 6.4 Plot Structure layout
+## 6.4 Timeline layout
 
 ```
 x(t) = padding + t * axisLength                 // t ∈ [0,1]
@@ -74,11 +75,14 @@ x(t) = padding + t * axisLength                 // t ∈ [0,1]
 bandOffset(i) = axisY + railDirection * (axisGap + Σ_{j<i}(trackHeight + trackGap))
 ```
 
-Interval bar for `[a,b]`: `x = x(a)`, `width = x(b) - x(a)`, with a 1px inset each side
-so adjacent bars read as distinct without gaps in the tiling.
+The interval bar is derived, not authored. For a set's intervals sorted by `at`,
+interval `i` runs `x = x(at_i)`, `width = x(at_{i+1}) - x(at_i)`, and the last runs to
+`x(1)`, with a 1px inset each side so adjacent bars read as distinct without gaps.
+Tiling is structural — gaps and overlaps are unrepresentable once an interval declares
+only where it starts (DR-038) — so nothing here polices it.
 
-The vertical variant swaps which screen axis the plot axis maps to. Same functions, one
-orientation parameter, one code path.
+The vertical variant swaps which screen axis the timeline axis maps to. Same functions,
+one orientation parameter, one code path.
 
 ### Density ladder
 
@@ -112,10 +116,9 @@ Coincident points share a tick, stack in adjacent lanes, and get a count badge.
 
 | Diagnostic | Mark |
 |------------|------|
-| `SET_GAP`, `SET_HEAD_UNCOVERED`, `SET_TAIL_UNCOVERED` | Diagonal-hatch band across the span, red stroke, labelled `GAP 25%–50%` |
-| `SET_OVERLAP` | Both bars red-stroked, overlap cross-hatched |
-| `INTERVAL_RANGE_INVALID` | Red pin at `range[0]`, bar not drawn |
-| `POINT_OUT_OF_AXIS` | Pinned at the clamped edge with a red outward chevron |
+| `SET_HEAD_UNCOVERED` | No interval starts at `0`: diagonal-hatch band from `0` to the first `at`, red stroke, labelled with the span. Draws with `error` severity rather than refusing — the rule is cross-field, with no 2020-12 expression under identity-keyed intervals (DR-050) — because an author who sketched act two before act one is unfinished, not wrong (DR-039). A hole you can see teaches you something (DR-011). |
+| `INTERVAL_RANGE_INVALID` | Two intervals in one set sharing an `at`, i.e. one of zero width: red pin at `at`, bar not drawn (DR-044 reuses the code slot DR-038 vacated). |
+| `POINT_OUT_OF_AXIS` | Pinned at the clamped edge with a red outward chevron. |
 
 Hatches are SVG `<pattern>` defs, so they survive rasterization and read in greyscale.
 An error ribbon runs along the canvas edge whenever errors exist and is included in
@@ -151,8 +154,13 @@ serialize SVG → blob → object URL → Image → canvas at scale (1|2|3)
 
 ## 6.6 Theming
 
-- Colours resolve through an allowlisted token palette to CSS custom properties, light
-  and dark values per token.
-- Exported SVG resolves tokens to **literal hex** at serialization time, using the theme
-  active at export. An SVG carrying `var(--x)` renders black everywhere else.
+All colour configuration is deferred to a later phase (DR-045); there is no
+document-supplied colour to resolve in v1. The palette and its light/dark token values
+are an **app** concern, not a document one.
+
+- Exported SVG resolves any `var(--x)` custom property to **literal hex** at
+  serialization time, using the theme active at export. An SVG carrying `var(--x)`
+  renders black everywhere else, so none may escape into an export.
 - Dark mode follows `prefers-color-scheme` with a manual override.
+
+Per-entry colour returns with the deferred phase.

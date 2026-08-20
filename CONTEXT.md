@@ -31,7 +31,7 @@ case-insensitive fallback, because the published schema cannot express one (DR-0
 | **view** | `view` | `View` | How the diagram is **drawn**. Optional, fully defaulted, keyed by nothing. Can never change an assertion (DR-003) |
 | **data** | `data` | `Data` | What the diagram **says**, keyed by frame key |
 | **kind** | `kind` | `DiagramKind` | `map` (spatial) \| `timeline` (temporal). Kept in the document even though each artifact pins it with `const` (DR-040, DR-041) |
-| **published schema** | `$schema` | — | URL of the normative JSON Schema, one self-contained artifact per kind. Optional, preserved, never `UNKNOWN_KEY` (DR-031, DR-041) |
+| **published schema** | `$schema` | — | URL of the normative JSON Schema, one self-contained artifact per kind. An **inline property**, in YAML and JSON alike — no modeline (DR-048). Optional, never `UNKNOWN_KEY` (DR-031, DR-041) |
 | **version** | `version` | — | Format version integer. Not a document identity — there is no document id (DR-007) |
 | **meta** | `meta` | `Meta` | Title, author, locale, notes, timestamps |
 | **integrity** | `integrity` | `Integrity` | Optional self-asserted counts. Catches truncation |
@@ -43,6 +43,9 @@ case-insensitive fallback, because the published schema cannot express one (DR-0
 | **empty-entry policy** | `emptyEntries` | `EmptyEntryPolicy` | `ghost` (draw faintly, default) \| `hide`. A `view` field: the entry exists either way |
 | **preset** | `preset` | — | Names a published frame-only d4 document. Defines `frame` and nothing else; immutable in its key set. Reserved in the v1 schema, unused until Phase 5 (DR-033, DR-046) |
 | **mapping** | — | — | A keyed object. Never called a "map" — that word is a diagram kind (DR-040) |
+| **artifact** | — | — | A generated, committed, published file: a schema artifact, or the standalone validator. One self-contained schema artifact per kind, `$schema` inline (DR-041, DR-048). Diffed in CI, because codegen goes stale |
+| **editor** | — | — | A third-party **schema-aware text editor**. Validates against the published artifact and nothing else — it has no cross-field knowledge, and a violation there is a squiggle, never a block (DR-039) |
+| **app** | — | — | The d4 web app. Runs the contract validator *and* every cross-field check. Its own surfaces are the **Frame editor** and **Data editor** — never bare "editor" |
 
 ## 12.2 Map
 
@@ -77,7 +80,7 @@ Tiling is structural, not declared — `coverage` retires with the `[start, end]
 
 | Term | Code | Definition |
 | ------ | ------ | ------------ |
-| **layout** | `ThemeMapLayout`, `PlotLayout` | Absolute geometry from a pure function of `(document, metrics, orientation)` |
+| **layout** | `MapLayout`, `TimelineLayout` | Absolute geometry from a pure function of `(document, metrics, orientation)`. Computed in `core`, drawn by `render` (§12.8) |
 | **text unit** | `textUnits()` | Script-weighted length. CJK grapheme = 2, else 1. **Layout only** — governs no limit (DR-036) |
 | **absurdity cap** | `LIMITS.text.max` | The single uniform bound on every string. Breach is `TEXT_TOO_LONG`, an `error` (DR-036) |
 | **diagnostic** | `Diagnostic` | One finding: `code`, `severity`, `path`, `pointer`, `target`, optional `fix` |
@@ -96,7 +99,7 @@ Tiling is structural, not declared — `coverage` retires with the `[start, end]
 | **surface** | One of three: Frame editor, Data editor, Diagram |
 | **view panel** | Presentation controls on the Diagram surface. Edits `view` (`05 §5.4`) |
 | **generated form** | The data form derived from the frame, never hand-authored |
-| **coverage strip** | Live tiling preview inside an interval set card, gaps hatched red |
+| **coverage strip** | Live preview of an interval set's **derived** spans inside its card — each interval running to the next one's `at`, the last to `1`. Gaps and overlaps are unrepresentable (DR-038); the head band hatches red when nothing starts at `0` |
 | **grid picker** | Clickable coordinate matrix for placing and moving nodes. Bounds are implicit (DR-042) |
 | **body popover** | The only place `body` is ever displayed |
 | **template** | The **copy** action on a published frame-only document — you own everything, no live link. "Preset" is the live reference (DR-046) |
@@ -111,13 +114,16 @@ document describes its `frame` in full.
 
 | Name | Status |
 | ------ | -------- |
-| `schema` | **Reserved for Zod schemas only.** The shape-definition group is `frame` (DR-001). The `$schema` *key* is the published-schema URL, a different thing (DR-030) |
+| `schema` | **Reserved for the TypeBox schema sources** that author the published artifacts (DR-031). The shape-definition group is `frame` (DR-001). The `$schema` *key* is the published-schema URL, a different thing |
 | `style` | **Reserved** for the roadmap's per-entry override map. Not a synonym for `view` |
 | `layout` | **Reserved for computed geometry.** Authored presentation is `view` |
 | `template` | **Reserved for the copy action** on a published frame-only document. Never a synonym for `frame`, never an implicit default (DR-046) |
 | `preset` | **Reserved as a known optional top-level key** in the v1 schema, typed `string`, unused until Phase 5. Reserved now so shipping presets does not force a `version` bump (DR-033, DR-046) |
 | `map` | **Reserved for the diagram kind.** A keyed object is a *mapping* or an *object*, never a "map". Bare `Map` is not a d4 identifier; the JS constructor stays legal as a value (DR-040) |
 | `structure` | **Avoid bare.** Ambiguous now that the kind is `timeline` |
+| `editor` | **Avoid bare for the app.** Bare `editor` means a third-party schema-aware text editor. The app's surfaces are `Frame editor` and `Data editor`, always qualified (§12.1) |
+| `layout` (graphical sense) | **Avoid.** `layout` is computed geometry, and its own module. Drawing is `render` (§12.8, DR-049) |
+| `modeline` | **Retired.** The schema is attached by an inline `$schema` property. Canonical serialization emits no comments (DR-048) |
 | `frame` (animation sense) | **Forbidden.** Use `keyframe` or `tick` |
 | `slot` | **Retired.** Renamed to `node`. Its sense — a positioned hole you fill from `data` — now lives in this prose, since `node` does not carry it (DR-043) |
 | `segment` | **Avoid.** Informal for `interval` |
@@ -174,6 +180,36 @@ Format-affecting renames, so old exports and old conversations stay decodable.
 | 2026-08-20 | `key` (field) | *(mapping key)* | Frame collections are identity-keyed mappings; `key` is no longer a property (DR-044) |
 | 2026-08-20 | `coverage`, `grid`, `slotTypes`, `type`, `shape`, `color`, `description`, `relation`, `arrow`, `style`, `expectUnlinked`, `intervalSets[].key` | *(removed)* | See §12.6. Colour is deferred to a later phase, not designed away (DR-038, DR-042, DR-043, DR-044, DR-045) |
 | 2026-08-20 | `SET_GAP`, `SET_OVERLAP`, `SET_TAIL_UNCOVERED`, `SLOT_OUT_OF_GRID`, `SLOT_TYPE_UNKNOWN`, `SLOT_UNLINKED`, `LINK_DUPLICATE`, `LINK_SELF` | *(removed)* | Unrepresentable, in-contract, or the author's prerogative (DR-038, DR-042, DR-043) |
+| 2026-08-20 | `slotWidth`, `slotHeight` | `nodeWidth`, `nodeHeight` | `view` keys follow `slots`→`nodes`; `slot` is retired as a term (DR-043) |
+| 2026-08-20 | `SLOT_COORD_COLLISION` | `NODE_COORD_COLLISION` | Code follows the `slots`→`nodes` rename (DR-043) |
+| 2026-08-20 | `LINK_UNKNOWN_SLOT` | `EDGE_UNKNOWN_NODE` | Code follows the `links`→`edges` and `slots`→`nodes` renames (DR-043) |
+| 2026-08-20 | `SLOT_OUT_OF_GRID` | `NODE_AT_OUT_OF_RANGE` | Not a removal after all: the `1..10` bound survives as `at`'s own in-contract maxima, so the code is renamed rather than retired (DR-042) |
+| 2026-08-20 | *(new)* | `PRESET_UNKNOWN` | `preset` names no published preset. In contract only in a preset artifact, where `const` pins it (DR-046) |
+| 2026-08-20 | *(new)* | `YAML_PROFILE_VIOLATION` | Outside the d4 YAML profile (DR-032) |
+| 2026-08-21 | `# yaml-language-server: $schema=` modeline | inline `$schema` property | Sole attachment mechanism, YAML and JSON alike. Canonical serialization emits no comments (DR-048) |
 
 All pre-implementation — no migrations needed. Any rename after Phase 0 ships requires a
 `version` bump, a migration function, and new golden files.
+
+## 12.8 Modules
+
+Appended rather than inserted: renumbering `§12.6` or `§12.7` would break citations in
+committed, append-only records.
+
+A **module** is a top-level directory under `src/` with an **enforced** import boundary
+(`11 §11.2`). Not a file, not a bundle.
+
+| Module | Definition | May import |
+| -------- | ------------ | ------------ |
+| **`core`** | The format and nothing else: codec, validation, `LIMITS`. **No React, no DOM at all.** Importable from Node, a worker, a CI script, or another tool — using d4 for the schema alone requires no drawing code (DR-049) | nothing |
+| **`layout`** | Pure geometry: absolute coordinates, rects, line segments, pre-wrapped text runs. Plus the text measurement it needs — units, segmentation, kinsoku, wrapping. No React, no `window`; `TextMetrics` is an injected interface (DR-014, DR-049) | `core` |
+| **`render`** | React, SVG only. Turns computed geometry into elements. Holds no state, performs no arithmetic | `layout`, `core` |
+| **`app`** | React, stateful. Store, surfaces, I/O, persistence | all |
+| **`worker`** | Hosts parse and validate, and layout from Phase 2 (DR-023) | `core`, `layout` |
+| **`docs`**, **`i18n`** | MDX pages compiled at build time; UI strings | `core` |
+
+No pixel is emitted in `core` or `layout`; no arithmetic happens in `render`. That split is
+what makes golden tests and export fidelity possible (DR-014). `layout` is a module of its
+own because geometry is neither format nor drawing, and because `core` should carry no canvas
+for a consumer who only wants the schema (DR-049). `§12.6` reserves the word for exactly this
+sense — the graphical one stays forbidden.

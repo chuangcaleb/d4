@@ -60,6 +60,9 @@ Format: **Context** (the forcing question) · **Decision** · **Rejected** ·
 | [DR-045](0045-view-rejects-rather-than-clamps.md) | `view` rejects out-of-range values rather than clamping. The axis moves into `view` |
 | [DR-046](0046-presets-are-frame-only-and-immutable.md) | Presets define `frame` only, are immutable in their key set, and ship as d4 documents |
 | [DR-047](0047-data-is-one-flat-mapping.md) | `data` is one flat mapping in both kinds. The key index is built once at validation |
+| [DR-048](0048-schema-is-attached-by-an-inline-property.md) | The schema is attached by an inline `$schema` property. The modeline retires and canonical serialization emits no comments |
+| [DR-049](0049-layout-is-its-own-module.md) | `core` is the format and carries no DOM. `layout` is its own module between `core` and `render` |
+| [DR-050](0050-head-coverage-has-no-2020-12-expression-under-identity-keyed-intervals.md) | Head coverage has no 2020-12 expression under identity-keyed intervals. `SET_HEAD_UNCOVERED` is cross-field, not on the exception list |
 
 ## Superseded
 
@@ -75,10 +78,17 @@ dependencies), DR-011 by DR-038 (tiling becomes structural and the `coverage` ke
 drawn coverage errors stand), DR-031 by DR-041 (its second authoring constraint — discriminate
 `kind` with `if`/`then` — loses its subject, since no artifact carries two kinds), DR-037 by
 DR-046 (its open per-preset-schema option is taken), DR-034 by DR-039 (schema-invalid still
-refuses by default, with a closed two-item exception list that draws annotated), DR-008 by
-DR-043 (edges still name keys,
+refuses by default, with an exception list that draws annotated), DR-014 by DR-049 (layout
+stays pure and moves to its own module), DR-036 by DR-049 (its
+orphaned consequence — text units leaving the headless core — lands in `layout/text/`),
+DR-008 by DR-043 (edges still name keys,
 but carry nothing else), DR-010 by DR-044 (interval keys stay globally unique; interval sets
-lose their own key).
+lose their own key), DR-032 by DR-048 (its two modeline constraints lose their subject; the
+relative-path rule survives and the JSON data model is untouched), DR-041 by DR-048 (its third
+reason for keeping `kind` is restated as "when `$schema` is absent"), DR-038 by DR-050 (head
+coverage is not "trivially" expressible — that assumed position-keyed intervals, which DR-044
+rejected), DR-039 by DR-050 (the exception list is closed at **one**, `SET_EMPTY`;
+`SET_HEAD_UNCOVERED` moves to the cross-field set instead of surviving inside it).
 
 ## Open, not yet decided
 
@@ -106,4 +116,4 @@ Recorded so they are not mistaken for settled. Each needs its own session.
   relaxed CSP, a non-compiling validator, or no in-app validation are all still open. Revisit
   before the web app validates anything.
 - **Where the document-size gate belongs** (DR-036). Currently pre-parse only, so a document
-  built in the editor is ungated and can exceed what import would accept.
+  built in the app is ungated and can exceed what import would accept.

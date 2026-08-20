@@ -4,7 +4,7 @@
 
 | Surface | Purpose |
 |---------|---------|
-| **Frame editor** | The shape. Grid or axis, slots, coordinates, links, interval sets, points |
+| **Frame editor** | The shape. Nodes, coordinates, edges, interval sets, points |
 | **Data editor** | The content. A form generated *from* the frame |
 | **Diagram** | Rendered SVG, plus the **view panel** — the document's `view` group |
 
@@ -38,40 +38,44 @@ Collapsible sections mirroring the frame object, advanced blocks collapsed:
 
 ```
 ▸ Document              title, author, locale, notes
-▾ Grid / Axis           (kind-dependent; ticks, not tickFormat)
-▾ Slots / Interval sets      ← primary work area
-▸ Links / Points
-▸ Slot types / Colors
+▾ Nodes / Interval sets      ← primary work area
+▸ Edges / Points
 ▸ Integrity
 ```
 
 Sizing and overflow are **not** here — they are `view` (§5.4).
 
-**Theme Map slots.** A list, each row: key, label, type select, coordinate stepper,
-delete. Beside it a **grid picker** — a `cols × rows` clickable matrix showing occupied
-cells; click empty to add, drag occupied to move. The one place drag earns its cost,
-because coordinate entry by stepper is genuinely painful.
+**Map nodes.** A list, each row: key, label, coordinate stepper, delete. Beside it a
+**grid picker** — a clickable coordinate matrix showing occupied cells; click empty to
+add, drag occupied to move. Canvas bounds are implicit (`cols = max(col)`,
+`rows = max(row)`, each axis capped `1..10`, DR-042), so the picker sizes itself from
+the placed nodes plus one spare row and column to grow into. The one place drag earns
+its cost, because coordinate entry by stepper is genuinely painful.
 
-**Links.** A table: `from` select, `to` select, relation text, style, arrow. Selects
-list slots by their rendered name.
+**Edges.** A table of two node selects and nothing else. Selects list nodes by their
+rendered name. Adding the same unordered pair twice is unrepresentable (`uniqueItems`),
+and so is a self-pair.
 
-**Interval sets.** Accordion cards. Each lists intervals with `start`/`end` inputs
-accepting decimal (`0.25`) or percent (`25%`), normalized on blur. A **coverage strip**
-at the top of each card renders that set's tiling live with gaps hatched red —
-structural feedback without leaving the surface. Generator buttons for halves, thirds,
-quarters, fifths, eighths fill a set in one click; templates, not defaults.
+**Interval sets.** Accordion cards. Each lists intervals with a single `at` input
+accepting decimal (`0.25`) or percent (`25%`), normalized on blur. The **coverage
+strip** at the top of each card previews the *derived* tiling live — each interval's
+span running to the next interval's `at`, the last to `1` — and hatches the head band
+red when no interval starts at `0` (`SET_HEAD_UNCOVERED`, DR-038, DR-039). Gaps and
+overlaps are unrepresentable, so the strip has nothing else to flag. Generator buttons
+for halves, thirds, quarters, fifths, eighths fill a set in one click; templates, not
+defaults.
 
-**Points.** A table: key, label, position mode select
-(`literal | after | before | center`), then a number input or interval select. The
-resolved decimal shows read-only beside it, live.
+**Points.** Interval sets are anonymous, so nothing selects a set. A table: key, label,
+position mode select (`literal | after | before | center`), then a number input or
+interval select. The resolved decimal shows read-only beside it, live.
 
 ## 5.4 View panel
 
 Attached to the Diagram surface — a collapsible sidebar on desktop, a sheet on mobile.
 
 ```
-▾ Size          slotWidth / trackHeight, gaps, padding, canvas length
-▾ Text          textOverflow, labelDensity, tickFormat
+▾ Size          nodeWidth / trackHeight, gaps, padding, canvas length
+▾ Text          textOverflow, labelDensity, tickFormat, ticks
 ▾ Empty entries emptyEntries: ghost | hide
 ▾ Export        background: transparent | opaque
   [ Reset view to defaults ]
@@ -81,36 +85,36 @@ Attached to the Diagram surface — a collapsible sidebar on desktop, a sheet on
 - **Reset** clears the whole `view` block. Needs no confirmation: nothing in `view` is
   content, so nothing can be lost.
 - Fields differing from defaults are marked, since only those are serialized.
-- Nothing in this panel can change the diagnostics count. That property is what makes
-  the panel safe to explore.
+- `view` is fully in-contract: every field is bounded, and a value outside its bound is
+  `VIEW_VALUE_OUT_OF_RANGE`, which refuses to render (DR-034, DR-045). The panel's own
+  inputs are bounded to those same ranges, so the panel itself cannot produce one.
+- `view` is out of scope for Phases 0 and 1 (DR-045); see `09`.
 
 ## 5.5 Data editor — generated form
 
 Derived from the frame, not authored:
 
 1. Read frame entries in declaration order.
-2. Group: Theme Map by `slotType` if types exist, else flat. Plot Structure by interval
-   set, then a Points group.
+2. Group: Map is flat — no slot types exist. Timeline groups by interval set, then a
+   Points group. Either way `data` is one flat mapping keyed by frame key (DR-047); the
+   grouping is a form affordance only.
 3. Render a field group per entry:
 
 ```
 ┌ Second Pinch Point ─────────────────────── ✓ filled ┐
-│ Gary finds his mentor was murdered           34/60  │
+│ Gary finds his mentor was murdered                   │
 │ ┌─────────────────────────────────────────────────┐ │
 │ │ The Mafia connection reframes every earlier...  │ │
-│ └─────────────────────────────────────────── 128/400 ┘
-│ ⓘ The moment the protagonist's plan is proven naive. │
+│ └─────────────────────────────────────────────────┘ │
 └─────────────────────────────────────────────────────┘
 ```
 
 - Header shows the rendered name (`label ?? key`) and a fill chip
   (`empty | partial | filled`).
-- Frame `description` renders as help text. Never on the diagram.
-- Counters show **text units** against the *recommended* value, with the native
-  character count in a tooltip (`08`).
-- Counters keep counting past the recommendation with **no state change** — that number
-  is guidance, not a rule (DR-006). Red only at `max`, which is an error.
-- Input is never hard-blocked or truncated at either number.
+- No length feedback at any threshold (DR-036): no counters, no live unit tally. The
+  only bound is the one uniform absurdity cap (4096 code points), reported as
+  `TEXT_TOO_LONG`.
+- Input is never hard-blocked or truncated against that cap.
 - Jump-to-next-empty control. With 50 points, hunting for holes by scrolling is the main
   friction.
 
@@ -118,14 +122,12 @@ Derived from the frame, not authored:
 
 - Never mutate value during `compositionstart`…`compositionend`.
 - Debounce timers reset on `compositionupdate`; commit only after `compositionend`.
-- Counters update on `compositionend`, not per composition keystroke.
 - Never use `maxLength` — it truncates composing text destructively.
 
 ## 5.6 Debounce budgets
 
 | Trigger | Consumer | Delay |
 |---------|----------|-------|
-| Any keystroke | Field counter | 0ms |
 | Data text edit | Diagram re-render | 200ms |
 | Data text edit | Full validation | 300ms |
 | View / frame numeric edit | Diagram re-render | 80ms, leading + trailing |
@@ -139,7 +141,7 @@ Derived from the frame, not authored:
 - Diagram render wrapped in `startTransition`; text input never blocks on it.
 - Layout is memoized on `(frame, view, data)` identity. The document is immutable, so
   reference equality is a valid cache key.
-- The generated form is keyed by frame `key`, never array index, so adding or reordering
+- The generated form is keyed by the entry's mapping key, never array index, so adding or reordering
   entries never steals focus.
 
 ## 5.7 Body popover
@@ -149,7 +151,7 @@ form textarea, and the diagnostics panel.
 
 Native `popover` with CSS anchor positioning where supported, falling back to a
 positioned layer. Content is a plain text node, never `innerHTML`. Shows name, title,
-body, and frame description. Read-only from the diagram in v1; a pencil affordance
+and body. Read-only from the diagram in v1; a pencil affordance
 switches surface and focuses the field.
 
 ## 5.8 State
@@ -199,10 +201,10 @@ Five pages, routes of the same build (DR-020).
 | Route | Contents |
 |-------|----------|
 | `/docs/concepts` | Frame, view, data. Why they travel together |
-| `/docs/theme-map` | Slots, grid, links by key, slot types, worked semiotic square |
-| `/docs/plot-structure` | Axis, interval sets, coverage, points, position expressions |
+| `/docs/map` | Nodes, implicit canvas bounds, edges as unordered key pairs, a worked semiotic square |
+| `/docs/timeline` | Axis, interval sets, start-only intervals, points, position expressions |
 | `/docs/errors` | Every code, anchored, with cause and fix. Generated from the registry |
-| `/docs/text-and-languages` | Text units, why the counter differs from character count |
+| `/docs/text-and-languages` | Wrapping, segmentation, and script weighting — layout concerns only (DR-036) |
 
 MDX compiled at build time; no runtime parser ships. Pages import from `core/`, so the
 limits table and error reference are generated and cannot drift. Routing is a `switch`

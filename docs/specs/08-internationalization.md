@@ -2,8 +2,9 @@
 
 ## 8.1 Text units
 
-Rationale in DR-015. `String.length` is never used on user text: every length the app
-counts, limits, or reports is a text unit (`11 §11.2`).
+Rationale in DR-015, **narrowed to layout only** by DR-036. Text units govern no limit and
+feed no counter — they exist so wrapping and the density ladder can estimate drawn width.
+`String.length` is never used on user text inside `layout/` (`11 §11.2`).
 
 ```ts
 const CJK_WIDE = /^[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}\u3000-\u303F\uFF00-\uFF60\uFFE0-\uFFE6]/u;
@@ -26,27 +27,31 @@ export function textUnits(s: string): number {
 3. Weight 2 for East-Asian wide scripts: Han, Hiragana, Katakana, Hangul, CJK
    punctuation, fullwidth forms.
 
-### Effective lengths
+### Effective width
 
-| Field | Recommended | Latin | CJK | Max | Latin | CJK |
-|-------|------------|-------|-----|-----|-------|-----|
-| `key` | 24 | 24 | 12 | 80 | 80 | 40 |
-| `label` | 24 | 24 | 12 | 80 | 80 | 40 |
-| `title` | 60 | 60 | 30 | 120 | 120 | 60 |
-| `body` | 400 | 400 | 200 | 1000 | 1000 | 500 |
-| `description` | 200 | 200 | 100 | 400 | 400 | 200 |
+Weighting is an estimate of **drawn width**, not a budget. A 60-unit title is roughly 30 CJK
+characters or 60 Latin, occupying about the same space — which is what the density ladder and
+the wrap step need to know, and the only thing they use it for.
 
-Only `max` is enforced. Recommendations produce no diagnostic (DR-006), which is what
-makes the weighting safe for CJK: 第一幕 as a key is 6 units, well inside every bound,
-and nothing complains.
+There is exactly one bound on any string, and it is not measured in units: the single
+absurdity cap of 4096 **code points**, published as `maxLength` and enforced as
+`TEXT_TOO_LONG` (DR-036, `07 §7.1`). Per-field maxima and the whole `recommended` ladder are
+deleted, which is what makes the weighting safe for CJK — 第一幕 as a key is 6 units, and
+nothing anywhere compares that number to anything.
 
-## 8.2 Counter UI
+## 8.2 No length feedback
 
-- Primary readout in units against the recommendation: `312 / 400`.
-- Tooltip and `aria-label` give the grapheme count: "312 of 400 units · 156 characters".
-- A short explainer on first encounter. Without it, a Chinese author typing 200
-  characters and seeing `400/400` reads it as a bug.
-- No state change past the recommendation. Red only at `max`. Never truncated.
+This section previously specified a counter UI. There is none. DR-036 deleted length feedback
+of every kind, at every threshold, everywhere in the app: no `312 / 400` readout, no unit
+tooltip, no first-encounter explainer, no colour change approaching a bound.
+
+The section is kept rather than renumbered, because committed records cite `§8.4` and `§8.8`
+and `docs/adr/` is append-only.
+
+What survives is the reason the counter was hard to get right, now discharged instead of
+solved: a Chinese author typing 200 characters and seeing `400/400` reads it as a bug. With no
+counter there is nothing to misread. Input is never blocked or truncated, and the one cap a
+document can breach is far outside anything a person types.
 
 ## 8.3 Wrapping
 
@@ -65,7 +70,7 @@ and nothing complains.
 |---------|-----------|
 | **UI chrome** | Mirrors with locale. CSS logical properties throughout, never `left`/`right` |
 | **Text runs** | Every user-content node gets `dir="auto"`, so an Arabic title in an English UI lays out correctly |
-| **Plot time axis** | Always runs `0 → 1` in the reading direction of the axis labels. Never inferred from UI locale |
+| **Timeline axis** | Always runs `0 → 1` in the reading direction of the axis labels. Never inferred from UI locale |
 
 The axis is not flipped by the UI locale: silently reversing a diagram when the interface
 language changes would be alarming, and whether narrative time reads right-to-left is an
@@ -119,4 +124,4 @@ combining marks, no wide weighting) · Hindi (Devanagari clusters) · emoji and 
 sequences · mixed-script single titles.
 
 Per fixture: unit counts match hand-computed expectations, wrapping orphans no combining
-marks, no clipping at declared maxima, exported PNG byte-stable across runs.
+marks, no text falls below the 11px floor, exported PNG byte-stable across runs.

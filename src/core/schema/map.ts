@@ -9,6 +9,7 @@ import {
   DataEntry,
   Key,
   Meta,
+  OpenRecord,
   Tuple,
   dataEntryCountField,
   frameEntryFields,
@@ -62,7 +63,7 @@ export const MapIntegrity = Type.Object(
 export type MapIntegrity = Static<typeof MapIntegrity>;
 
 /** `02 §2.3`. Keyed by node key; not closed — properties are author-chosen (DR-037). */
-export const MapData = Type.Record(Key, DataEntry);
+export const MapData = OpenRecord(DataEntry);
 export type MapData = Static<typeof MapData>;
 
 /** `01 §1.1`, `02`. `kind` stays in the document though this artifact pins it (DR-040). */

@@ -127,6 +127,11 @@ describe('MapData', () => {
   it('accepts author-chosen keys not closed by additionalProperties (DR-037)', () => {
     expect(validate({ thesis: { title: 'Loyalty above all' }, anti: {} })).toBe(true);
   });
+
+  it('rejects an unknown key inside an entry, whatever the entry key looks like', () => {
+    expect(validate({ thesis: { color: 'red' } })).toBe(false);
+    expect(validate({ ' leading space': { color: 'red' } })).toBe(false);
+  });
 });
 
 describe('MapDocument', () => {

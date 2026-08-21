@@ -9,6 +9,7 @@ import {
   DataEntry,
   Key,
   Meta,
+  OpenRecord,
   TEXT_MAX,
   dataEntryCountField,
   frameEntryFields,
@@ -91,7 +92,7 @@ export type TimelineIntegrity = Static<typeof TimelineIntegrity>;
 
 /** `03 §3.3`. Keyed by interval or point key; not closed — properties are author-chosen
  * (DR-037). */
-export const TimelineData = Type.Record(Key, DataEntry);
+export const TimelineData = OpenRecord(DataEntry);
 export type TimelineData = Static<typeof TimelineData>;
 
 /** `01 §1.1`, `03`. `kind` stays in the document though this artifact pins it (DR-040). */

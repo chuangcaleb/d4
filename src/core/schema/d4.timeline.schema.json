@@ -186,15 +186,13 @@
     },
     "data": {
       "type": "object",
-      "patternProperties": {
-        "^[^\\s\\x00-\\x1F\\x7F-\\x9F]([^\\x00-\\x1F\\x7F-\\x9F]*[^\\s\\x00-\\x1F\\x7F-\\x9F])?$": {
-          "type": "object",
-          "properties": {
-            "title": { "type": "string", "maxLength": 4096 },
-            "body": { "type": "string", "maxLength": 4096 }
-          },
-          "additionalProperties": false
-        }
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "title": { "type": "string", "maxLength": 4096 },
+          "body": { "type": "string", "maxLength": 4096 }
+        },
+        "additionalProperties": false
       }
     }
   },

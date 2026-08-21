@@ -95,3 +95,17 @@ export function Tuple<T extends TSchema[]>(
     ...options,
   });
 }
+
+/**
+ * An author-keyed map with no key vocabulary of its own (`data`, DR-037) — every value
+ * validated uniformly by `additionalProperties`, not `patternProperties`. `Type.Record`
+ * always emits `patternProperties`, which editor completion supports less reliably than an
+ * `additionalProperties` schema, and which leaves a key that fails the pattern completely
+ * unvalidated.
+ */
+export function OpenRecord<T extends TSchema>(value: T) {
+  return Type.Unsafe<Record<string, Static<T>>>({
+    type: 'object',
+    additionalProperties: value,
+  });
+}

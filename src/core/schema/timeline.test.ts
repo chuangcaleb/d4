@@ -132,6 +132,11 @@ describe('TimelineData', () => {
   it('accepts author-chosen keys not closed by additionalProperties (DR-037)', () => {
     expect(validate({ q1: { title: 'Ordinary world, cracking' } })).toBe(true);
   });
+
+  it('rejects an unknown key inside an entry, whatever the entry key looks like', () => {
+    expect(validate({ q1: { color: 'red' } })).toBe(false);
+    expect(validate({ ' leading space': { color: 'red' } })).toBe(false);
+  });
 });
 
 describe('TimelineDocument', () => {

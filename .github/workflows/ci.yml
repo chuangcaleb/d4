@@ -29,6 +29,9 @@ jobs:
       - run: pnpm format:check
       - run: pnpm test
 
+      - run: pnpm schema:emit
+      - run: git diff --exit-code -- src/core/schema/*.schema.json
+
       # A client-side app that parses third-party pasted content has real
       # supply-chain exposure (11 §11.1).
       - run: pnpm audit --audit-level high

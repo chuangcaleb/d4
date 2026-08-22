@@ -4,6 +4,7 @@
   "type": "module",
   "version": "0.0.0",
   "description": "data-driven drama diagrams",
+  "license": "MIT",
   "packageManager": "pnpm@11.21.0",
   "engines": {
     "node": "24.19.0"

@@ -1,0 +1,43 @@
+# d4
+
+Plaintext authoring and rendering of narrative structure diagrams.
+
+## Language
+
+**Timeline**:
+A diagram that places a story's structure along one axis, from beginning (0) to end (1).
+
+**Shape**:
+The structure of a diagram, independent of any particular story. A **Timeline**'s shape is a set of **Lanes**.
+_Avoid_: Frame, framework, template
+
+**Lane**:
+A named group of **Entries** within a **Shape**. Every lane holds either **Intervals** or **Points**, never both.
+_Avoid_: Track, row, interval set
+
+**Entry**:
+One named slot in a **Lane**: an **Interval** or a **Point**.
+_Avoid_: Slot, item, beat
+
+**Interval**:
+An **Entry** that spans part of the **Timeline**, from its own start to the start of the next interval in its **Lane**, or to the end of the timeline.
+_Avoid_: Segment, stage, range
+
+**Point**:
+An **Entry** at a single **Position**, which no other point in its **Lane** shares.
+_Avoid_: Moment, marker, event
+
+**Label**:
+The name shown to readers for a **Lane** or **Entry**.
+_Avoid_: Title, name
+
+**Position**:
+A place on the **Timeline** between 0 and 1, given either as a number or as a **Relative Position**.
+
+**Relative Position**:
+A **Position** given as the exact start, center or end of an **Interval**.
+_Avoid_: Before, after, symbolic position
+
+**Data**:
+One story's text for the **Entries** of a **Shape**. It is unordered, and an entry may be omitted.
+_Avoid_: Content, body

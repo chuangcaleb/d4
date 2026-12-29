@@ -24,9 +24,9 @@ At its core, `d4` is a JSON object schema. JSON is structured text data, which m
 
 Writing in plaintext means no weird/proprietary format, fully portable, and stupid simple to learn (inspired by [Fountain](https://fountain.io)!).
 
-`d4` accommodates for a variety of narrative frameworks. The `frame` segment lets you define your diagram/framework's structure/slots. The `data` segment is your story's actual information. You have infinite personal customisability.
+`d4` accommodates for a variety of narrative frameworks. The `shape` segment lets you define your diagram/framework's structure/slots. The `data` segment is your story's actual information. You have infinite personal customisability.
 
-But instead of defining the `frame` every time, you will get `presets` — pre-defined `frame` configurations for popular frameworks, so all you need to do is fill in the blanks in `data`.
+But instead of defining the `shape` every time, you will get `presets` — pre-defined `shape` configurations for popular frameworks, so all you need to do is fill in the blanks in `data`.
 
 ### Diagram Engine
 

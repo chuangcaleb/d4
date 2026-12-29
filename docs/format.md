@@ -27,7 +27,7 @@ data:
   moments.midnight: The spell breaks and she loses a slipper
 ```
 
-`acts.the_search` has no text, so it shows "No text yet".
+`data` omits `acts.the_search`, so it shows "No text yet".
 
 ## Top level
 

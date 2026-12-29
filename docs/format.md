@@ -112,7 +112,9 @@ shape:
 
 Leave an entry out if you haven't written its text yet. A key with nothing after it is an error.
 
-Use `|-` for text over several lines, or text containing characters that YAML treats specially, such as `:` or a leading `*`:
+Text, labels and the title must be text, so put quotes around one that is only a number: `label: "1977"`.
+
+Use `|-` for text over several lines, or text containing characters that YAML treats specially. A colon followed by a space, or a leading `*`, causes an error. A space followed by `#`, or a leading `&`, silently drops part of your text:
 
 ```yaml
 shape:
@@ -123,7 +125,7 @@ shape:
 data:
   acts.one: |-
     *Once upon a time*: a kingdom, a ball,
-    and a slipper.
+    and slipper #1.
 ```
 
 ## Errors

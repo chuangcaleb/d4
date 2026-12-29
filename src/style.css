@@ -46,15 +46,30 @@ p {
   font-style: italic;
 }
 
-/* Lanes share the width equally; below their minimum, the page scrolls sideways. */
+nav ul {
+  display: flex;
+  gap: 1rem;
+  margin: 0 0 1.5rem;
+  padding: 0;
+  list-style: none;
+}
+
+[aria-current="page"] {
+  color: inherit;
+  font-weight: bold;
+  text-decoration: none;
+}
+
+/*
+ * Lanes share the width equally; below their minimum, the page scrolls sideways.
+ * Rows: lane labels, one per gap between positions, then text past the end. The gap rows are
+ * proportional and the height is automatic, so the tightest reserved space sets the height.
+ */
 .timeline {
   display: grid;
   grid-template-columns: repeat(var(--lanes), minmax(14rem, 1fr));
-  /* Placeholder height. Entries are not kept from overlapping. */
-  grid-template-rows: auto 75rem;
   column-gap: 1rem;
-  /* Room for the text of a point at the very end. */
-  padding-block-end: 8rem;
+  line-height: var(--line-height);
 }
 
 .lane {
@@ -63,14 +78,29 @@ p {
   grid-template-rows: subgrid;
 }
 
-.lane ol,
-.guides {
-  position: relative;
+.lane > * {
+  grid-column: 1;
+}
+
+.lane ol {
+  display: grid;
+  grid-row: 2 / -1;
+  grid-template-rows: subgrid;
   list-style: none;
 }
 
+.lane li {
+  position: relative;
+}
+
+.guides,
+.markers {
+  position: relative;
+  pointer-events: none;
+}
+
 .guides {
-  grid-area: 2 / 1 / 3 / -1;
+  grid-column: 1 / -1;
 }
 
 .guides div {
@@ -79,42 +109,86 @@ p {
   border-block-start: 1px dashed color-mix(in srgb, CanvasText 30%, Canvas);
 }
 
-.interval,
-.point {
+.markers div {
   position: absolute;
-  inline-size: 100%;
+  inline-size: 0.625rem;
+  block-size: 0.625rem;
+  border-radius: 50%;
+  translate: 0 -50%;
+  background: CanvasText;
+  outline: 1px solid Canvas;
 }
 
+/* Reserved space has the same box as the text it is for, so both fit the same way. */
 .interval {
-  padding: 0.5rem;
   border: 1px solid color-mix(in srgb, CanvasText 50%, Canvas);
 }
 
 /* Continue the shared edge instead of doubling it. */
-.interval + .interval {
+.interval + .interval:not(.reserved) {
   border-block-start: 0;
 }
 
-.point {
-  padding-inline-start: 1.25rem;
-  padding-block-start: 0.125rem;
+.interval .entry {
+  padding: var(--interval-padding);
 }
 
-.point::before {
-  content: "";
-  position: absolute;
-  inset: -0.3125rem auto auto 0;
-  inline-size: 0.625rem;
-  block-size: 0.625rem;
-  border-radius: 50%;
-  background: CanvasText;
+.point .entry {
+  padding: 0.125rem 0 0.25rem 1.25rem;
+}
+
+.reserved {
+  visibility: hidden;
+}
+
+.entry {
+  overflow-wrap: anywhere;
 }
 
 /* Keeps guide lines from striking through words. */
+.heading,
 .text {
   inline-size: fit-content;
   background: Canvas;
-  overflow-wrap: anywhere;
+}
+
+.heading {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.heading button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: LinkText;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.cut {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: var(--lines);
+  max-block-size: calc(var(--lines) * var(--line-height));
+}
+
+.block {
+  position: absolute;
+  inset: 0;
+}
+
+/* Covers what follows instead of moving it, so the scale stays put. */
+.block.open {
+  z-index: 1;
+  inset-block-end: auto;
+  min-block-size: 100%;
+  background: Canvas;
+  box-shadow:
+    0 0 0 1px CanvasText,
+    0 0.5rem 1.5rem rgb(0 0 0 / 0.35);
 }
 
 .error {

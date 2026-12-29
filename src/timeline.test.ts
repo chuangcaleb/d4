@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vitest";
 import example from "../examples/a-new-hope.yaml?raw";
+import saveTheCat from "../examples/save-the-cat.yaml?raw";
 import { readTimeline, TimelineError } from "./timeline";
 
 /** Wraps lanes and data in an otherwise valid file. */
@@ -36,6 +37,17 @@ describe("a valid file", () => {
       { key: "climax", position: 0.9375 },
       { key: "resolution", position: 1 },
     ]);
+  });
+
+  test("Save the Cat has fifteen beats, each at its page of a 110-page screenplay", () => {
+    const [acts, stretches, moments] = readTimeline(saveTheCat).lanes;
+    const pages = (lane: typeof acts) =>
+      lane!.entries.map((entry) =>
+        Math.round(110 * ("position" in entry ? entry.position : entry.start)),
+      );
+    expect(pages(acts)).toEqual([0, 25, 85]);
+    expect(pages(stretches)).toEqual([0, 12, 25, 55, 75, 85]);
+    expect(pages(moments)).toEqual([0, 5, 12, 25, 30, 55, 75, 85, 110]);
   });
 
   test("lanes keep file order, points are sorted by position", () => {

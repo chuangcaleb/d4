@@ -128,6 +128,12 @@ data:
     and slipper #1.
 ```
 
+## Crowded entries
+
+Distance on the timeline always matches position, so two entries close together make the whole timeline taller. Each entry has room for its label and two lines of text. Longer text is cut if something follows it closely, with a "More" button that shows the rest.
+
+Points too close together to fit this way share one block of text instead, in story order. Their markers stay at their exact positions. An interval that short can't be moved, so the next interval may cover its label and text.
+
 ## Errors
 
 If something is wrong, a message replaces the timeline. It shows one problem at a time, and says where to look.

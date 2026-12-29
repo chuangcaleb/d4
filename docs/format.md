@@ -27,7 +27,7 @@ data:
   moments.midnight: The spell breaks and she loses a slipper
 ```
 
-`acts.the_search` has no text, so it shows "No text yet".
+`data` omits `acts.the_search`, so it shows "No text yet".
 
 ## Top level
 
@@ -127,6 +127,12 @@ data:
     *Once upon a time*: a kingdom, a ball,
     and slipper #1.
 ```
+
+## Crowded entries
+
+Distance on the timeline always matches position, so two entries close together make the whole timeline taller. Each entry has room for its label and at least two lines of text. If longer text doesn't fit, it is cut, with a "More" button that shows the rest.
+
+Points too close together to fit this way share one block of text instead, in story order, with a dot at each exact position. If there isn't room for everyone's text, labels come first. An interval that short can't be moved, so the next interval may cover its label and text.
 
 ## Errors
 

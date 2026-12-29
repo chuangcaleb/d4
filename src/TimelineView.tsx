@@ -1,25 +1,37 @@
-import type { CSSProperties } from "react";
-import type { Entry, Lane, Timeline } from "./timeline";
+import { useLayoutEffect, useRef, useState, type CSSProperties } from "react";
+import {
+  MIN_ENTRY_HEIGHT_REM,
+  INTERVAL_PADDING_REM,
+  computeLayout,
+  LINE_HEIGHT_REM,
+  shareLines,
+  MIN_TEXT_LINES,
+  type Block,
+  type Layout,
+} from "./layout";
+import { SAME_POSITION, type Entry, type Lane, type Timeline } from "./timeline";
+
+const ROUNDING_TOLERANCE_LINES = 0.05;
+const HIDDEN_KEEPING_SPACE: CSSProperties = { visibility: "hidden" };
 
 const percent = (position: number) => `${position * 100}%`;
 
 export function TimelineView({ timeline }: { timeline: Timeline }) {
-  const { title, lanes } = timeline;
-  const points = lanes.flatMap((lane) =>
-    lane.type === "point" ? lane.entries.map((point) => ({ lane: lane.key, ...point })) : [],
-  );
+  const layout = computeLayout(timeline);
+  const grid = gridRows(layout.positions);
+  const style = {
+    "--lanes": timeline.lanes.length,
+    "--line-height": `${LINE_HEIGHT_REM}rem`,
+    "--interval-padding": `${INTERVAL_PADDING_REM}rem`,
+    gridTemplateRows: grid.template,
+  } satisfies CSSProperties;
   return (
     <>
-      {title && <h1>{title}</h1>}
+      {timeline.title && <h1>{timeline.title}</h1>}
       <section aria-label="Timeline">
-        <div className="timeline" style={{ "--lanes": lanes.length } as CSSProperties}>
-          <div className="guides" aria-hidden="true">
-            {points.map(({ lane, key, position }) => (
-              <div key={`${lane}.${key}`} style={{ top: percent(position) }} />
-            ))}
-          </div>
-          {lanes.map((lane, index) => (
-            <LaneView key={lane.key} lane={lane} column={index + 1} />
+        <div className="timeline" style={style}>
+          {layout.lanes.map(({ lane, blocks }, index) => (
+            <LaneView key={lane.key} lane={lane} blocks={blocks} grid={grid} column={index + 1} />
           ))}
         </div>
       </section>
@@ -27,39 +39,187 @@ export function TimelineView({ timeline }: { timeline: Timeline }) {
   );
 }
 
-function LaneView({ lane, column }: { lane: Lane; column: number }) {
+type Grid = ReturnType<typeof gridRows>;
+
+function gridRows(positions: Layout["positions"]) {
+  const gaps = positions.slice(1).map((position, index) => position - (positions[index] ?? 0));
+  const smallestGap = Math.min(...gaps);
+  const proportionsFromOneUp = gaps.map((gap) => gap / smallestGap);
+  const rows = proportionsFromOneUp.map((share, index) => `minmax(0, ${share}fr) [p${index + 1}]`);
+
+  const line = (position: number) =>
+    `p${positions.findIndex((other) => Math.abs(other - position) < SAME_POSITION)}`;
+  return {
+    template: `auto [p0] ${rows.join(" ")} auto [past-end]`,
+    scale: `${line(0)} / ${line(1)}`,
+    pastEnd: `${line(1)} / past-end`,
+    area: ({ start, end }: Block) => `${line(start)} / ${line(end)}`,
+    areaPastEnd: ({ start }: Block) => `${line(start)} / past-end`,
+  };
+}
+
+function LaneView({
+  lane,
+  blocks,
+  grid,
+  column,
+}: {
+  lane: Lane;
+  blocks: Block[];
+  grid: Grid;
+  column: number;
+}) {
   return (
     <section className="lane" style={{ gridColumn: column }}>
       <h2>{lane.label}</h2>
+      {blocks.map((block) => (
+        <InvisibleSizer key={block.start} type={lane.type} block={block} grid={grid} />
+      ))}
       <ol>
-        {lane.type === "interval"
-          ? lane.entries.map((interval) => (
-              <li
-                key={interval.key}
-                className="interval"
-                style={{
-                  top: percent(interval.start),
-                  height: percent(interval.end - interval.start),
-                }}
-              >
-                <EntryText entry={interval} />
-              </li>
-            ))
-          : lane.entries.map((point) => (
-              <li key={point.key} className="point" style={{ top: percent(point.position) }}>
-                <EntryText entry={point} />
-              </li>
-            ))}
+        {blocks.map((block) => (
+          <VisibleBlock
+            key={block.start}
+            type={lane.type}
+            entries={block.entries}
+            gridRow={block.canPassEnd ? grid.areaPastEnd(block) : grid.area(block)}
+          />
+        ))}
       </ol>
+      {lane.type === "point" && (
+        <div
+          className="dots"
+          aria-hidden="true"
+          style={{ gridRow: grid.scale, minBlockSize: `${MIN_ENTRY_HEIGHT_REM}rem` }}
+        >
+          {lane.entries.map(({ key, position }) => (
+            <div key={key} style={{ top: percent(position) }} />
+          ))}
+        </div>
+      )}
     </section>
   );
 }
 
-function EntryText({ entry }: { entry: Entry }) {
+function InvisibleSizer({ type, block, grid }: { type: Lane["type"]; block: Block; grid: Grid }) {
+  if (block.reserves === "nothing") return null;
+  const isPastEnd = block.reserves === "text past the end";
+  const maxLines = block.reserves === "labels" ? 0 : isPastEnd ? undefined : MIN_TEXT_LINES;
   return (
-    <div className="text">
-      <h3>{entry.label}</h3>
-      {entry.text ? <p>{entry.text}</p> : <p className="no-text">No text yet</p>}
+    <div
+      className={`reserved ${type}`}
+      style={{ gridRow: isPastEnd ? grid.pastEnd : grid.area(block) }}
+    >
+      {block.entries.map((entry) => (
+        <EntryText key={entry.key} entry={entry} maxLines={maxLines} />
+      ))}
+    </div>
+  );
+}
+
+function VisibleBlock({
+  type,
+  entries,
+  gridRow,
+}: {
+  type: Lane["type"];
+  entries: Entry[];
+  gridRow: string;
+}) {
+  const availableSpace = useRef<HTMLLIElement>(null);
+  const [fit, setFit] = useState<{ lines: number; isCut: boolean }[]>([]);
+  const [openKey, setOpenKey] = useState<string>();
+
+  useLayoutEffect(() => {
+    const space = availableSpace.current;
+    if (!space) return;
+    const measure = () => setFit(fitText(space));
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(space);
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <li ref={availableSpace} className={type} style={{ gridRow }}>
+      <div className={openKey === undefined ? "block" : "block open"}>
+        {entries.map((entry, index) => {
+          const isOpen = entry.key === openKey;
+          return (
+            <EntryText
+              key={entry.key}
+              entry={entry}
+              maxLines={isOpen ? undefined : fit[index]?.lines}
+              toggle={
+                (isOpen || (Boolean(entry.text) && fit[index]?.isCut)) && {
+                  isOpen,
+                  onToggle: () => setOpenKey(isOpen ? undefined : entry.key),
+                  onClose: () => setOpenKey(undefined),
+                }
+              }
+            />
+          );
+        })}
+      </div>
+    </li>
+  );
+}
+
+function fitText(space: HTMLElement): { lines: number; isCut: boolean }[] {
+  let room = space.clientHeight;
+  let lineHeight = 1;
+  const needed = [...space.querySelectorAll<HTMLElement>(".entry")].map((entry) => {
+    const text = entry.querySelector("p");
+    if (!text) return 0;
+    lineHeight = parseFloat(getComputedStyle(text).lineHeight);
+    room -= entry.getBoundingClientRect().height - text.getBoundingClientRect().height;
+    return Math.round(text.scrollHeight / lineHeight);
+  });
+  const available = Math.floor(room / lineHeight + ROUNDING_TOLERANCE_LINES);
+  return shareLines(available, needed).map((lines, index) => ({
+    lines,
+    isCut: lines < (needed[index] ?? 0),
+  }));
+}
+
+interface Toggle {
+  isOpen: boolean;
+  onToggle: () => void;
+  onClose: () => void;
+}
+
+function EntryText({
+  entry,
+  maxLines,
+  toggle,
+}: {
+  entry: Entry;
+  maxLines: number | undefined;
+  toggle?: Toggle | false | undefined;
+}) {
+  const action = toggle && toggle.isOpen ? "Less" : "More";
+  return (
+    <div className="entry">
+      <div className="heading">
+        <h3>{entry.label}</h3>
+        <button
+          type="button"
+          style={toggle ? {} : HIDDEN_KEEPING_SPACE}
+          aria-label={`${action}: ${entry.label}`}
+          aria-expanded={toggle ? toggle.isOpen : false}
+          onClick={toggle ? toggle.onToggle : undefined}
+          onKeyDown={(event) => {
+            if (toggle && event.key === "Escape") toggle.onClose();
+          }}
+        >
+          {action}
+        </button>
+      </div>
+      <p
+        className={[entry.text ? "" : "no-text", maxLines === undefined ? "" : "cut"].join(" ")}
+        style={{ "--max-lines": maxLines }}
+      >
+        {entry.text || "No text yet"}
+      </p>
     </div>
   );
 }

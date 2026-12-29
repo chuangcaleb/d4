@@ -2,10 +2,9 @@
 
 ## Next, in order
 
-1. _Save the Cat_ as a second Timeline ([#22](https://github.com/chuangcaleb/d4/issues/22))
-2. Readable errors
+1. Readable errors
+2. Web editor
 3. Presets
-4. Web editor
 
 ## Later
 
@@ -22,5 +21,5 @@ Ideas, not commitments. Don't design for them early.
 - Themes
 - Icons on entries
 - Horizontal Timeline
-- Reveal an entry's text on click, with its label always visible
+- Warn about intervals too short to show their label
 - Allow blank text in `data`, shown the same way as an entry with no text

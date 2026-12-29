@@ -58,7 +58,7 @@ const matchesSchema = new Ajv2020({ allowUnionTypes: true, verbose: true }).comp
 const FIRST_INTERVAL_NOT_AT_0 = "first interval must start at 0";
 
 /** Two resolved positions closer than this are the same position. */
-const SAME_POSITION = 1e-9;
+export const SAME_POSITION = 1e-9;
 
 /** Reads a timeline file, checks it, and resolves every position to a number. */
 export function readTimeline(source: string): Timeline {

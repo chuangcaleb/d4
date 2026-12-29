@@ -29,7 +29,7 @@ export interface Layout {
   lanes: { lane: Lane; blocks: Block[] }[];
 }
 
-export function layOut(timeline: Timeline): Layout {
+export function computeLayout(timeline: Timeline): Layout {
   const lanes = timeline.lanes.map((lane) => ({
     lane,
     blocks: lane.type === "interval" ? intervalBlocks(lane.entries) : pointBlocks(lane.entries),

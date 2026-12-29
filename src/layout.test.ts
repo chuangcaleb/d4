@@ -1,12 +1,12 @@
 import { describe, expect, test } from "vitest";
 import saveTheCat from "../examples/save-the-cat.yaml?raw";
-import { layOut, shareLines } from "./layout";
+import { computeLayout, shareLines } from "./layout";
 import { readTimeline } from "./timeline";
 
 const blocksOfLane = (type: "interval" | "point", ats: Record<string, number>) => {
   const entries = Object.entries(ats).map(([key, at]) => `${key}: { at: ${at} }`);
   const source = `version: 1\nkind: timeline\nshape: { lane: { type: ${type}, entries: { ${entries.join(", ")} } } }`;
-  const { positions, lanes } = layOut(readTimeline(source));
+  const { positions, lanes } = computeLayout(readTimeline(source));
   const blocks = (lanes[0]?.blocks ?? []).map(({ entries, ...block }) => ({
     keys: entries.map(({ key }) => key).join("+"),
     ...block,
@@ -71,7 +71,7 @@ test("positions include both ends of the timeline, once each and in order", () =
 });
 
 test("no Save the Cat entries are close enough to share a block", () => {
-  const { lanes } = layOut(readTimeline(saveTheCat));
+  const { lanes } = computeLayout(readTimeline(saveTheCat));
   expect(lanes.map(({ blocks }) => blocks.length)).toEqual([3, 6, 9]);
 });
 

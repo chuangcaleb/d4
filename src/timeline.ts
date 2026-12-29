@@ -40,12 +40,12 @@ export interface Timeline {
   lanes: Lane[];
 }
 
-interface FilePosition {
+interface SourceLocation {
   line: number;
   column: number;
 }
 
-export interface TimelineProblem extends Partial<FilePosition> {
+export interface TimelineProblem extends Partial<SourceLocation> {
   text: string;
 }
 
@@ -55,13 +55,13 @@ export class TimelineError extends Error {
 
   constructor(
     readonly problems: TimelineProblem[],
-    messageLines = problems.map(textWithPosition),
+    messageLines = problems.map(textWithLocation),
   ) {
     super(messageLines.join("\n"));
   }
 }
 
-function textWithPosition({ text, line, column }: TimelineProblem): string {
+function textWithLocation({ text, line, column }: TimelineProblem): string {
   return line === undefined ? text : `line ${line}, column ${column}: ${text}`;
 }
 
@@ -165,29 +165,18 @@ function parseYaml(source: string): { file: unknown; problemAt: ProblemAt } {
     );
   }
 
-  const positionOf = (key: unknown): FilePosition | undefined => {
+  const locationOf = (key: unknown): SourceLocation | undefined => {
     if (!isNode(key) || !key.range) return undefined;
     const { line, col } = lineCounter.linePos(key.range[0]);
     return { line, column: col };
   };
 
-  const unsupported: TimelineProblem[] = [];
-  visit(document, {
-    Node(_key, node, ancestors) {
-      const keys = ancestors.filter(isPair).map(({ key }) => key);
-      for (const feature of unsupportedFeatures(node, document)) {
-        unsupported.push({
-          text: textAt(keys.map(keyName), `${feature} is not supported`),
-          ...positionOf(keys.at(-1)),
-        });
-      }
-    },
-  });
+  const unsupported = unsupportedFeatureProblems(document, locationOf);
   if (unsupported.length > 0) {
-    throw new TimelineError(unsupported, [...unsupported.map(textWithPosition), QUOTES_HINT]);
+    throw new TimelineError(unsupported, [...unsupported.map(textWithLocation), QUOTES_HINT]);
   }
 
-  const nearestKeyPosition = (path: string[]): FilePosition | undefined => {
+  const nearestKeyLocation = (path: string[]): SourceLocation | undefined => {
     let nearestKey: unknown;
     let node: unknown = document.contents;
     for (const key of path) {
@@ -196,16 +185,35 @@ function parseYaml(source: string): { file: unknown; problemAt: ProblemAt } {
       nearestKey = pair.key;
       node = pair.value;
     }
-    return positionOf(nearestKey);
+    return locationOf(nearestKey);
   };
 
   return {
     file: document.toJS(),
     problemAt: (path, description, childKey) => ({
       text: textAt(path, description),
-      ...nearestKeyPosition(childKey === undefined ? path : [...path, childKey]),
+      ...nearestKeyLocation(childKey === undefined ? path : [...path, childKey]),
     }),
   };
+}
+
+function unsupportedFeatureProblems(
+  document: Document.Parsed,
+  locationOf: (key: unknown) => SourceLocation | undefined,
+): TimelineProblem[] {
+  const problems: TimelineProblem[] = [];
+  visit(document, {
+    Node(_key, node, ancestors) {
+      const keys = ancestors.filter(isPair).map(({ key }) => key);
+      for (const feature of unsupportedFeatures(node, document)) {
+        problems.push({
+          text: textAt(keys.map(keyName), `${feature} is not supported`),
+          ...locationOf(keys.at(-1)),
+        });
+      }
+    },
+  });
+  return problems;
 }
 
 function unsupportedFeatures(node: Node, document: Document.Parsed): string[] {
@@ -233,7 +241,7 @@ function readIntervals(
 ): Interval[] {
   const ordered = Object.entries(entries);
   return ordered.map(([key, { at, label }], index) => {
-    const path = ["shape", laneKey, "entries", key, "at"];
+    const path = pathToAt(laneKey, key);
     const previous = ordered[index - 1];
     if (!previous && at !== 0) {
       throw new TimelineError([problemAt(path, "first interval must start at 0")]);
@@ -269,14 +277,14 @@ function readPoints(
       key,
       label: label ?? labelFromKey(key),
       text: text.get(entryReference(laneKey, key)),
-      position: resolve(at, ["shape", laneKey, "entries", key, "at"]),
+      position: resolve(at, pathToAt(laneKey, key)),
     }))
     .sort((a, b) => a.position - b.position);
 
   points.forEach((point, index) => {
     const previous = points[index - 1];
     if (previous && point.position - previous.position < SAME_POSITION) {
-      const path = ["shape", laneKey, "entries", point.key, "at"];
+      const path = pathToAt(laneKey, point.key);
       throw new TimelineError([problemAt(path, `same position as "${previous.key}"`)]);
     }
   });
@@ -292,6 +300,10 @@ function edgeAndTarget(at: RelativePosition): ["start" | "center" | "end", strin
 /** How `data` and relative positions name an entry. */
 function entryReference(laneKey: string, key: string): string {
   return `${laneKey}.${key}`;
+}
+
+function pathToAt(laneKey: string, key: string): string[] {
+  return ["shape", laneKey, "entries", key, "at"];
 }
 
 /** `final_act_begins` becomes "Final Act Begins". Existing capitals are kept. */

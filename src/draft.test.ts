@@ -14,7 +14,7 @@ function createStorage() {
 test("without a stored draft, the starter is used and is unchanged", () => {
   const draft = new Draft(createStorage(), STARTER);
   expect(draft.source).toBe(STARTER);
-  expect(draft.isChanged).toBe(false);
+  expect(draft.hasUnsavedChanges).toBe(false);
 });
 
 test("an untouched starter is not stored", () => {
@@ -28,7 +28,7 @@ test("an edit survives a reload and still counts as changed", () => {
   new Draft(storage, STARTER).edit("typed");
   const restored = new Draft(storage, STARTER);
   expect(restored.source).toBe("typed");
-  expect(restored.isChanged).toBe(true);
+  expect(restored.hasUnsavedChanges).toBe(true);
 });
 
 test("clearing all the text survives a reload", () => {
@@ -41,7 +41,7 @@ test("undoing back to the loaded text is not a change", () => {
   const draft = new Draft(createStorage(), STARTER);
   draft.edit("typed");
   draft.edit(STARTER);
-  expect(draft.isChanged).toBe(false);
+  expect(draft.hasUnsavedChanges).toBe(false);
 });
 
 test("loaded text is unchanged, also after a reload", () => {
@@ -49,10 +49,10 @@ test("loaded text is unchanged, also after a reload", () => {
   const draft = new Draft(storage, STARTER);
   draft.edit("typed");
   draft.load("template");
-  expect(draft.isChanged).toBe(false);
+  expect(draft.hasUnsavedChanges).toBe(false);
   const restored = new Draft(storage, STARTER);
   expect(restored.source).toBe("template");
-  expect(restored.isChanged).toBe(false);
+  expect(restored.hasUnsavedChanges).toBe(false);
 });
 
 test("saved text is unchanged, also after a reload", () => {
@@ -60,8 +60,8 @@ test("saved text is unchanged, also after a reload", () => {
   const draft = new Draft(storage, STARTER);
   draft.edit("typed");
   draft.markSaved("typed");
-  expect(draft.isChanged).toBe(false);
-  expect(new Draft(storage, STARTER).isChanged).toBe(false);
+  expect(draft.hasUnsavedChanges).toBe(false);
+  expect(new Draft(storage, STARTER).hasUnsavedChanges).toBe(false);
 });
 
 test("text typed while saving still counts as changed", () => {
@@ -69,12 +69,12 @@ test("text typed while saving still counts as changed", () => {
   draft.edit("typed");
   draft.edit("typed more");
   draft.markSaved("typed");
-  expect(draft.isChanged).toBe(true);
+  expect(draft.hasUnsavedChanges).toBe(true);
 });
 
 test("a loaded file's line endings match what the editor reports back", () => {
   const draft = new Draft(createStorage(), STARTER);
   draft.load("a\r\nb\rc\n");
   draft.edit("a\nb\nc\n");
-  expect(draft.isChanged).toBe(false);
+  expect(draft.hasUnsavedChanges).toBe(false);
 });

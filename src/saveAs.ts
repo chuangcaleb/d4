@@ -9,7 +9,7 @@ declare global {
 
 const SUGGESTED_NAME = "timeline.yaml";
 const MIME_TYPE = "application/yaml";
-const DOWNLOAD_START_MS = 60_000;
+const REVOKE_DELAY_MS = 60_000;
 
 /** Resolves to whether the text was saved: false when the author cancels. */
 export async function saveAs(source: string): Promise<boolean> {
@@ -37,6 +37,6 @@ function downloadAs(source: string): boolean {
   link.download = name;
   link.click();
   // Safari can fail the download if the URL is revoked before it starts.
-  setTimeout(() => URL.revokeObjectURL(link.href), DOWNLOAD_START_MS);
+  setTimeout(() => URL.revokeObjectURL(link.href), REVOKE_DELAY_MS);
   return true;
 }

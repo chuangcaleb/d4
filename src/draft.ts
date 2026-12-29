@@ -1,12 +1,14 @@
 const SOURCE_KEY = "d4.source";
 const UNCHANGED_SOURCE_KEY = "d4.unchangedSource";
 
+type DraftStorage = Pick<Storage, "getItem" | "setItem">;
+
 export class Draft {
-  #storage: Pick<Storage, "getItem" | "setItem">;
+  #storage: DraftStorage;
   #source: string;
   #unchangedSource: string | null;
 
-  constructor(storage: Pick<Storage, "getItem" | "setItem">, starterSource: string) {
+  constructor(storage: DraftStorage, starterSource: string) {
     this.#storage = storage;
     const stored = storage.getItem(SOURCE_KEY);
     this.#source = stored ?? starterSource;
@@ -17,8 +19,7 @@ export class Draft {
     return this.#source;
   }
 
-  /** Whether the text differs from what was last loaded or saved. */
-  get isChanged(): boolean {
+  get hasUnsavedChanges(): boolean {
     return this.#source !== this.#unchangedSource;
   }
 

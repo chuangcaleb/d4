@@ -34,7 +34,6 @@ export function App() {
   const view = isNarrow && chosenView === "Side by side" ? "Editor" : chosenView;
 
   const edit = (source: string) => {
-    if (source === draft.source) return;
     draft.edit(source);
     clearTimeout(previewTimer.current);
     previewTimer.current = window.setTimeout(
@@ -44,7 +43,7 @@ export function App() {
   };
 
   const load = (source: string) => {
-    if (draft.isChanged && !confirm("Replace your unsaved changes?")) return;
+    if (draft.hasUnsavedChanges && !confirm("Replace your unsaved changes?")) return;
     clearTimeout(previewTimer.current);
     draft.load(source);
     setPreview((previous) => updatePreview(previous, draft.source));

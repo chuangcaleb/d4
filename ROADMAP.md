@@ -3,8 +3,7 @@
 ## Next, in order
 
 1. Readable errors
-2. Web editor
-3. Presets
+2. Presets
 
 ## Later
 

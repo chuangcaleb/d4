@@ -41,3 +41,7 @@ _Avoid_: Before, after, symbolic position
 **Data**:
 One story's text for the **Entries** of a **Shape**. It is unordered, and an entry may be omitted.
 _Avoid_: Content, body
+
+**Template**:
+A ready-made timeline file that an author copies as a starting point.
+_Avoid_: Example, preset

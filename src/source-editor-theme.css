@@ -1,0 +1,2 @@
+@import "prism-react-editor/themes/github-light.css" (prefers-color-scheme: light);
+@import "prism-react-editor/themes/github-dark.css" (prefers-color-scheme: dark);

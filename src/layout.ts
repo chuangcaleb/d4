@@ -7,41 +7,24 @@ import {
   type Timeline,
 } from "./timeline";
 
-/**
- * Distance is always proportional to position, so the tightest gap sets the height of the whole
- * timeline. These sizes decide how tight a gap may be before it stops counting. In rem.
- */
-export const LINE_HEIGHT = 1.2;
-export const INTERVAL_PADDING = 0.5;
+export const LINE_HEIGHT_REM = 1.2;
+export const INTERVAL_PADDING_REM = 0.5;
+export const MIN_TEXT_LINES = 2;
+export const MIN_ENTRY_HEIGHT_REM =
+  (1 + MIN_TEXT_LINES) * LINE_HEIGHT_REM + 2 * INTERVAL_PADDING_REM;
 
-/** Lines of text every entry has room for, below its label. */
-export const TEXT_LINES = 2;
+const TARGET_MAX_TIMELINE_HEIGHT_REM = 128;
+const TOO_CLOSE = MIN_ENTRY_HEIGHT_REM / TARGET_MAX_TIMELINE_HEIGHT_REM;
 
-/** A label, its lines of text, and padding. */
-export const ENTRY_HEIGHT = (1 + TEXT_LINES) * LINE_HEIGHT + 2 * INTERVAL_PADDING;
-
-/**
- * About two or three desktop screens. Not a hard limit: labels are never cut, so labels that wrap
- * or many points close together can make a timeline taller.
- */
-const TALLEST_TIMELINE = 128;
-
-/** An entry with less of the timeline than this would only fit by exceeding the tallest height. */
-const TOO_CLOSE = ENTRY_HEIGHT / TALLEST_TIMELINE;
-
-/** Space for the text of one entry, or of several points too close together to have their own. */
 export interface Block {
   entries: Entry[];
   start: number;
   end: number;
-  /** Nothing follows, so the text can continue past the end of the timeline. */
   canPassEnd: boolean;
-  /** What the timeline must have room for. */
   reserves: "text" | "labels" | "text past the end" | "nothing";
 }
 
 export interface Layout {
-  /** Every position where something starts or ends, including 0 and 1, in order. */
   positions: number[];
   lanes: { lane: Lane; blocks: Block[] }[];
 }
@@ -101,7 +84,6 @@ function pointBlocks(points: Point[]): Block[] {
   return blocks;
 }
 
-/** Hands out lines one at a time, so a long text is only cut once shorter ones have theirs. */
 export function shareLines(available: number, needed: number[]): number[] {
   const texts = needed.map((need) => ({ need, given: 0 }));
   let left = Math.max(0, available);

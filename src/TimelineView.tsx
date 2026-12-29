@@ -1,15 +1,18 @@
 import { useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import {
-  ENTRY_HEIGHT,
-  INTERVAL_PADDING,
+  MIN_ENTRY_HEIGHT_REM,
+  INTERVAL_PADDING_REM,
   layOut,
-  LINE_HEIGHT,
+  LINE_HEIGHT_REM,
   shareLines,
-  TEXT_LINES,
+  MIN_TEXT_LINES,
   type Block,
   type Layout,
 } from "./layout";
 import { SAME_POSITION, type Entry, type Lane, type Timeline } from "./timeline";
+
+const ROUNDING_TOLERANCE_LINES = 0.05;
+const HIDDEN_KEEPING_SPACE: CSSProperties = { visibility: "hidden" };
 
 const percent = (position: number) => `${position * 100}%`;
 
@@ -19,10 +22,10 @@ export function TimelineView({ timeline }: { timeline: Timeline }) {
   const points = timeline.lanes.flatMap((lane) => (lane.type === "point" ? lane.entries : []));
   const style = {
     "--lanes": timeline.lanes.length,
-    "--line-height": `${LINE_HEIGHT}rem`,
-    "--interval-padding": `${INTERVAL_PADDING}rem`,
+    "--line-height": `${LINE_HEIGHT_REM}rem`,
+    "--interval-padding": `${INTERVAL_PADDING_REM}rem`,
     gridTemplateRows: grid.template,
-  } as CSSProperties; // CSSProperties doesn't know custom properties.
+  } satisfies CSSProperties;
   return (
     <>
       {timeline.title && <h1>{timeline.title}</h1>}
@@ -31,7 +34,7 @@ export function TimelineView({ timeline }: { timeline: Timeline }) {
           <div
             className="guides"
             aria-hidden="true"
-            style={{ gridRow: grid.scale, minBlockSize: `${ENTRY_HEIGHT}rem` }}
+            style={{ gridRow: grid.scale, minBlockSize: `${MIN_ENTRY_HEIGHT_REM}rem` }}
           >
             {[...new Set(points.map(({ position }) => position))].map((position) => (
               <div key={position} style={{ top: percent(position) }} />
@@ -48,12 +51,11 @@ export function TimelineView({ timeline }: { timeline: Timeline }) {
 
 type Grid = ReturnType<typeof gridRows>;
 
-/** Rows: lane labels, one for each gap between positions, then text past the end. */
 function gridRows(positions: Layout["positions"]) {
   const gaps = positions.slice(1).map((position, index) => position - (positions[index] ?? 0));
-  // Rows below 1fr would not stay proportional while the height is automatic.
-  const smallest = Math.min(...gaps);
-  const rows = gaps.map((gap, index) => `minmax(0, ${gap / smallest}fr) [p${index + 1}]`);
+  const smallestGap = Math.min(...gaps);
+  const proportionsFromOneUp = gaps.map((gap) => gap / smallestGap);
+  const rows = proportionsFromOneUp.map((share, index) => `minmax(0, ${share}fr) [p${index + 1}]`);
 
   const line = (position: number) =>
     `p${positions.findIndex((other) => Math.abs(other - position) < SAME_POSITION)}`;
@@ -81,17 +83,16 @@ function LaneView({
     <section className="lane" style={{ gridColumn: column }}>
       <h2>{lane.label}</h2>
       {blocks.map((block) => (
-        <ReservedSpace key={block.start} type={lane.type} block={block} grid={grid} />
+        <InvisibleSizer key={block.start} type={lane.type} block={block} grid={grid} />
       ))}
       <ol>
         {blocks.map((block) => (
-          <li
+          <VisibleBlock
             key={block.start}
-            className={lane.type}
-            style={{ gridRow: block.canPassEnd ? grid.areaPastEnd(block) : grid.area(block) }}
-          >
-            <BlockText entries={block.entries} />
-          </li>
+            type={lane.type}
+            entries={block.entries}
+            gridRow={block.canPassEnd ? grid.areaPastEnd(block) : grid.area(block)}
+          />
         ))}
       </ol>
       {lane.type === "point" && (
@@ -105,32 +106,37 @@ function LaneView({
   );
 }
 
-/** Invisible copy of the text that must fit, which makes the timeline tall enough for it. */
-function ReservedSpace({ type, block, grid }: { type: Lane["type"]; block: Block; grid: Grid }) {
+function InvisibleSizer({ type, block, grid }: { type: Lane["type"]; block: Block; grid: Grid }) {
   if (block.reserves === "nothing") return null;
   const isPastEnd = block.reserves === "text past the end";
-  const lines = block.reserves === "labels" ? 0 : isPastEnd ? undefined : TEXT_LINES;
+  const maxLines = block.reserves === "labels" ? 0 : isPastEnd ? undefined : MIN_TEXT_LINES;
   return (
     <div
       className={`reserved ${type}`}
       style={{ gridRow: isPastEnd ? grid.pastEnd : grid.area(block) }}
     >
       {block.entries.map((entry) => (
-        <EntryText key={entry.key} entry={entry} lines={lines} />
+        <EntryText key={entry.key} entry={entry} maxLines={maxLines} />
       ))}
     </div>
   );
 }
 
-/** Shows as much text as fits. An entry whose text is cut can be opened over what follows it. */
-function BlockText({ entries }: { entries: Entry[] }) {
-  const box = useRef<HTMLDivElement>(null);
+function VisibleBlock({
+  type,
+  entries,
+  gridRow,
+}: {
+  type: Lane["type"];
+  entries: Entry[];
+  gridRow: string;
+}) {
+  const availableSpace = useRef<HTMLLIElement>(null);
   const [fit, setFit] = useState<{ lines: number; isCut: boolean }[]>([]);
   const [openKey, setOpenKey] = useState<string>();
 
   useLayoutEffect(() => {
-    // The list item's height is the space available, even while an open entry covers more.
-    const space = box.current?.parentElement;
+    const space = availableSpace.current;
     if (!space) return;
     const measure = () => setFit(fitText(space));
     measure();
@@ -140,29 +146,30 @@ function BlockText({ entries }: { entries: Entry[] }) {
   }, []);
 
   return (
-    <div ref={box} className={openKey === undefined ? "block" : "block open"}>
-      {entries.map((entry, index) => {
-        const isOpen = entry.key === openKey;
-        return (
-          <EntryText
-            key={entry.key}
-            entry={entry}
-            lines={isOpen ? undefined : fit[index]?.lines}
-            toggle={
-              (isOpen || (Boolean(entry.text) && fit[index]?.isCut)) && {
-                isOpen,
-                onToggle: () => setOpenKey(isOpen ? undefined : entry.key),
-                onClose: () => setOpenKey(undefined),
+    <li ref={availableSpace} className={type} style={{ gridRow }}>
+      <div className={openKey === undefined ? "block" : "block open"}>
+        {entries.map((entry, index) => {
+          const isOpen = entry.key === openKey;
+          return (
+            <EntryText
+              key={entry.key}
+              entry={entry}
+              maxLines={isOpen ? undefined : fit[index]?.lines}
+              toggle={
+                (isOpen || (Boolean(entry.text) && fit[index]?.isCut)) && {
+                  isOpen,
+                  onToggle: () => setOpenKey(isOpen ? undefined : entry.key),
+                  onClose: () => setOpenKey(undefined),
+                }
               }
-            }
-          />
-        );
-      })}
-    </div>
+            />
+          );
+        })}
+      </div>
+    </li>
   );
 }
 
-/** Measures how many lines of each entry fit in the space. */
 function fitText(space: HTMLElement): { lines: number; isCut: boolean }[] {
   let room = space.clientHeight;
   let lineHeight = 1;
@@ -173,8 +180,7 @@ function fitText(space: HTMLElement): { lines: number; isCut: boolean }[] {
     room -= entry.getBoundingClientRect().height - text.getBoundingClientRect().height;
     return Math.round(text.scrollHeight / lineHeight);
   });
-  // Browsers round sizes to parts of a pixel, which must not cost a whole line.
-  const available = Math.floor(room / lineHeight + 0.05);
+  const available = Math.floor(room / lineHeight + ROUNDING_TOLERANCE_LINES);
   return shareLines(available, needed).map((lines, index) => ({
     lines,
     isCut: lines < (needed[index] ?? 0),
@@ -189,12 +195,11 @@ interface Toggle {
 
 function EntryText({
   entry,
-  lines,
+  maxLines,
   toggle,
 }: {
   entry: Entry;
-  /** Cuts the text to this many lines. Shows all of it when undefined. */
-  lines: number | undefined;
+  maxLines: number | undefined;
   toggle?: Toggle | false | undefined;
 }) {
   const action = toggle && toggle.isOpen ? "Less" : "More";
@@ -202,10 +207,9 @@ function EntryText({
     <div className="entry">
       <div className="heading">
         <h3>{entry.label}</h3>
-        {/* Always takes up space, so that showing it can't wrap the label and change what fits. */}
         <button
           type="button"
-          style={toggle ? {} : { visibility: "hidden" }}
+          style={toggle ? {} : HIDDEN_KEEPING_SPACE}
           aria-label={`${action}: ${entry.label}`}
           aria-expanded={toggle ? toggle.isOpen : false}
           onClick={toggle ? toggle.onToggle : undefined}
@@ -217,10 +221,10 @@ function EntryText({
         </button>
       </div>
       <p
-        className={["text", entry.text ? "" : "no-text", lines === undefined ? "" : "cut"].join(
+        className={["text", entry.text ? "" : "no-text", maxLines === undefined ? "" : "cut"].join(
           " ",
         )}
-        style={{ "--lines": lines } as CSSProperties} // As above, a custom property.
+        style={{ "--max-lines": maxLines }}
       >
         {entry.text || "No text yet"}
       </p>

@@ -60,11 +60,6 @@ nav ul {
   text-decoration: none;
 }
 
-/*
- * Lanes share the width equally; below their minimum, the page scrolls sideways.
- * Rows: lane labels, one per gap between positions, then text past the end. The gap rows are
- * proportional and the height is automatic, so the tightest reserved space sets the height.
- */
 .timeline {
   display: grid;
   grid-template-columns: repeat(var(--lanes), minmax(14rem, 1fr));
@@ -119,12 +114,10 @@ nav ul {
   outline: 1px solid Canvas;
 }
 
-/* Reserved space has the same box as the text it is for, so both fit the same way. */
 .interval {
   border: 1px solid color-mix(in srgb, CanvasText 50%, Canvas);
 }
 
-/* Continue the shared edge instead of doubling it. */
 .interval + .interval:not(.reserved) {
   border-block-start: 0;
 }
@@ -134,7 +127,16 @@ nav ul {
 }
 
 .point .entry {
-  padding: 0.125rem 0 0.25rem 1.25rem;
+  padding: 0 0 0.375rem 1rem;
+}
+
+.point .entry :is(h3, .text) {
+  padding-inline: 0.25rem;
+}
+
+.point .block {
+  --center-first-label-on-dot: calc(var(--line-height) / -2);
+  translate: 0 var(--center-first-label-on-dot);
 }
 
 .reserved {
@@ -145,10 +147,12 @@ nav ul {
   overflow-wrap: anywhere;
 }
 
-/* Keeps guide lines from striking through words. */
-.heading,
 .text {
   inline-size: fit-content;
+}
+
+.text,
+.heading > * {
   background: Canvas;
 }
 
@@ -160,7 +164,6 @@ nav ul {
 .heading button {
   padding: 0;
   border: 0;
-  background: none;
   color: LinkText;
   font: inherit;
   text-decoration: underline;
@@ -171,8 +174,8 @@ nav ul {
   display: -webkit-box;
   overflow: hidden;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: var(--lines);
-  max-block-size: calc(var(--lines) * var(--line-height));
+  -webkit-line-clamp: var(--max-lines);
+  max-block-size: calc(var(--max-lines) * var(--line-height));
 }
 
 .block {
@@ -180,7 +183,6 @@ nav ul {
   inset: 0;
 }
 
-/* Covers what follows instead of moving it, so the scale stays put. */
 .block.open {
   z-index: 1;
   inset-block-end: auto;

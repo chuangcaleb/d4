@@ -1,5 +1,5 @@
-Nothing from the old codebase (branch `archive/v0`) is a
-decision or a reason. Consult it only for improving suggestions.
+Branch `archive/v0` is the old codebase: a source of ideas, not of decisions
+or reasons. Justify every suggestion from the current repo or the user's words.
 
 Keep the repo AI-vendor-agnostic: no lock-in to one provider or model.
 

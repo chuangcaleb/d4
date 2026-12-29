@@ -1,0 +1,113 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "d4 timeline",
+  "type": "object",
+  "required": ["version", "kind", "shape"],
+  "additionalProperties": false,
+  "properties": {
+    "version": { "const": 1 },
+    "kind": { "const": "timeline" },
+    "meta": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": { "title": { "$ref": "#/$defs/label" } }
+    },
+    "shape": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": { "$ref": "#/$defs/key" },
+      "additionalProperties": { "$ref": "#/$defs/lane" }
+    },
+    "data": {
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/entryReference" },
+      "additionalProperties": { "type": "string" }
+    }
+  },
+  "$defs": {
+    "key": { "type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_]*$" },
+    "entryReference": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9_]*\\.[A-Za-z][A-Za-z0-9_]*$"
+    },
+    "label": { "type": "string", "minLength": 1 },
+    "lane": {
+      "type": "object",
+      "required": ["type", "entries"],
+      "additionalProperties": false,
+      "properties": {
+        "label": { "$ref": "#/$defs/label" },
+        "type": { "enum": ["interval", "point"] },
+        "entries": {
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": { "$ref": "#/$defs/key" }
+        }
+      },
+      "allOf": [
+        {
+          "if": { "type": "object", "properties": { "type": { "const": "interval" } } },
+          "then": {
+            "type": "object",
+            "properties": { "entries": { "$ref": "#/$defs/intervals" } }
+          },
+          "else": {
+            "type": "object",
+            "properties": { "entries": { "$ref": "#/$defs/points" } }
+          }
+        }
+      ]
+    },
+    "intervals": {
+      "allOf": [
+        {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "type": "object",
+            "required": ["at"],
+            "additionalProperties": false,
+            "properties": {
+              "at": { "type": "number", "minimum": 0, "exclusiveMaximum": 1 },
+              "label": { "$ref": "#/$defs/label" }
+            }
+          }
+        },
+        {
+          "$comment": "At least one interval starts at 0: not every interval starts elsewhere.",
+          "not": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "properties": { "at": { "not": { "const": 0 } } }
+            }
+          }
+        }
+      ]
+    },
+    "points": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["at"],
+        "additionalProperties": false,
+        "properties": {
+          "at": {
+            "type": ["number", "object"],
+            "minimum": 0,
+            "maximum": 1,
+            "minProperties": 1,
+            "maxProperties": 1,
+            "additionalProperties": false,
+            "properties": {
+              "start": { "$ref": "#/$defs/entryReference" },
+              "center": { "$ref": "#/$defs/entryReference" },
+              "end": { "$ref": "#/$defs/entryReference" }
+            }
+          },
+          "label": { "$ref": "#/$defs/label" }
+        }
+      }
+    }
+  }
+}

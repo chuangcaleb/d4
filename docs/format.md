@@ -130,9 +130,9 @@ data:
 
 ## Crowded entries
 
-Distance on the timeline always matches position, so two entries close together make the whole timeline taller. Each entry has room for its label and at least two lines of text. If longer text doesn't fit, it is cut, with a "More" button that shows the rest.
+Scaling on the timeline always matches position, so two entries close together make the whole timeline taller. Each entry has room for its label and at least two lines of text. If longer text doesn't fit, it is truncated, with a "More" button that shows the rest.
 
-Points too close together to fit this way share one block of text instead, in story order, with a dot at each exact position. If there isn't room for everyone's text, labels come first. An interval that short can't be moved, so the next interval may cover its label and text.
+Points too close together to fit even this way, instead share one block of text, in story order, with a dot at each exact position. If there isn't room for everyone's text, labels come first. An interval that short can't be moved, so the next interval may cover its label and text.
 
 ## Errors
 

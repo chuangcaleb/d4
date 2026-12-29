@@ -28,6 +28,8 @@ Writing in plaintext means no weird/proprietary format, fully portable, and stup
 
 But instead of defining the `shape` every time, you will get `presets` — pre-defined `shape` configurations for popular frameworks, so all you need to do is fill in the blanks in `data`.
 
+See [Timeline format](docs/format.md) for what works today.
+
 ### Diagram Engine
 
 A diagram engine takes your text content, and exports your diagram as HTML or image.

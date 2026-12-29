@@ -63,7 +63,11 @@ export const SAME_POSITION = 1e-9;
 /** Reads a timeline file, checks it, and resolves every position to a number. */
 export function readTimeline(source: string): Timeline {
   const file = parseYaml(source);
-  if (!matchesSchema(file)) throw new TimelineError(describe(matchesSchema.errors![0]!));
+  if (!matchesSchema(file)) {
+    const error = matchesSchema.errors?.[0];
+    if (!error) throw new Error("schema check failed without an error");
+    throw new TimelineError(describe(error));
+  }
 
   const text = new Map(Object.entries(file.data ?? {}));
   const intervals = new Map<string, Interval>();
@@ -89,7 +93,7 @@ export function readTimeline(source: string): Timeline {
 
   const resolve = (at: number | RelativePosition, path: string): number => {
     if (typeof at === "number") return at;
-    const [edge, target] = Object.entries(at)[0] as ["start" | "center" | "end", string];
+    const [edge, target] = edgeAndTarget(at);
     const interval = intervals.get(target);
     if (!interval) {
       const problem = pointReferences.has(target)
@@ -103,10 +107,7 @@ export function readTimeline(source: string): Timeline {
   const lanes = Object.entries(file.shape).map(([key, lane]): Lane => {
     const label = lane.label ?? labelFromKey(key);
     if (lane.type === "interval") {
-      const entries = Object.keys(lane.entries).map((entry) =>
-        intervals.get(entryReference(key, entry))!,
-      );
-      return { type: "interval", key, label, entries };
+      return { type: "interval", key, label, entries: readIntervals(key, lane.entries, text) };
     }
     return { type: "point", key, label, entries: readPoints(key, lane.entries, text, resolve) };
   });
@@ -123,7 +124,8 @@ function parseYaml(source: string): unknown {
   visit(document, {
     Alias(_key, alias) {
       if (alias.resolve(document)) return;
-      const { line, col } = lineCounter.linePos(alias.range![0]);
+      if (!alias.range) throw new Error("parsed alias has no range");
+      const { line, col } = lineCounter.linePos(alias.range[0]);
       throw new TimelineError(
         `line ${line}, column ${col}: unknown alias "*${alias.source}". ` +
           `If this is text, put it in quotes`,
@@ -191,6 +193,12 @@ function readPoints(
   return points;
 }
 
+function edgeAndTarget(at: RelativePosition): ["start" | "center" | "end", string] {
+  if ("start" in at) return ["start", at.start];
+  if ("center" in at) return ["center", at.center];
+  return ["end", at.end];
+}
+
 /** How `data` and relative positions name an entry. */
 function entryReference(laneKey: string, key: string): string {
   return `${laneKey}.${key}`;
@@ -201,14 +209,17 @@ function labelFromKey(key: string): string {
   return key
     .split("_")
     .filter(Boolean)
-    .map((word) => word[0]!.toUpperCase() + word.slice(1))
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
     .join(" ");
 }
 
 function describe(error: ErrorObject): string {
   let path = error.instancePath.slice(1).replaceAll("/", ".");
   // A failed "not" is reported on a whole lane's entries; point at the first one instead.
-  if (error.keyword === "not") path += `.${Object.keys(error.data as object)[0]}.at`;
+  if (error.keyword === "not") {
+    if (typeof error.data !== "object" || !error.data) throw new Error("lane has no entries");
+    path += `.${Object.keys(error.data)[0]}.at`;
+  }
   return path ? `${path}: ${problem(error)}` : problem(error);
 }
 

@@ -1,3 +1,4 @@
+# yaml-language-server: $schema=../src/timeline.schema.json
 version: 1
 kind: timeline
 meta:

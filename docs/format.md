@@ -61,9 +61,9 @@ Positions run from `0`, the beginning of the story, to `1`, the end. `0.5` is ha
 
 ## Intervals
 
-An interval is a stretch of the story, such as an act. Its `at` is where it starts. It ends where the next interval in its lane starts, and the last one ends at `1`.
+An interval is a stretch of the story, such as an act. Its `at` is where it starts. It ends where the next interval in its lane starts, and the last one implicitly ends at `1`.
 
-- The first interval starts at `0`.
+- The first interval always starts at `0`.
 - Write intervals in order, each starting later than the one before.
 - `at` is a number less than `1`.
 

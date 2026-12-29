@@ -13,24 +13,26 @@ kind: timeline
 meta:
   title: 'Star Wars: A New Hope'
 # preset: no-frame-example # (optional)
-frame:
+shape:
   intervalSets:
-    - label: 'Story Circle segments'
-      intervals:
-        you: { at: 0, label: You } # (optional label)
-        need: { at: 0.125 }
-        go: { at: 0.25 }
-        search: { at: 0.375 }
-        find: { at: 0.5 }
-        take: { at: 0.625 }
-        return: { at: 0.75 }
-        change: { at: 0.875 }
+    - harmon-story-circle:
+        label: 'Story Circle segments'
+        intervals:
+          you: { at: 0, label: You } # (optional label)
+          need: { at: 0.125 }
+          go: { at: 0.25 }
+          search: { at: 0.375 }
+          find: { at: 0.5 }
+          take: { at: 0.625 }
+          return: { at: 0.75 }
+          change: { at: 0.875 }
   points:
-    hook: { at: 0.01, label: Hook, icon: 'lucide:hook' }
-    midpoint: { at: 0.5 }
-    lpp: { at: { after: "take"} }
-    climax: { at: { center: change } }
-    resol: { at: { after: change } }
+    - harmon-story-circle:
+      hook: { at: 0.01, label: Hook, icon: 'lucide:hook' }
+      midpoint: { at: 0.5 }
+      lpp: { at: { after: "take"} }
+      climax: { at: { center: change } }
+      resol: { at: { after: change } }
 data:
   you: 'Luke stuck farming on Tatooine, yearning for adventure'
   hook: 'Darth Vader captures Princess Leia; droids escape with plans'
@@ -39,7 +41,7 @@ data:
   search: 'Luke's training, and Destroyer assault on the Falcon'
   midpoint: 'Heroes run towards and into Death Star for princess'
   find: 'Rescuing Leia and avoiding danger'
-  lpp: "Vader kills Obi-Wan, Falcon narrowly escape"
+  lpp: "Vader kills Obi-Wan, Falcon narrowly escapes"
   return: 'Rebels formulate plan at rebel base on Yavin IV'
   change: 'Luke must become a brave Jedi'
   climax: 'Luke "uses The Force" to destroy the Death Star'
@@ -52,7 +54,7 @@ data:
 
 Such diagrams are trivial to express hand-drawn on physical paper. But in this digital age, we author on laptops instead of typewriters. We share clipboard snippets rather than sticky notes.
 
-Digital diagramming/whiteboard tools exist, and serve their purpose well. However, they are not portable — once they get exported to image, and the original project file is deleted, they are stuck and uneditable.
+Digital diagramming/whiteboard tools exist, and serve their purpose well. However, they are not portable — once they get exported to image, and the original project file is deleted, they are stuck and uneditable. Their storage formats are also not easy to read.
 
 Also, there are so many different narrative frameworks that a diagram must freely represent. Harmon's _Story Circle_ divides cleanly eight even segments. Snyder's _Save the Cat_ has three irregularly-sized Acts, and THEN fifteen sporadic beats within those acts.
 
@@ -73,11 +75,11 @@ But instead of defining the `frame` every time, you will get `presets` — pre-d
 A diagram engine takes your text content, and exports your diagram as HTML or image.
 
 <!-- TODO: presentation/layout options, themes, colors, etc. -->
-<!-- TODO: how does it get consumed? -->
+<!-- TODO: consuming: plaintext, web app, Obsidian plugin renderer -->
 
 ### Web Interface
 
-The web app offers a user-friendly interface to author and preview your diagrams. Use any browser, even on your phone, and fill in your analysis while still walking out of the cinema.
+The web app offers a user-friendly interface to author and preview your diagrams. Use any browser — even on your phone — and fill in your analysis while walking out of the cinema.
 
 ## Docs
 

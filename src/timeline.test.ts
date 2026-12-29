@@ -114,6 +114,7 @@ describe("a broken file", () => {
     ["key with a dot", file("{ 'a.b': { type: point, entries: { a: { at: 0 } } } }"), /^shape: bad key "a\.b"/],
     ["key starting with _", file(interval("_a: { at: 0 }")), /entries: bad key "_a"/],
     ["duplicate entry key", file(interval("a: { at: 0 }, a: { at: 0.5 }")), /unique at line 3/],
+    ["accented key", file(interval("été: { at: 0 }")), /letters \(A to Z\)/],
     ["numeric key", file(interval("1: { at: 0 }")), /entries: bad key "1"/],
     ["position below 0", file(points("a: { at: -0.1 }")), /a\.at: must be >= 0$/],
     ["position above 1", file(points("a: { at: 1.1 }")), /a\.at: must be <= 1$/],
@@ -136,6 +137,7 @@ describe("a broken file", () => {
     ["data naming an inherited property", file(`{ ${ACTS} }`, "{ acts.constructor: hi }"), /no entry/],
     ["data without a lane", file(`{ ${ACTS} }`, "{ one: hi }"), /^data: bad key "one"/],
     ["blank text", `version: 1\nkind: timeline\nshape: { ${ACTS} }\ndata:\n  acts.one:\n`, /^data\.acts\.one: is blank$/],
+    ["blank type", file("{ acts: { type: , entries: { a: { at: 0 } } } }"), /^shape\.acts\.type: is blank$/],
     ["blank data", `version: 1\nkind: timeline\nshape: { ${ACTS} }\ndata:\n`, /^data: is blank$/],
     ["data that isn't text", file(`{ ${ACTS} }`, "{ acts.one: 1977 }"), /^data\.acts\.one: must be string$/],
   ])("%s", (_name, source, message) => {

@@ -202,18 +202,18 @@ function labelFromKey(key: string): string {
 
 function describe(error: ErrorObject): string {
   let path = error.instancePath.slice(1).replaceAll("/", ".");
-  // The schema's only "not" rejects a whole lane's entries; point at the first one instead.
+  // A failed "not" is reported on a whole lane's entries; point at the first one instead.
   if (error.keyword === "not") path += `.${Object.keys(error.data as object)[0]}.at`;
   return path ? `${path}: ${problem(error)}` : problem(error);
 }
 
 function problem({ keyword, params, message, propertyName, data, instancePath }: ErrorObject): string {
-  if (keyword === "type" && data === null) return instancePath ? "is blank" : "file is empty";
+  if (data === null) return instancePath ? "is blank" : "file is empty";
   if (propertyName !== undefined) {
     const format = params.pattern?.includes("\\.") ? "lane.entry, each made of" : "made of";
     return (
       `bad key "${propertyName}", must be ${format} ` +
-      `letters, digits and underscores, starting with a letter`
+      `letters (A to Z), digits and underscores, starting with a letter`
     );
   }
   switch (keyword) {

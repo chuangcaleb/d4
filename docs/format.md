@@ -1,6 +1,6 @@
 # Timeline format
 
-A timeline is a YAML file. It describes the structure of a story (`shape`) and fills it with one story's text (`data`).
+A timeline is a YAML file. It describes a structure that any story could follow (`shape`), and fills it with one story's text (`data`).
 
 ```yaml
 version: 1
@@ -31,31 +31,33 @@ data:
 
 ## Top level
 
-| Field | Required | Meaning |
-|---|---|---|
-| `version` | Yes | Always `1` |
-| `kind` | Yes | Always `timeline` |
-| `meta` | No | `title`, shown above the timeline |
-| `shape` | Yes | The timeline's lanes |
-| `data` | No | Text for the entries |
+| Field     | Required | Meaning                           |
+| --------- | -------- | --------------------------------- |
+| `version` | Yes      | Always `1`                        |
+| `kind`    | Yes      | Always `timeline`                 |
+| `meta`    | No       | `title`, shown above the timeline |
+| `shape`   | Yes      | The timeline's lanes              |
+| `data`    | No       | Text for the entries              |
 
-A field that isn't described on this page is an error, so typos don't go unnoticed.
+A field that isn't described on this page is an error, so typos don't go unnoticed. So is writing the same key twice.
+
+The shorter examples below leave out `version` and `kind`, but your file needs them.
 
 ## Lanes
 
 `shape` holds one or more lanes, shown as columns in the order you write them. Each lane has:
 
-| Field | Required | Meaning |
-|---|---|---|
-| `type` | Yes | `interval` or `point` |
-| `label` | No | Name shown above the lane |
-| `entries` | Yes | One or more intervals or points |
+| Field     | Required | Meaning                         |
+| --------- | -------- | ------------------------------- |
+| `type`    | Yes      | `interval` or `point`           |
+| `label`   | No       | Name shown above the lane       |
+| `entries` | Yes      | One or more intervals or points |
 
 Each entry has an `at`, and optionally a `label`.
 
 ## Positions
 
-A position is a number from `0`, the beginning of the story, to `1`, the end. `0.5` is halfway.
+Positions run from `0`, the beginning of the story, to `1`, the end. `0.5` is halfway.
 
 ## Intervals
 
@@ -67,7 +69,7 @@ An interval is a stretch of the story, such as an act. Its `at` is where it star
 
 ## Points
 
-A point is a single moment. You can write points in any order, but two points in one lane can't share a position.
+A point marks a single position, such as a turning point. You can write points in any order, but two points in one lane can't share a position.
 
 A point's `at` is either a number or a place on an interval, written as `lane.entry`:
 
@@ -88,11 +90,11 @@ shape:
       ending: { at: { end: acts.three } }
 ```
 
-`start`, `center` and `end` are exact: here they are `0.25`, `0.5` and `1`. If you move the interval, the point follows. A point can refer to an interval in any lane, but not to another point.
+Use one of `start`, `center` or `end`. They are exact: here they are `0.25`, `0.5` and `1`. If you move the interval, the point follows. A point can refer to an interval in any lane, but not to another point.
 
 ## Keys and labels
 
-The names you give lanes and entries, such as `the_ball`, are keys. A key starts with a letter, followed by letters, digits or underscores. Capitals matter: `Midnight` and `midnight` are different keys.
+The names you give lanes and entries, such as `the_ball`, are keys. A key starts with a letter, followed by letters, digits or underscores. Only the letters A to Z work in keys; a `label` can use any language. Capitals matter: `Midnight` and `midnight` are different keys.
 
 Without a `label`, the key is shown in title case: `the_ball` becomes "The Ball". Write a `label` when you want anything else:
 
@@ -106,11 +108,11 @@ shape:
 
 ## Text
 
-`data` gives entries their text, using `lane.entry` keys. Order doesn't matter, so you can group text by lane or follow the story across lanes.
+`data` gives entries their text, using `lane.entry` keys. Each key must match an entry in `shape`. Order doesn't matter, so you can group text by lane or follow the story across lanes.
 
 Leave an entry out if you haven't written its text yet. A key with nothing after it is an error.
 
-Use `|-` for text over several lines, or text containing characters that YAML treats specially, such as `: ` or a leading `*`:
+Use `|-` for text over several lines, or text containing characters that YAML treats specially, such as `:` or a leading `*`:
 
 ```yaml
 shape:

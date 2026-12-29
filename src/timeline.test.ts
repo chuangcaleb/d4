@@ -241,6 +241,19 @@ line 6, column 25: shape.acts.entries.setup: unknown field "ta"`);
 line 6, column 31: shape.acts.entries: bad key "${key}", must be made of ${KEY_RULES}`);
   });
 
+  test.each([
+    ["[a, b]", "[ a, b ]"],
+    ["{ a: b }", "{ a: b }"],
+  ])("the bad key %s has its own position", (yamlKey, key) => {
+    expect(errorFrom(withText("hi").replace("acts.one", yamlKey)).problems).toEqual([
+      {
+        text: `data: bad key "${key}", must be lane.entry, each made of ` + KEY_RULES,
+        line: 5,
+        column: 3,
+      },
+    ]);
+  });
+
   test("every YAML error is reported with the parser's message, then one hint", () => {
     const error = errorFrom("version: 1: 2\nkind: @timeline\n");
     const compactMapping = `Nested mappings are not allowed in compact mappings at line 1, column 10:
@@ -318,6 +331,15 @@ ${HINT}`);
   test("the nearest key can be inside a list", () => {
     expect(errorFrom(fileWithEntriesOnLine6("point", "\n      - text: *sigh")).problems).toEqual([
       { text: 'shape.acts.entries.text: alias "*sigh" is not supported', line: 7, column: 9 },
+    ]);
+  });
+
+  test.each([
+    ["*sigh", "*sigh"],
+    ["[*sigh]", "[ *sigh ]"],
+  ])("the nearest key can be the alias's own key, %s", (yamlKey, key) => {
+    expect(errorFrom(`${withText("hi")}  ? ${yamlKey}\n  : hi\n`).problems).toEqual([
+      { text: `data.${key}: alias "*sigh" is not supported`, line: 6, column: 5 },
     ]);
   });
 
@@ -496,6 +518,28 @@ describe("a broken file", () => {
       "two relative edges",
       file(points("a: { at: { start: acts.one, end: acts.one } }")),
       "line 3, column 122: shape.turns.entries.a.at: must have only one of: start, center, end",
+    ],
+    [
+      "all three relative edges",
+      file(points("a: { at: { start: acts.one, center: acts.one, end: acts.one } }")),
+      "line 3, column 122: shape.turns.entries.a.at: must have only one of: start, center, end",
+    ],
+    [
+      "a relative edge and an unknown field",
+      file(points("a: { at: { end: acts.one, offset: 0.1 } }")),
+      'line 3, column 143: shape.turns.entries.a.at: unknown field "offset"',
+    ],
+    [
+      "two relative edges and an unknown field",
+      file(points("a: { at: { start: acts.one, end: acts.one, offset: 0.1 } }")),
+      `line 3, column 122: shape.turns.entries.a.at: must have only one of: start, center, end
+line 3, column 160: shape.turns.entries.a.at: unknown field "offset"`,
+    ],
+    [
+      "two unknown fields in a relative position",
+      file(points("a: { at: { before: acts.one, offset: 0.1 } }")),
+      `line 3, column 128: shape.turns.entries.a.at: unknown field "before"
+line 3, column 146: shape.turns.entries.a.at: unknown field "offset"`,
     ],
     [
       "reference without a lane",

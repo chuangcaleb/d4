@@ -7,6 +7,7 @@ import {
   isScalar,
   LineCounter,
   parseDocument,
+  stringify,
   visit,
   type Document,
   type Node,
@@ -220,7 +221,8 @@ function textAt(path: string[], description: string): string {
 }
 
 function keyName(key: unknown): string {
-  return isScalar(key) ? String(key.value ?? "") : String(key);
+  if (isScalar(key)) return String(key.value ?? "");
+  return stringify(key, { collectionStyle: "flow", verifyAliasOrder: false }).trim();
 }
 
 function readIntervals(
@@ -346,7 +348,7 @@ function describe(error: ErrorObject): string {
       return `must name an entry as lane.entry`;
     case "minProperties":
       return "must not be empty";
-    case "maxProperties":
+    case "not":
       return "must have only one of: start, center, end";
     case "minLength":
       return "must not be empty";

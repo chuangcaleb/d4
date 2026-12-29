@@ -136,7 +136,7 @@ Points too close together to fit even this way, instead share one block of text,
 
 ## Errors
 
-If something is wrong, a message replaces the timeline. It gives the line and column of each problem, unless the problem is with the whole file, such as a missing `version`.
+A message shows what is wrong and where. It gives the line and column of each problem, unless the problem is with the whole file, such as a missing `version`.
 
 A misspelled field. You see what is missing and what you wrote instead:
 

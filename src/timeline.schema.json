@@ -93,7 +93,14 @@
             "minimum": 0,
             "maximum": 1,
             "minProperties": 1,
-            "maxProperties": 1,
+            "not": {
+              "type": "object",
+              "anyOf": [
+                { "required": ["start", "center"] },
+                { "required": ["start", "end"] },
+                { "required": ["center", "end"] }
+              ]
+            },
             "additionalProperties": false,
             "properties": {
               "start": { "$ref": "#/$defs/entryReference" },

@@ -29,7 +29,7 @@ h1 {
 }
 
 h2 {
-  padding-block-end: 0.75rem;
+  padding-block-end: 1.5rem;
   font-size: 1rem;
 }
 
@@ -88,20 +88,9 @@ nav ul {
   position: relative;
 }
 
-.guides,
 .dots {
   position: relative;
   pointer-events: none;
-}
-
-.guides {
-  grid-column: 1 / -1;
-}
-
-.guides div {
-  position: absolute;
-  inline-size: 100%;
-  border-block-start: 1px dashed color-mix(in srgb, CanvasText 30%, Canvas);
 }
 
 .dots div {
@@ -115,6 +104,7 @@ nav ul {
 }
 
 .interval {
+  background: Canvas;
   border: 1px solid color-mix(in srgb, CanvasText 50%, Canvas);
 }
 
@@ -143,21 +133,6 @@ nav ul {
   overflow-wrap: anywhere;
 }
 
-.text {
-  inline-size: fit-content;
-}
-
-.text,
-.heading > * {
-  background: Canvas;
-  box-shadow:
-    -0.25rem 0 Canvas,
-    0.25rem 0 Canvas,
-    0 0.25rem Canvas,
-    -0.25rem 0.25rem Canvas,
-    0.25rem 0.25rem Canvas;
-}
-
 .heading {
   display: flex;
   gap: 0.5rem;
@@ -166,6 +141,7 @@ nav ul {
 .heading button {
   padding: 0;
   border: 0;
+  background: none;
   color: LinkText;
   font: inherit;
   text-decoration: underline;

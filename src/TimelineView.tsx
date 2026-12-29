@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import {
   MIN_ENTRY_HEIGHT_REM,
   INTERVAL_PADDING_REM,
-  layOut,
+  computeLayout,
   LINE_HEIGHT_REM,
   shareLines,
   MIN_TEXT_LINES,
@@ -17,9 +17,8 @@ const HIDDEN_KEEPING_SPACE: CSSProperties = { visibility: "hidden" };
 const percent = (position: number) => `${position * 100}%`;
 
 export function TimelineView({ timeline }: { timeline: Timeline }) {
-  const layout = layOut(timeline);
+  const layout = computeLayout(timeline);
   const grid = gridRows(layout.positions);
-  const points = timeline.lanes.flatMap((lane) => (lane.type === "point" ? lane.entries : []));
   const style = {
     "--lanes": timeline.lanes.length,
     "--line-height": `${LINE_HEIGHT_REM}rem`,
@@ -31,15 +30,6 @@ export function TimelineView({ timeline }: { timeline: Timeline }) {
       {timeline.title && <h1>{timeline.title}</h1>}
       <section aria-label="Timeline">
         <div className="timeline" style={style}>
-          <div
-            className="guides"
-            aria-hidden="true"
-            style={{ gridRow: grid.scale, minBlockSize: `${MIN_ENTRY_HEIGHT_REM}rem` }}
-          >
-            {[...new Set(points.map(({ position }) => position))].map((position) => (
-              <div key={position} style={{ top: percent(position) }} />
-            ))}
-          </div>
           {layout.lanes.map(({ lane, blocks }, index) => (
             <LaneView key={lane.key} lane={lane} blocks={blocks} grid={grid} column={index + 1} />
           ))}
@@ -96,7 +86,11 @@ function LaneView({
         ))}
       </ol>
       {lane.type === "point" && (
-        <div className="dots" aria-hidden="true" style={{ gridRow: grid.scale }}>
+        <div
+          className="dots"
+          aria-hidden="true"
+          style={{ gridRow: grid.scale, minBlockSize: `${MIN_ENTRY_HEIGHT_REM}rem` }}
+        >
           {lane.entries.map(({ key, position }) => (
             <div key={key} style={{ top: percent(position) }} />
           ))}
@@ -221,9 +215,7 @@ function EntryText({
         </button>
       </div>
       <p
-        className={["text", entry.text ? "" : "no-text", maxLines === undefined ? "" : "cut"].join(
-          " ",
-        )}
+        className={[entry.text ? "" : "no-text", maxLines === undefined ? "" : "cut"].join(" ")}
         style={{ "--max-lines": maxLines }}
       >
         {entry.text || "No text yet"}

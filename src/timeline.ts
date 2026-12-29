@@ -5,7 +5,7 @@ import schema from "./timeline.schema.json";
 interface EntryBase {
   key: string;
   label: string;
-  text?: string;
+  text?: string | undefined;
 }
 
 export interface Interval extends EntryBase {
@@ -24,7 +24,7 @@ export type Lane =
   | { type: "point"; key: string; label: string; entries: Point[] };
 
 export interface Timeline {
-  title?: string;
+  title?: string | undefined;
   lanes: Lane[];
 }
 

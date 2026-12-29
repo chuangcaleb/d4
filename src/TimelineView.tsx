@@ -59,7 +59,7 @@ function EntryText({ entry }: { entry: Entry }) {
   return (
     <div className="text">
       <h3>{entry.label}</h3>
-      {entry.text && <p>{entry.text}</p>}
+      {entry.text ? <p>{entry.text}</p> : <p className="no-text">No text yet</p>}
     </div>
   );
 }

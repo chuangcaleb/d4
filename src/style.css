@@ -39,6 +39,11 @@ p {
   white-space: pre-line;
 }
 
+.no-text {
+  color: color-mix(in srgb, CanvasText 65%, Canvas);
+  font-style: italic;
+}
+
 .scroller {
   overflow-x: auto;
 }

@@ -2,10 +2,14 @@
 
 Ideas, not commitments. Don't design for them early.
 
-- Map diagrams
+- publish public $schema
+- complete validation rules
+- Image and HTML export
 - Web editor
 - Presets for popular narrative frameworks
-- Image and HTML export
+- Map diagrams
+- JS library for rendering in custom websites
 - Editor autocomplete through JSON Schema
 - Obsidian/Markdown renderer
+- Custom appearance options in YAML
 - Themes

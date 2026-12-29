@@ -136,11 +136,36 @@ Points too close together to fit even this way, instead share one block of text,
 
 ## Errors
 
-If something is wrong, a message replaces the timeline. It shows one problem at a time, and says where to look.
+If something is wrong, a message replaces the timeline. It gives the line and column of each problem, unless the problem is with the whole file, such as a missing `version`.
+
+A misspelled field. You see what is missing and what you wrote instead:
+
+```yaml
+version: 1
+kind: timeline
+shape:
+  acts:
+    tpye: interval
+    entries:
+      setup: { at: 0 }
+```
+
+```text
+line 4, column 3: shape.acts: missing "type"
+line 5, column 5: shape.acts: unknown field "tpye"
+```
+
+Problems are checked in three steps, and only the first step that finds any is shown:
+
+1. Is the file valid YAML? You see every problem.
+2. Does it have the right fields and values? You see every problem.
+3. Do its positions and references fit together? You see the first problem.
 
 A misspelled reference:
 
 ```yaml
+version: 1
+kind: timeline
 shape:
   acts:
     type: interval
@@ -151,12 +176,14 @@ data:
 ```
 
 ```text
-data.acts.won: no entry "acts.won" in shape
+line 9, column 3: data.acts.won: no entry "acts.won" in shape
 ```
 
 Intervals out of order:
 
 ```yaml
+version: 1
+kind: timeline
 shape:
   acts:
     type: interval
@@ -167,12 +194,14 @@ shape:
 ```
 
 ```text
-shape.acts.entries.two.at: must be greater than 0.75, where the interval before it ("three") starts
+line 9, column 14: shape.acts.entries.two.at: must be greater than 0.75, where the interval before it ("three") starts
 ```
 
 Blank text:
 
 ```yaml
+version: 1
+kind: timeline
 shape:
   acts:
     type: interval
@@ -183,5 +212,5 @@ data:
 ```
 
 ```text
-data.acts.one: is blank
+line 9, column 3: data.acts.one: is blank
 ```

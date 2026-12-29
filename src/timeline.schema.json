@@ -49,7 +49,7 @@
           "if": {
             "type": "object",
             "required": ["type"],
-            "properties": { "type": { "const": "interval" } }
+            "properties": { "type": { "const": "interval" }, "entries": { "type": "object" } }
           },
           "then": {
             "type": "object",
@@ -60,7 +60,7 @@
           "if": {
             "type": "object",
             "required": ["type"],
-            "properties": { "type": { "const": "point" } }
+            "properties": { "type": { "const": "point" }, "entries": { "type": "object" } }
           },
           "then": {
             "type": "object",
@@ -70,31 +70,16 @@
       ]
     },
     "intervals": {
-      "allOf": [
-        {
-          "type": "object",
-          "minProperties": 1,
-          "additionalProperties": {
-            "type": "object",
-            "required": ["at"],
-            "additionalProperties": false,
-            "properties": {
-              "at": { "type": "number", "minimum": 0, "exclusiveMaximum": 1 },
-              "label": { "$ref": "#/$defs/label" }
-            }
-          }
-        },
-        {
-          "$comment": "At least one interval starts at 0: not every interval starts elsewhere.",
-          "not": {
-            "type": "object",
-            "additionalProperties": {
-              "type": "object",
-              "properties": { "at": { "not": { "const": 0 } } }
-            }
-          }
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["at"],
+        "additionalProperties": false,
+        "properties": {
+          "at": { "type": "number", "minimum": 0, "exclusiveMaximum": 1 },
+          "label": { "$ref": "#/$defs/label" }
         }
-      ]
+      }
     },
     "points": {
       "type": "object",

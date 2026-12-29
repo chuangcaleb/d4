@@ -114,7 +114,7 @@ Leave an entry out if you haven't written its text yet. A key with nothing after
 
 Text, labels and the title must be text, so put quotes around one that is only a number: `label: "1977"`.
 
-Use `|-` for text over several lines, or text containing characters that YAML treats specially. A colon followed by a space, or a leading `*`, causes an error. A space followed by `#`, or a leading `&`, silently drops part of your text:
+Use `|-` for text over several lines, or text containing characters that YAML treats specially. A colon followed by a space, or a leading `&`, `*` or `!`, causes an error. A space followed by `#` starts a comment, which silently drops the rest of the line:
 
 ```yaml
 shape:
@@ -160,6 +160,27 @@ Problems are checked in three steps, and only the first step that finds any is s
 1. Is the file valid YAML? You see every problem.
 2. Does it have the right fields and values? You see every problem.
 3. Do its positions and references fit together? You see the first problem.
+
+Text that YAML treats specially:
+
+```yaml
+version: 1
+kind: timeline
+shape:
+  acts:
+    type: interval
+    entries:
+      one: { at: 0 }
+data:
+  acts.one: !wow she serves
+```
+
+```text
+line 9, column 3: data.acts.one: tag "!wow" is not supported
+If this is text, put it in quotes or use |-
+```
+
+`&` starts an anchor, `*` an alias and `!` a tag. d4 doesn't support these YAML features, even when used correctly.
 
 A misspelled reference:
 

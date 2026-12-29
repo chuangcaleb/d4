@@ -99,7 +99,6 @@ describe("a valid file", () => {
   });
 });
 
-/** The error that reading a broken file throws. */
 const errorFrom = (source: string) => {
   try {
     readTimeline(source);
@@ -110,10 +109,10 @@ const errorFrom = (source: string) => {
   throw new Error("expected a TimelineError");
 };
 
+const HINT = "If this is text, put it in quotes or use |-";
 const KEY_RULES = "letters (A to Z), digits and underscores, starting with a letter";
 
-/** A file whose only lane has its entries on line 6. */
-const lane = (type: string, entries: string) => `version: 1
+const fileWithEntriesOnLine6 = (type: string, entries: string) => `version: 1
 kind: timeline
 shape:
   acts:
@@ -172,23 +171,37 @@ data:
         column: 3,
       },
     ]);
-    expect(error.message).toMatch(
-      /^missing "kind"\nline 1, column 1: version: must be 1\nline 6, /,
-    );
+    expect(error.message).toBe(`missing "kind"
+line 1, column 1: version: must be 1
+line 6, column 23: shape.acts.entries.setup: unknown field "lable"
+line 7, column 17: shape.acts.entries.crisis.at: must be < 1
+line 9, column 5: shape.turns.type: must be one of: interval, point
+line 10, column 5: shape.turns.entries: must not be empty
+line 11, column 9: meta.title: must not be empty
+line 13, column 3: data.acts.setup: must be string
+line 14, column 3: data: bad key "acts", must be lane.entry, each made of ${KEY_RULES}`);
   });
 
   test("a missing space after a colon is an unknown field", () => {
-    expect(errorFrom(lane("interval", "{ setup: { at:0.3 } }")).problems).toEqual([
+    const error = errorFrom(fileWithEntriesOnLine6("interval", "{ setup: { at:0.3 } }"));
+    expect(error.problems).toEqual([
       { text: 'shape.acts.entries.setup: missing "at"', line: 6, column: 16 },
       { text: 'shape.acts.entries.setup: unknown field "at:0.3"', line: 6, column: 25 },
     ]);
+    expect(error.message).toBe(`line 6, column 16: shape.acts.entries.setup: missing "at"
+line 6, column 25: shape.acts.entries.setup: unknown field "at:0.3"`);
   });
 
   test("a typo in the first interval's at is not also a wrong start", () => {
-    expect(errorFrom(lane("interval", "{ setup: { ta: 0 }, end: { at: 0.5 } }")).problems).toEqual([
+    const error = errorFrom(
+      fileWithEntriesOnLine6("interval", "{ setup: { ta: 0 }, end: { at: 0.5 } }"),
+    );
+    expect(error.problems).toEqual([
       { text: 'shape.acts.entries.setup: missing "at"', line: 6, column: 16 },
       { text: 'shape.acts.entries.setup: unknown field "ta"', line: 6, column: 25 },
     ]);
+    expect(error.message).toBe(`line 6, column 16: shape.acts.entries.setup: missing "at"
+line 6, column 25: shape.acts.entries.setup: unknown field "ta"`);
   });
 
   describe.each(["interval", "point"])("entries of a lane of type %s", (type) => {
@@ -198,9 +211,11 @@ data:
       ["text", "hi", "must be object"],
       ["a list", "[a]", "must be object"],
     ])("that are %s are reported once", (_name, entries, problem) => {
-      expect(errorFrom(lane(type, entries)).problems).toEqual([
+      const error = errorFrom(fileWithEntriesOnLine6(type, entries));
+      expect(error.problems).toEqual([
         { text: `shape.acts.entries: ${problem}`, line: 6, column: 5 },
       ]);
+      expect(error.message).toBe(`line 6, column 5: shape.acts.entries: ${problem}`);
     });
   });
 
@@ -213,7 +228,8 @@ data:
     ["~", ""],
     ["true!", "true!"],
   ])("problems in and under the bad key %s have its position", (yamlKey, key) => {
-    expect(errorFrom(lane("point", `{ ok: { at: 0 }, ${yamlKey}: {} }`)).problems).toEqual([
+    const error = errorFrom(fileWithEntriesOnLine6("point", `{ ok: { at: 0 }, ${yamlKey}: {} }`));
+    expect(error.problems).toEqual([
       { text: `shape.acts.entries.${key}: missing "at"`, line: 6, column: 31 },
       {
         text: `shape.acts.entries: bad key "${key}", must be made of ` + KEY_RULES,
@@ -221,9 +237,11 @@ data:
         column: 31,
       },
     ]);
+    expect(error.message).toBe(`line 6, column 31: shape.acts.entries.${key}: missing "at"
+line 6, column 31: shape.acts.entries: bad key "${key}", must be made of ${KEY_RULES}`);
   });
 
-  test("every YAML error is reported with the parser's message", () => {
+  test("every YAML error is reported with the parser's message, then one hint", () => {
     const error = errorFrom("version: 1: 2\nkind: @timeline\n");
     const compactMapping = `Nested mappings are not allowed in compact mappings at line 1, column 10:
 
@@ -239,7 +257,93 @@ kind: @timeline
       { text: compactMapping, line: 1, column: 10 },
       { text: reserved, line: 2, column: 7 },
     ]);
-    expect(error.message).toBe(`${compactMapping}\n${reserved}`);
+    expect(error.message).toBe(`${compactMapping}\n${reserved}\n${HINT}`);
+  });
+
+  test("an error the parser repeats is reported once", () => {
+    const error = errorFrom("shape: { acts: {\n");
+    expect(error.problems).toEqual([
+      { text: expect.stringContaining(" at line 2, column 1:"), line: 2, column: 1 },
+    ]);
+    expect(error.message.match(/at line 2, column 1:/g)).toHaveLength(1);
+  });
+});
+
+const withText = (text: string) =>
+  `version: 1\nkind: timeline\nshape: { ${ACTS} }\ndata:\n  acts.one: ${text}\n`;
+
+describe("YAML features that change text", () => {
+  test.each([
+    ["&x", 'anchor "&x"'],
+    ["&x she serves", 'anchor "&x"'],
+    ["*sigh", 'alias "*sigh"'],
+    ["*sigh*", 'alias "*sigh*"'],
+    ["!wow she serves", 'tag "!wow"'],
+    ["! she serves", 'tag "!"'],
+    ["!!str she serves", 'tag "!!str"'],
+    ["!<tag:x> she serves", 'tag "!<tag:x>"'],
+  ])("%s is not supported", (text, feature) => {
+    const error = errorFrom(withText(text));
+    expect(error.problems).toEqual([
+      { text: `data.acts.one: ${feature} is not supported`, line: 5, column: 3 },
+    ]);
+    expect(error.message).toBe(
+      `line 5, column 3: data.acts.one: ${feature} is not supported\n${HINT}`,
+    );
+  });
+
+  test("correctly used ones are all reported, before any schema problem, with one hint", () => {
+    const error = errorFrom(`version: 1
+shape: !!map
+  acts:
+    entries: &same !wow { one: { at: 0 } }
+  &x turns:
+    entries: *same
+`);
+    expect(error.problems).toEqual([
+      { text: 'shape: tag "!!map" is not supported', line: 2, column: 1 },
+      { text: 'shape.acts.entries: anchor "&same" is not supported', line: 4, column: 5 },
+      { text: 'shape.acts.entries: tag "!wow" is not supported', line: 4, column: 5 },
+      { text: 'shape.turns: anchor "&x" is not supported', line: 5, column: 6 },
+      { text: 'shape.turns.entries: alias "*same" is not supported', line: 6, column: 5 },
+    ]);
+    expect(error.message).toBe(`line 2, column 1: shape: tag "!!map" is not supported
+line 4, column 5: shape.acts.entries: anchor "&same" is not supported
+line 4, column 5: shape.acts.entries: tag "!wow" is not supported
+line 5, column 6: shape.turns: anchor "&x" is not supported
+line 6, column 5: shape.turns.entries: alias "*same" is not supported
+${HINT}`);
+  });
+
+  test("the nearest key can be inside a list", () => {
+    expect(errorFrom(fileWithEntriesOnLine6("point", "\n      - text: *sigh")).problems).toEqual([
+      { text: 'shape.acts.entries.text: alias "*sigh" is not supported', line: 7, column: 9 },
+    ]);
+  });
+
+  test("the whole file has no nearest key", () => {
+    expect(errorFrom("!wow {}").problems).toEqual([{ text: 'tag "!wow" is not supported' }]);
+  });
+
+  test("a YAML 1.1 file is read as YAML 1.2", () => {
+    expect(errorFrom(`%YAML 1.1\n---\n${withText("yes")}  <<: hi\n`).problems).toEqual([
+      {
+        text: 'data: bad key "<<", must be lane.entry, each made of ' + KEY_RULES,
+        line: 8,
+        column: 3,
+      },
+    ]);
+  });
+
+  test.each([
+    ["Tom & Jerry run!", "Tom & Jerry run!"],
+    ["gave 50% away", "gave 50% away"],
+    ["2 * 3", "2 * 3"],
+    ["she serves # a note", "she serves"],
+    ['"*sigh"', "*sigh"],
+    ["|-\n    !wow & *sigh", "!wow & *sigh"],
+  ])("%s is still valid text", (text, expected) => {
+    expect(readTimeline(withText(text)).lanes[0]!.entries[0]!.text).toBe(expected);
   });
 });
 
@@ -247,11 +351,6 @@ describe("a broken file", () => {
   const interval = (entries: string) => `{ acts: { type: interval, entries: { ${entries} } } }`;
 
   test.each([
-    [
-      "text starting with *",
-      `version: 1\nkind: timeline\nshape: { ${ACTS} }\ndata:\n  acts.one: *sigh\n`,
-      'line 5, column 13: unknown alias "*sigh". If this is text, put it in quotes',
-    ],
     ["empty file", "", "file is empty"],
     ["missing version", `kind: timeline\nshape: { ${ACTS} }`, 'missing "version"'],
     ["missing kind", `version: 1\nshape: { ${ACTS} }`, 'missing "kind"'],
@@ -463,12 +562,12 @@ describe("a broken file", () => {
   });
 
   test.each([
-    ["bad YAML", "version: [1", / at line 1, column 12:/],
-    ["duplicate key", "version: 1\nversion: 1", / at line 2, column 1:/],
+    ["bad YAML", "version: [1", /^Flow sequence .* at line 1, column 12:/],
+    ["duplicate key", "version: 1\nversion: 1", /^Map keys must be unique at line 2, column 1:/],
     [
       "duplicate entry key",
       file(interval("a: { at: 0 }, a: { at: 0.5 }")),
-      / at line 3, column 59:/,
+      /^Map keys must be unique at line 3, column 59:/,
     ],
   ])("%s has the parser's message", (_name, source, message) => {
     expect(errorFrom(source).message).toMatch(message);

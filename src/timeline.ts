@@ -1,5 +1,16 @@
 import { Ajv2020, type ErrorObject } from "ajv/dist/2020.js";
-import { isMap, isNode, isScalar, LineCounter, parseDocument, visit } from "yaml";
+import {
+  isAlias,
+  isMap,
+  isNode,
+  isPair,
+  isScalar,
+  LineCounter,
+  parseDocument,
+  visit,
+  type Document,
+  type Node,
+} from "yaml";
 import schema from "./timeline.schema.json";
 
 interface EntryBase {
@@ -33,7 +44,6 @@ interface FilePosition {
   column: number;
 }
 
-/** Problems with the whole file have no line or column. */
 export interface TimelineProblem extends Partial<FilePosition> {
   text: string;
 }
@@ -44,9 +54,9 @@ export class TimelineError extends Error {
 
   constructor(
     readonly problems: TimelineProblem[],
-    message = problems.map(textWithPosition).join("\n"),
+    messageLines = problems.map(textWithPosition),
   ) {
-    super(message);
+    super(messageLines.join("\n"));
   }
 }
 
@@ -54,8 +64,7 @@ function textWithPosition({ text, line, column }: TimelineProblem): string {
   return line === undefined ? text : `line ${line}, column ${column}: ${text}`;
 }
 
-/** Describes a problem at `path`, or at `key` inside it. */
-type ProblemAt = (path: string[], description: string, key?: string) => TimelineProblem;
+type ProblemAt = (path: string[], description: string, childKey?: string) => TimelineProblem;
 
 type RelativePosition = { start: string } | { center: string } | { end: string };
 
@@ -80,6 +89,8 @@ const matchesSchema = new Ajv2020({
   allowUnionTypes: true,
   verbose: true,
 }).compile<TimelineFile>(schema);
+
+const QUOTES_HINT = "If this is text, put it in quotes or use |-";
 
 /** Two resolved positions closer than this are the same position. */
 export const SAME_POSITION = 1e-9;
@@ -141,61 +152,73 @@ export function readTimeline(source: string): Timeline {
 
 function parseYaml(source: string): { file: unknown; problemAt: ProblemAt } {
   const lineCounter = new LineCounter();
-  const document = parseDocument(source, { lineCounter });
-  if (document.errors.length > 0) {
+  const document = parseDocument(source, { lineCounter, schema: "core" });
+  const parserErrorsByMessage = new Map(document.errors.map((error) => [error.message, error]));
+  if (parserErrorsByMessage.size > 0) {
     throw new TimelineError(
-      document.errors.map(({ message, linePos }) => ({
+      [...parserErrorsByMessage.values()].map(({ message, linePos }) => ({
         text: message,
         ...(linePos && { line: linePos[0].line, column: linePos[0].col }),
       })),
-      document.errors.map(({ message }) => message).join("\n"),
+      [...parserErrorsByMessage.keys(), QUOTES_HINT],
     );
   }
 
-  const positionOf = (offset: number): FilePosition => {
-    const { line, col } = lineCounter.linePos(offset);
+  const positionOf = (key: unknown): FilePosition | undefined => {
+    if (!isNode(key) || !key.range) return undefined;
+    const { line, col } = lineCounter.linePos(key.range[0]);
     return { line, column: col };
   };
 
+  const unsupported: TimelineProblem[] = [];
+  visit(document, {
+    Node(_key, node, ancestors) {
+      const keys = ancestors.filter(isPair).map(({ key }) => key);
+      for (const feature of unsupportedFeatures(node, document)) {
+        unsupported.push({
+          text: textAt(keys.map(keyName), `${feature} is not supported`),
+          ...positionOf(keys.at(-1)),
+        });
+      }
+    },
+  });
+  if (unsupported.length > 0) {
+    throw new TimelineError(unsupported, [...unsupported.map(textWithPosition), QUOTES_HINT]);
+  }
+
   const nearestKeyPosition = (path: string[]): FilePosition | undefined => {
-    let position: FilePosition | undefined;
+    let nearestKey: unknown;
     let node: unknown = document.contents;
     for (const key of path) {
       const pair = isMap(node) ? node.items.find((item) => keyName(item.key) === key) : undefined;
       if (!pair) break;
-      if (isNode(pair.key) && pair.key.range) position = positionOf(pair.key.range[0]);
+      nearestKey = pair.key;
       node = pair.value;
     }
-    return position;
+    return positionOf(nearestKey);
   };
 
-  // YAML reads unquoted text starting with * as an alias, which it reports without a line.
-  visit(document, {
-    Alias(_key, alias) {
-      if (alias.resolve(document)) return;
-      if (!alias.range) throw new Error("parsed alias has no range");
-      const text = `unknown alias "*${alias.source}". If this is text, put it in quotes`;
-      throw new TimelineError([{ text, ...positionOf(alias.range[0]) }]);
-    },
-  });
-
-  let file: unknown;
-  try {
-    file = document.toJS();
-  } catch (error) {
-    throw new TimelineError([{ text: error instanceof Error ? error.message : String(error) }]);
-  }
-
   return {
-    file,
-    problemAt: (path, description, key) => ({
-      text: path.length > 0 ? `${path.join(".")}: ${description}` : description,
-      ...nearestKeyPosition(key === undefined ? path : [...path, key]),
+    file: document.toJS(),
+    problemAt: (path, description, childKey) => ({
+      text: textAt(path, description),
+      ...nearestKeyPosition(childKey === undefined ? path : [...path, childKey]),
     }),
   };
 }
 
-/** The name a YAML key has once the file is read, where `1` becomes "1" and `~` becomes "". */
+function unsupportedFeatures(node: Node, document: Document.Parsed): string[] {
+  if (isAlias(node)) return [`alias "*${node.source}"`];
+  const features: string[] = [];
+  if (node.anchor) features.push(`anchor "&${node.anchor}"`);
+  if (node.tag) features.push(`tag "${document.directives.tagString(node.tag)}"`);
+  return features;
+}
+
+function textAt(path: string[], description: string): string {
+  return path.length > 0 ? `${path.join(".")}: ${description}` : description;
+}
+
 function keyName(key: unknown): string {
   return isScalar(key) ? String(key.value ?? "") : String(key);
 }
@@ -283,7 +306,7 @@ function schemaProblems(errors: ErrorObject[], problemAt: ProblemAt): TimelinePr
     .filter(({ keyword }) => keyword !== "if" && keyword !== "propertyNames")
     .map((error) =>
       problemAt(
-        pathFromPointer(error.instancePath),
+        pathFromJsonPointer(error.instancePath),
         describe(error),
         error.propertyName ?? error.params.additionalProperty,
       ),
@@ -291,8 +314,7 @@ function schemaProblems(errors: ErrorObject[], problemAt: ProblemAt): TimelinePr
     .sort((a, b) => (a.line ?? 0) - (b.line ?? 0) || (a.column ?? 0) - (b.column ?? 0));
 }
 
-/** Splits a JSON Pointer, which writes `/` inside a key as `~1` and `~` as `~0`. */
-function pathFromPointer(pointer: string): string[] {
+function pathFromJsonPointer(pointer: string): string[] {
   return pointer
     .split("/")
     .slice(1)

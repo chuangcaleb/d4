@@ -1,4 +1,11 @@
-import { SAME_POSITION, type Entry, type Lane, type Timeline } from "./timeline";
+import {
+  SAME_POSITION,
+  type Entry,
+  type Interval,
+  type Lane,
+  type Point,
+  type Timeline,
+} from "./timeline";
 
 /**
  * Distance is always proportional to position, so the tightest gap sets the height of the whole
@@ -10,22 +17,27 @@ export const INTERVAL_PADDING = 0.5;
 /** Lines of text every entry has room for, below its label. */
 export const TEXT_LINES = 2;
 
-/** About two or three desktop screens. Labels that wrap can make a timeline taller. */
+/** A label, its lines of text, and padding. */
+export const ENTRY_HEIGHT = (1 + TEXT_LINES) * LINE_HEIGHT + 2 * INTERVAL_PADDING;
+
+/**
+ * About two or three desktop screens. Not a hard limit: labels are never cut, so labels that wrap
+ * or many points close together can make a timeline taller.
+ */
 const TALLEST_TIMELINE = 128;
 
-const TALLEST_ENTRY = (1 + TEXT_LINES) * LINE_HEIGHT + 2 * INTERVAL_PADDING;
-
 /** An entry with less of the timeline than this would only fit by exceeding the tallest height. */
-const TOO_CLOSE = TALLEST_ENTRY / TALLEST_TIMELINE;
+const TOO_CLOSE = ENTRY_HEIGHT / TALLEST_TIMELINE;
 
 /** Space for the text of one entry, or of several points too close together to have their own. */
 export interface Block {
   entries: Entry[];
   start: number;
-  /** Nothing follows the end of the timeline, so text there can take any space it needs. */
-  end: number | "past the end";
-  /** What the timeline must be tall enough to show. */
-  reserves: "text" | "labels" | "nothing";
+  end: number;
+  /** Nothing follows, so the text can continue past the end of the timeline. */
+  canPassEnd: boolean;
+  /** What the timeline must have room for. */
+  reserves: "text" | "labels" | "text past the end" | "nothing";
 }
 
 export interface Layout {
@@ -42,7 +54,7 @@ export function layOut(timeline: Timeline): Layout {
 
   const positions = lanes
     .flatMap(({ blocks }) => blocks)
-    .flatMap(({ start, end }) => (end === "past the end" ? [start] : [start, end]))
+    .flatMap(({ start, end }) => [start, end])
     .concat(0, 1)
     .sort((a, b) => a - b)
     .filter((position, index, all) => position - (all[index - 1] ?? -1) >= SAME_POSITION);
@@ -50,35 +62,43 @@ export function layOut(timeline: Timeline): Layout {
   return { positions, lanes };
 }
 
-function intervalBlocks(intervals: Extract<Lane, { type: "interval" }>["entries"]): Block[] {
+function intervalBlocks(intervals: Interval[]): Block[] {
   return intervals.map((interval) => ({
     entries: [interval],
     start: interval.start,
     end: interval.end,
+    canPassEnd: false,
     reserves: interval.end - interval.start < TOO_CLOSE ? "nothing" : "text",
   }));
 }
 
-function pointBlocks(points: Extract<Lane, { type: "point" }>["entries"]): Block[] {
-  const groups: (typeof points)[] = [];
+function pointBlocks(points: Point[]): Block[] {
+  const blocks: Block[] = [];
   points.forEach((point, index) => {
     const previous = points[index - 1];
-    const group = groups.at(-1);
-    if (group && previous && point.position - previous.position < TOO_CLOSE) group.push(point);
-    else groups.push([point]);
+    const next = points[index + 1];
+    const start = point.position;
+    const end = next?.position ?? 1;
+    const block = blocks.at(-1);
+    if (block && previous && start - previous.position < TOO_CLOSE) {
+      block.entries.push(point);
+      block.end = end;
+      block.canPassEnd = !next;
+    } else {
+      blocks.push({ entries: [point], start, end, canPassEnd: !next, reserves: "text" });
+    }
   });
 
-  return groups.flatMap((entries, index): Block[] => {
-    const [first] = entries;
-    const last = entries.at(-1);
-    if (!first || !last) return [];
-    const start = first.position;
-    if (1 - last.position < TOO_CLOSE) {
-      return [{ entries, start, end: "past the end", reserves: "text" }];
+  for (const block of blocks) {
+    const spacePerEntry = (block.end - block.start) / block.entries.length;
+    const last = points.at(-1);
+    if (block.canPassEnd && last && 1 - last.position < TOO_CLOSE) {
+      block.reserves = "text past the end";
+    } else if (spacePerEntry < TOO_CLOSE) {
+      block.reserves = "labels";
     }
-    const end = groups[index + 1]?.[0]?.position ?? 1;
-    return [{ entries, start, end, reserves: entries.length > 1 ? "labels" : "text" }];
-  });
+  }
+  return blocks;
 }
 
 /** Hands out lines one at a time, so a long text is only cut once shorter ones have theirs. */

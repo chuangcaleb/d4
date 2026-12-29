@@ -94,7 +94,7 @@ nav ul {
 }
 
 .guides,
-.markers {
+.dots {
   position: relative;
   pointer-events: none;
 }
@@ -109,7 +109,7 @@ nav ul {
   border-block-start: 1px dashed color-mix(in srgb, CanvasText 30%, Canvas);
 }
 
-.markers div {
+.dots div {
   position: absolute;
   inline-size: 0.625rem;
   block-size: 0.625rem;

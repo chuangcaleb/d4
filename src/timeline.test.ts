@@ -39,15 +39,17 @@ describe("a valid file", () => {
     ]);
   });
 
-  test("Save the Cat has fifteen beats, each at its page of a 110-page screenplay", () => {
-    const [acts, stretches, moments] = readTimeline(saveTheCat).lanes;
-    const pages = (lane: typeof acts) =>
-      lane!.entries.map((entry) =>
+  test("Save the Cat entries are at their pages of a 110-page screenplay", () => {
+    const pages = readTimeline(saveTheCat).lanes.map(({ entries }) =>
+      entries.map((entry) =>
         Math.round(110 * ("position" in entry ? entry.position : entry.start)),
-      );
-    expect(pages(acts)).toEqual([0, 25, 85]);
-    expect(pages(stretches)).toEqual([0, 12, 25, 55, 75, 85]);
-    expect(pages(moments)).toEqual([0, 5, 12, 25, 30, 55, 75, 85, 110]);
+      ),
+    );
+    expect(pages).toEqual([
+      [0, 25, 85],
+      [0, 12, 25, 55, 75, 85],
+      [0, 5, 12, 25, 30, 55, 75, 85, 110],
+    ]);
   });
 
   test("lanes keep file order, points are sorted by position", () => {

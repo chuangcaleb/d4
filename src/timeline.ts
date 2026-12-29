@@ -51,7 +51,9 @@ interface TimelineFile {
   data?: Record<string, string>;
 }
 
-const matchesSchema = new Ajv2020({ allowUnionTypes: true, verbose: true }).compile<TimelineFile>(schema);
+const matchesSchema = new Ajv2020({ allowUnionTypes: true, verbose: true }).compile<TimelineFile>(
+  schema,
+);
 
 const FIRST_INTERVAL_NOT_AT_0 = "first interval must start at 0";
 
@@ -74,7 +76,8 @@ export function readTimeline(source: string): Timeline {
         intervals.set(entryReference(laneKey, interval.key), interval);
       }
     } else {
-      for (const key of Object.keys(lane.entries)) pointReferences.add(entryReference(laneKey, key));
+      for (const key of Object.keys(lane.entries))
+        pointReferences.add(entryReference(laneKey, key));
     }
   }
 
@@ -100,7 +103,9 @@ export function readTimeline(source: string): Timeline {
   const lanes = Object.entries(file.shape).map(([key, lane]): Lane => {
     const label = lane.label ?? labelFromKey(key);
     if (lane.type === "interval") {
-      const entries = Object.keys(lane.entries).map((entry) => intervals.get(entryReference(key, entry))!);
+      const entries = Object.keys(lane.entries).map((entry) =>
+        intervals.get(entryReference(key, entry))!,
+      );
       return { type: "interval", key, label, entries };
     }
     return { type: "point", key, label, entries: readPoints(key, lane.entries, text, resolve) };
@@ -207,7 +212,14 @@ function describe(error: ErrorObject): string {
   return path ? `${path}: ${problem(error)}` : problem(error);
 }
 
-function problem({ keyword, params, message, propertyName, data, instancePath }: ErrorObject): string {
+function problem({
+  keyword,
+  params,
+  message,
+  propertyName,
+  data,
+  instancePath,
+}: ErrorObject): string {
   if (data === null) return instancePath ? "is blank" : "file is empty";
   if (propertyName !== undefined) {
     const format = params.pattern?.includes("\\.") ? "lane.entry, each made of" : "made of";

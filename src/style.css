@@ -46,11 +46,7 @@ p {
   font-style: italic;
 }
 
-.scroller {
-  overflow-x: auto;
-}
-
-/* Lanes share the width equally; below their minimum, the scroller takes over. */
+/* Lanes share the width equally; below their minimum, the page scrolls sideways. */
 .timeline {
   display: grid;
   grid-template-columns: repeat(var(--lanes), minmax(14rem, 1fr));

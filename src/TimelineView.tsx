@@ -11,7 +11,7 @@ export function TimelineView({ timeline }: { timeline: Timeline }) {
   return (
     <>
       {title && <h1>{title}</h1>}
-      <div className="scroller" role="region" aria-label="Timeline" tabIndex={0}>
+      <section aria-label="Timeline">
         <div className="timeline" style={{ "--lanes": lanes.length } as CSSProperties}>
           <div className="guides" aria-hidden="true">
             {points.map(({ lane, key, position }) => (
@@ -22,7 +22,7 @@ export function TimelineView({ timeline }: { timeline: Timeline }) {
             <LaneView key={lane.key} lane={lane} column={index + 1} />
           ))}
         </div>
-      </div>
+      </section>
     </>
   );
 }

@@ -4,8 +4,8 @@
 
 1. _Save the Cat_ as a second Timeline ([#22](https://github.com/chuangcaleb/d4/issues/22))
 2. Readable errors
-3. Presets
-4. Web editor
+3. Web editor
+4. Presets
 
 ## Later
 

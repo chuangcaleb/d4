@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react";
-import type { Interval, Lane, Point, Timeline } from "./timeline";
+import type { Entry, Lane, Timeline } from "./timeline";
 
 const percent = (position: number) => `${position * 100}%`;
 
@@ -55,7 +55,7 @@ function LaneView({ lane, column }: { lane: Lane; column: number }) {
   );
 }
 
-function EntryText({ entry }: { entry: Interval | Point }) {
+function EntryText({ entry }: { entry: Entry }) {
   return (
     <div className="text">
       <h3>{entry.label}</h3>

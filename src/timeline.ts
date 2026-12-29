@@ -1,21 +1,23 @@
 import { Ajv2020, type ErrorObject } from "ajv/dist/2020.js";
-import { parse } from "yaml";
+import { LineCounter, parseDocument, visit } from "yaml";
 import schema from "./timeline.schema.json";
 
-export interface Interval {
+interface EntryBase {
   key: string;
   label: string;
   text?: string;
+}
+
+export interface Interval extends EntryBase {
   start: number;
   end: number;
 }
 
-export interface Point {
-  key: string;
-  label: string;
-  text?: string;
+export interface Point extends EntryBase {
   position: number;
 }
+
+export type Entry = Interval | Point;
 
 export type Lane =
   | { type: "interval"; key: string; label: string; entries: Interval[] }
@@ -33,13 +35,12 @@ export class TimelineError extends Error {
 
 type RelativePosition = { start: string } | { center: string } | { end: string };
 
+type FileIntervals = Record<string, { at: number; label?: string }>;
+type FilePoints = Record<string, { at: number | RelativePosition; label?: string }>;
+
 type FileLane =
-  | { type: "interval"; label?: string; entries: Record<string, { at: number; label?: string }> }
-  | {
-      type: "point";
-      label?: string;
-      entries: Record<string, { at: number | RelativePosition; label?: string }>;
-    };
+  | { type: "interval"; label?: string; entries: FileIntervals }
+  | { type: "point"; label?: string; entries: FilePoints };
 
 /** What the schema guarantees. */
 interface TimelineFile {
@@ -50,7 +51,9 @@ interface TimelineFile {
   data?: Record<string, string>;
 }
 
-const matchesSchema = new Ajv2020({ allowUnionTypes: true }).compile<TimelineFile>(schema);
+const matchesSchema = new Ajv2020({ allowUnionTypes: true, verbose: true }).compile<TimelineFile>(schema);
+
+const FIRST_INTERVAL_NOT_AT_0 = "first interval must start at 0";
 
 /** Two resolved positions closer than this are the same position. */
 const SAME_POSITION = 1e-9;
@@ -62,22 +65,22 @@ export function readTimeline(source: string): Timeline {
 
   const text = new Map(Object.entries(file.data ?? {}));
   const intervals = new Map<string, Interval>();
-  const pointKeys = new Set<string>();
+  const pointReferences = new Set<string>();
 
   // Every interval must be known before any relative position can be resolved.
   for (const [laneKey, lane] of Object.entries(file.shape)) {
     if (lane.type === "interval") {
       for (const interval of readIntervals(laneKey, lane.entries, text)) {
-        intervals.set(`${laneKey}.${interval.key}`, interval);
+        intervals.set(entryReference(laneKey, interval.key), interval);
       }
     } else {
-      for (const key of Object.keys(lane.entries)) pointKeys.add(`${laneKey}.${key}`);
+      for (const key of Object.keys(lane.entries)) pointReferences.add(entryReference(laneKey, key));
     }
   }
 
-  for (const key of text.keys()) {
-    if (!intervals.has(key) && !pointKeys.has(key)) {
-      throw new TimelineError(`data.${key}: no entry "${key}" in shape`);
+  for (const reference of text.keys()) {
+    if (!intervals.has(reference) && !pointReferences.has(reference)) {
+      throw new TimelineError(`data.${reference}: no entry "${reference}" in shape`);
     }
   }
 
@@ -86,7 +89,7 @@ export function readTimeline(source: string): Timeline {
     const [edge, target] = Object.entries(at)[0] as ["start" | "center" | "end", string];
     const interval = intervals.get(target);
     if (!interval) {
-      const problem = pointKeys.has(target)
+      const problem = pointReferences.has(target)
         ? `"${target}" is a point, but must be an interval`
         : `no interval "${target}" in shape`;
       throw new TimelineError(`${path}.${edge}: ${problem}`);
@@ -97,7 +100,7 @@ export function readTimeline(source: string): Timeline {
   const lanes = Object.entries(file.shape).map(([key, lane]): Lane => {
     const label = lane.label ?? labelFromKey(key);
     if (lane.type === "interval") {
-      const entries = Object.keys(lane.entries).map((entry) => intervals.get(`${key}.${entry}`)!);
+      const entries = Object.keys(lane.entries).map((entry) => intervals.get(entryReference(key, entry))!);
       return { type: "interval", key, label, entries };
     }
     return { type: "point", key, label, entries: readPoints(key, lane.entries, text, resolve) };
@@ -107,8 +110,24 @@ export function readTimeline(source: string): Timeline {
 }
 
 function parseYaml(source: string): unknown {
+  const lineCounter = new LineCounter();
+  const document = parseDocument(source, { lineCounter });
+  if (document.errors[0]) throw new TimelineError(document.errors[0].message);
+
+  // YAML reads unquoted text starting with * as an alias, which it reports without a line.
+  visit(document, {
+    Alias(_key, alias) {
+      if (alias.resolve(document)) return;
+      const { line, col } = lineCounter.linePos(alias.range![0]);
+      throw new TimelineError(
+        `line ${line}, column ${col}: unknown alias "*${alias.source}". ` +
+          `If this is text, put it in quotes`,
+      );
+    },
+  });
+
   try {
-    return parse(source);
+    return document.toJS();
   } catch (error) {
     throw new TimelineError(error instanceof Error ? error.message : String(error));
   }
@@ -116,12 +135,15 @@ function parseYaml(source: string): unknown {
 
 function readIntervals(
   laneKey: string,
-  entries: Record<string, { at: number; label?: string }>,
+  entries: FileIntervals,
   text: Map<string, string>,
 ): Interval[] {
   const ordered = Object.entries(entries);
   return ordered.map(([key, { at, label }], index) => {
     const previous = ordered[index - 1];
+    if (!previous && at !== 0) {
+      throw new TimelineError(`shape.${laneKey}.entries.${key}.at: ${FIRST_INTERVAL_NOT_AT_0}`);
+    }
     if (previous && at <= previous[1].at) {
       throw new TimelineError(
         `shape.${laneKey}.entries.${key}.at: must be greater than ${previous[1].at}, ` +
@@ -131,7 +153,7 @@ function readIntervals(
     return {
       key,
       label: label ?? labelFromKey(key),
-      text: text.get(`${laneKey}.${key}`),
+      text: text.get(entryReference(laneKey, key)),
       start: at,
       end: ordered[index + 1]?.[1].at ?? 1,
     };
@@ -140,7 +162,7 @@ function readIntervals(
 
 function readPoints(
   laneKey: string,
-  entries: Record<string, { at: number | RelativePosition; label?: string }>,
+  entries: FilePoints,
   text: Map<string, string>,
   resolve: (at: number | RelativePosition, path: string) => number,
 ): Point[] {
@@ -148,7 +170,7 @@ function readPoints(
     .map(([key, { at, label }]) => ({
       key,
       label: label ?? labelFromKey(key),
-      text: text.get(`${laneKey}.${key}`),
+      text: text.get(entryReference(laneKey, key)),
       position: resolve(at, `shape.${laneKey}.entries.${key}.at`),
     }))
     .sort((a, b) => a.position - b.position);
@@ -164,6 +186,11 @@ function readPoints(
   return points;
 }
 
+/** How `data` and relative positions name an entry. */
+function entryReference(laneKey: string, key: string): string {
+  return `${laneKey}.${key}`;
+}
+
 /** `final_act_begins` becomes "Final Act Begins". Existing capitals are kept. */
 function labelFromKey(key: string): string {
   return key
@@ -174,11 +201,14 @@ function labelFromKey(key: string): string {
 }
 
 function describe(error: ErrorObject): string {
-  const path = error.instancePath.slice(1).replaceAll("/", ".");
+  let path = error.instancePath.slice(1).replaceAll("/", ".");
+  // The schema's only "not" rejects a whole lane's entries; point at the first one instead.
+  if (error.keyword === "not") path += `.${Object.keys(error.data as object)[0]}.at`;
   return path ? `${path}: ${problem(error)}` : problem(error);
 }
 
-function problem({ keyword, params, message, propertyName }: ErrorObject): string {
+function problem({ keyword, params, message, propertyName, data, instancePath }: ErrorObject): string {
+  if (keyword === "type" && data === null) return instancePath ? "is blank" : "file is empty";
   if (propertyName !== undefined) {
     const format = params.pattern?.includes("\\.") ? "lane.entry, each made of" : "made of";
     return (
@@ -206,7 +236,7 @@ function problem({ keyword, params, message, propertyName }: ErrorObject): strin
     case "minLength":
       return "must not be empty";
     case "not":
-      return "first interval must start at 0";
+      return FIRST_INTERVAL_NOT_AT_0;
     default:
       return message ?? "is not valid";
   }

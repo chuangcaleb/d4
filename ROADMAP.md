@@ -2,11 +2,10 @@
 
 ## Next, in order
 
-1. Linting and formatting
-2. _Save the Cat_ as a second Timeline ([#22](https://github.com/chuangcaleb/d4/issues/22))
-3. Readable errors
-4. Presets
-5. Web editor
+1. _Save the Cat_ as a second Timeline ([#22](https://github.com/chuangcaleb/d4/issues/22))
+2. Readable errors
+3. Presets
+4. Web editor
 
 ## Later
 

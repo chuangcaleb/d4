@@ -5,7 +5,9 @@
   "description": "data-driven drama diagrams",
   "license": "MIT",
   "type": "module",
+  "packageManager": "pnpm@12.21.0",
   "scripts": {
+    "prepare": "git config core.hooksPath .githooks || exit 0",
     "dev": "vite",
     "build": "vite build",
     "format": "prettier --write .",

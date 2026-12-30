@@ -137,7 +137,9 @@ function VisibleBlock({
     const observer = new ResizeObserver(measure);
     observer.observe(space);
     return () => observer.disconnect();
-  }, []);
+  }, [entries]);
+
+  if (openKey !== undefined && !entries.some(({ key }) => key === openKey)) setOpenKey(undefined);
 
   return (
     <li ref={availableSpace} className={type} style={{ gridRow }}>

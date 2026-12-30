@@ -39,5 +39,7 @@ test("the site serves the font's copyright notice and licence", async ({ request
 test("the component gallery is not deployed", async ({ page }) => {
   await page.goto("/gallery.html");
 
+  // The preview server answers unknown paths with the editor. Wait for it, so the page has rendered.
+  await expect(fileButton(page)).toBeVisible();
   await expect(page.getByRole("heading", { name: "Component gallery" })).toHaveCount(0);
 });

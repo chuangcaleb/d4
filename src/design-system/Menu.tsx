@@ -13,9 +13,9 @@ interface MenuProps {
 }
 
 /** A button that opens a list of actions. */
-export function Menu({ label, children, ...root }: MenuProps) {
+export function Menu({ label, children, ...rootProps }: MenuProps) {
   return (
-    <Base.Root {...root}>
+    <Base.Root {...rootProps}>
       <Base.Trigger render={<Button />}>{label}</Base.Trigger>
       <Base.Portal>
         <Base.Positioner className={popup.positioner} align="start" collisionPadding={0}>

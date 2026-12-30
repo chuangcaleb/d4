@@ -25,12 +25,25 @@ test("the File menu holds the file actions, then the Templates", async ({ page }
   }
 });
 
+/** A point on the page well away from the menu. */
+function bottomCorner(page: Page) {
+  const { width, height } = page.viewportSize() ?? { width: 0, height: 0 };
+  return { x: width - 10, y: height - 10 };
+}
+
+async function openFileMenuByKeyboard(page: Page) {
+  // WebKit on macOS skips buttons when tabbing, so focus File directly.
+  await fileButton(page).focus();
+  await page.keyboard.press("Enter");
+  await expect(menuItem(page, "Open…")).toBeFocused();
+}
+
 const closings = {
   Escape: (page: Page) => page.keyboard.press("Escape"),
   "File again": (page: Page) => fileButton(page).click(),
   "a click outside": async (page: Page) => {
-    const { width, height } = page.viewportSize() ?? { width: 0, height: 0 };
-    await page.mouse.click(width - 10, height - 10);
+    const { x, y } = bottomCorner(page);
+    await page.mouse.click(x, y);
   },
 };
 
@@ -47,10 +60,7 @@ for (const [way, close] of Object.entries(closings)) {
 }
 
 test("a Template is chosen by keyboard, and focus returns to File", async ({ page }) => {
-  // WebKit on macOS skips buttons when tabbing, so focus File directly.
-  await fileButton(page).focus();
-  await page.keyboard.press("Enter");
-  await expect(menuItem(page, "Open…")).toBeFocused();
+  await openFileMenuByKeyboard(page);
 
   for (let step = 0; step < 3; step++) await page.keyboard.press("ArrowDown");
   await expect(menuItem(page, "Save the Cat")).toBeFocused();
@@ -62,9 +72,7 @@ test("a Template is chosen by keyboard, and focus returns to File", async ({ pag
 });
 
 test("a file is picked by keyboard", async ({ page }) => {
-  await fileButton(page).focus();
-  await page.keyboard.press("Enter");
-  await expect(menuItem(page, "Open…")).toBeFocused();
+  await openFileMenuByKeyboard(page);
 
   const chooser = page.waitForEvent("filechooser");
   await page.keyboard.press("Enter");
@@ -86,8 +94,8 @@ test.describe("by touch", () => {
 
     await fileButton(page).tap();
     await expect(menu(page)).toBeVisible();
-    const { width, height } = page.viewportSize() ?? { width: 0, height: 0 };
-    await page.touchscreen.tap(width - 10, height - 10);
+    const { x, y } = bottomCorner(page);
+    await page.touchscreen.tap(x, y);
     await expect(menu(page)).toBeHidden();
     await expect(fileButton(page)).toBeFocused();
   });

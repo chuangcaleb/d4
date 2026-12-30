@@ -1,4 +1,4 @@
-/* The only source of design values. Override them on :root. */
+/* The colours, fonts and sizes to restyle the editor with. Override them on :root. */
 :root {
   color-scheme: light dark;
   --d4-color-surface-popup: light-dark(#f6e58d, #51491a);

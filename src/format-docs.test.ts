@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import docs from "../docs/format.md?raw";
-import { readTimeline, TimelineError } from "./timeline";
+import { readTimeline } from "./timeline";
 
 /** Each YAML example, with the error message shown right after it, if any. */
 const examples = [...docs.matchAll(/```yaml\n(.*?)```(?:\n\n```text\n(.*?)\n```)?/gs)].map(
@@ -17,6 +17,7 @@ test("the format docs have examples with and without errors", () => {
 });
 
 test.each(examples)("format docs example %#", ({ source, error }) => {
-  if (error) expect(() => readTimeline(source)).toThrow(new TimelineError(error));
+  if (error)
+    expect(() => readTimeline(source)).toThrow(expect.objectContaining({ message: error }));
   else expect(() => readTimeline(source)).not.toThrow();
 });

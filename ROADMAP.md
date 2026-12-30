@@ -2,8 +2,7 @@
 
 ## Next, in order
 
-1. Readable errors
-2. Presets
+1. Presets
 
 ## Later
 

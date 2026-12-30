@@ -99,166 +99,521 @@ describe("a valid file", () => {
   });
 });
 
+const errorFrom = (source: string) => {
+  try {
+    readTimeline(source);
+  } catch (error) {
+    if (error instanceof TimelineError) return error;
+    throw error;
+  }
+  throw new Error("expected a TimelineError");
+};
+
+const HINT = "If this is text, put it in quotes or use |-";
+const KEY_RULES = "letters (A to Z), digits and underscores, starting with a letter";
+
+const fileWithEntriesOnLine6 = (type: string, entries: string) => `version: 1
+kind: timeline
+shape:
+  acts:
+    type: ${type}
+    entries: ${entries}
+`;
+
+describe("the problems in a broken file", () => {
+  test("a misspelled field is reported with the field it leaves missing", () => {
+    const error = errorFrom(`version: 1
+kind: timeline
+shape:
+  acts:
+    tpye: interval
+    entries:
+      setup: { at: 0 }
+`);
+    expect(error.problems).toEqual([
+      { text: 'shape.acts: missing "type"', line: 4, column: 3 },
+      { text: 'shape.acts: unknown field "tpye"', line: 5, column: 5 },
+    ]);
+    expect(error.message).toBe(
+      `line 4, column 3: shape.acts: missing "type"
+line 5, column 5: shape.acts: unknown field "tpye"`,
+    );
+  });
+
+  test("schema problems are in file order, after those without a position", () => {
+    const error = errorFrom(`version: 2
+shape:
+  acts:
+    type: interval
+    entries:
+      setup: { at: 0, lable: Setup }
+      crisis: { at: 2 }
+  turns:
+    type: points
+    entries: {}
+meta: { title: "" }
+data:
+  acts.setup: 1977
+  acts: hi
+`);
+    expect(error.problems).toEqual([
+      { text: 'missing "kind"' },
+      { text: "version: must be 1", line: 1, column: 1 },
+      { text: 'shape.acts.entries.setup: unknown field "lable"', line: 6, column: 23 },
+      { text: "shape.acts.entries.crisis.at: must be < 1", line: 7, column: 17 },
+      { text: "shape.turns.type: must be one of: interval, point", line: 9, column: 5 },
+      { text: "shape.turns.entries: must not be empty", line: 10, column: 5 },
+      { text: "meta.title: must not be empty", line: 11, column: 9 },
+      { text: "data.acts.setup: must be string", line: 13, column: 3 },
+      {
+        text: 'data: bad key "acts", must be lane.entry, each made of ' + KEY_RULES,
+        line: 14,
+        column: 3,
+      },
+    ]);
+    expect(error.message).toBe(`missing "kind"
+line 1, column 1: version: must be 1
+line 6, column 23: shape.acts.entries.setup: unknown field "lable"
+line 7, column 17: shape.acts.entries.crisis.at: must be < 1
+line 9, column 5: shape.turns.type: must be one of: interval, point
+line 10, column 5: shape.turns.entries: must not be empty
+line 11, column 9: meta.title: must not be empty
+line 13, column 3: data.acts.setup: must be string
+line 14, column 3: data: bad key "acts", must be lane.entry, each made of ${KEY_RULES}`);
+  });
+
+  test("a missing space after a colon is an unknown field", () => {
+    const error = errorFrom(fileWithEntriesOnLine6("interval", "{ setup: { at:0.3 } }"));
+    expect(error.problems).toEqual([
+      { text: 'shape.acts.entries.setup: missing "at"', line: 6, column: 16 },
+      { text: 'shape.acts.entries.setup: unknown field "at:0.3"', line: 6, column: 25 },
+    ]);
+    expect(error.message).toBe(`line 6, column 16: shape.acts.entries.setup: missing "at"
+line 6, column 25: shape.acts.entries.setup: unknown field "at:0.3"`);
+  });
+
+  test("a typo in the first interval's at is not also a wrong start", () => {
+    const error = errorFrom(
+      fileWithEntriesOnLine6("interval", "{ setup: { ta: 0 }, end: { at: 0.5 } }"),
+    );
+    expect(error.problems).toEqual([
+      { text: 'shape.acts.entries.setup: missing "at"', line: 6, column: 16 },
+      { text: 'shape.acts.entries.setup: unknown field "ta"', line: 6, column: 25 },
+    ]);
+    expect(error.message).toBe(`line 6, column 16: shape.acts.entries.setup: missing "at"
+line 6, column 25: shape.acts.entries.setup: unknown field "ta"`);
+  });
+
+  describe.each(["interval", "point"])("entries of a lane of type %s", (type) => {
+    test.each([
+      ["empty", "{}", "must not be empty"],
+      ["blank", "", "is blank"],
+      ["text", "hi", "must be object"],
+      ["a list", "[a]", "must be object"],
+    ])("that are %s are reported once", (_name, entries, problem) => {
+      const error = errorFrom(fileWithEntriesOnLine6(type, entries));
+      expect(error.problems).toEqual([
+        { text: `shape.acts.entries: ${problem}`, line: 6, column: 5 },
+      ]);
+      expect(error.message).toBe(`line 6, column 5: shape.acts.entries: ${problem}`);
+    });
+  });
+
+  test.each([
+    ["a/b", "a/b"],
+    ["a~1b", "a~1b"],
+    ["1", "1"],
+    ["1.0", "1"],
+    ['""', ""],
+    ["~", ""],
+    ["true!", "true!"],
+  ])("problems in and under the bad key %s have its position", (yamlKey, key) => {
+    const error = errorFrom(fileWithEntriesOnLine6("point", `{ ok: { at: 0 }, ${yamlKey}: {} }`));
+    expect(error.problems).toEqual([
+      { text: `shape.acts.entries.${key}: missing "at"`, line: 6, column: 31 },
+      {
+        text: `shape.acts.entries: bad key "${key}", must be made of ` + KEY_RULES,
+        line: 6,
+        column: 31,
+      },
+    ]);
+    expect(error.message).toBe(`line 6, column 31: shape.acts.entries.${key}: missing "at"
+line 6, column 31: shape.acts.entries: bad key "${key}", must be made of ${KEY_RULES}`);
+  });
+
+  test.each([
+    ["[a, b]", "[ a, b ]"],
+    ["{ a: b }", "{ a: b }"],
+  ])("the bad key %s has its own position", (yamlKey, key) => {
+    expect(errorFrom(withText("hi").replace("acts.one", yamlKey)).problems).toEqual([
+      {
+        text: `data: bad key "${key}", must be lane.entry, each made of ` + KEY_RULES,
+        line: 5,
+        column: 3,
+      },
+    ]);
+  });
+
+  test("every YAML error is reported with the parser's message, then one hint", () => {
+    const error = errorFrom("version: 1: 2\nkind: @timeline\n");
+    const compactMapping = `Nested mappings are not allowed in compact mappings at line 1, column 10:
+
+version: 1: 2
+         ^
+`;
+    const reserved = `Plain value cannot start with reserved character @ at line 2, column 7:
+
+kind: @timeline
+      ^
+`;
+    expect(error.problems).toEqual([
+      { text: compactMapping, line: 1, column: 10 },
+      { text: reserved, line: 2, column: 7 },
+    ]);
+    expect(error.message).toBe(`${compactMapping}\n${reserved}\n${HINT}`);
+  });
+
+  test("an error the parser repeats is reported once", () => {
+    const error = errorFrom("shape: { acts: {\n");
+    expect(error.problems).toEqual([
+      { text: expect.stringContaining(" at line 2, column 1:"), line: 2, column: 1 },
+    ]);
+    expect(error.message.match(/at line 2, column 1:/g)).toHaveLength(1);
+  });
+});
+
+const withText = (text: string) =>
+  `version: 1\nkind: timeline\nshape: { ${ACTS} }\ndata:\n  acts.one: ${text}\n`;
+
+describe("YAML features that change text", () => {
+  test.each([
+    ["&x", 'anchor "&x"'],
+    ["&x she serves", 'anchor "&x"'],
+    ["*sigh", 'alias "*sigh"'],
+    ["*sigh*", 'alias "*sigh*"'],
+    ["!wow she serves", 'tag "!wow"'],
+    ["! she serves", 'tag "!"'],
+    ["!!str she serves", 'tag "!!str"'],
+    ["!<tag:x> she serves", 'tag "!<tag:x>"'],
+  ])("%s is not supported", (text, feature) => {
+    const error = errorFrom(withText(text));
+    expect(error.problems).toEqual([
+      { text: `data.acts.one: ${feature} is not supported`, line: 5, column: 3 },
+    ]);
+    expect(error.message).toBe(
+      `line 5, column 3: data.acts.one: ${feature} is not supported\n${HINT}`,
+    );
+  });
+
+  test("correctly used ones are all reported, before any schema problem, with one hint", () => {
+    const error = errorFrom(`version: 1
+shape: !!map
+  acts:
+    entries: &same !wow { one: { at: 0 } }
+  &x turns:
+    entries: *same
+`);
+    expect(error.problems).toEqual([
+      { text: 'shape: tag "!!map" is not supported', line: 2, column: 1 },
+      { text: 'shape.acts.entries: anchor "&same" is not supported', line: 4, column: 5 },
+      { text: 'shape.acts.entries: tag "!wow" is not supported', line: 4, column: 5 },
+      { text: 'shape.turns: anchor "&x" is not supported', line: 5, column: 6 },
+      { text: 'shape.turns.entries: alias "*same" is not supported', line: 6, column: 5 },
+    ]);
+    expect(error.message).toBe(`line 2, column 1: shape: tag "!!map" is not supported
+line 4, column 5: shape.acts.entries: anchor "&same" is not supported
+line 4, column 5: shape.acts.entries: tag "!wow" is not supported
+line 5, column 6: shape.turns: anchor "&x" is not supported
+line 6, column 5: shape.turns.entries: alias "*same" is not supported
+${HINT}`);
+  });
+
+  test("the nearest key can be inside a list", () => {
+    expect(errorFrom(fileWithEntriesOnLine6("point", "\n      - text: *sigh")).problems).toEqual([
+      { text: 'shape.acts.entries.text: alias "*sigh" is not supported', line: 7, column: 9 },
+    ]);
+  });
+
+  test.each([
+    ["*sigh", "*sigh"],
+    ["[*sigh]", "[ *sigh ]"],
+  ])("the nearest key can be the alias's own key, %s", (yamlKey, key) => {
+    expect(errorFrom(`${withText("hi")}  ? ${yamlKey}\n  : hi\n`).problems).toEqual([
+      { text: `data.${key}: alias "*sigh" is not supported`, line: 6, column: 5 },
+    ]);
+  });
+
+  test("the whole file has no nearest key", () => {
+    expect(errorFrom("!wow {}").problems).toEqual([{ text: 'tag "!wow" is not supported' }]);
+  });
+
+  test("a YAML 1.1 file is read as YAML 1.2", () => {
+    expect(errorFrom(`%YAML 1.1\n---\n${withText("yes")}  <<: hi\n`).problems).toEqual([
+      {
+        text: 'data: bad key "<<", must be lane.entry, each made of ' + KEY_RULES,
+        line: 8,
+        column: 3,
+      },
+    ]);
+  });
+
+  test.each([
+    ["Tom & Jerry run!", "Tom & Jerry run!"],
+    ["gave 50% away", "gave 50% away"],
+    ["2 * 3", "2 * 3"],
+    ["she serves # a note", "she serves"],
+    ['"*sigh"', "*sigh"],
+    ["|-\n    !wow & *sigh", "!wow & *sigh"],
+  ])("%s is still valid text", (text, expected) => {
+    expect(readTimeline(withText(text)).lanes[0]!.entries[0]!.text).toBe(expected);
+  });
+});
+
 describe("a broken file", () => {
   const interval = (entries: string) => `{ acts: { type: interval, entries: { ${entries} } } }`;
 
   test.each([
-    ["bad YAML", "version: [1", /line 1/],
-    ["duplicate key", "version: 1\nversion: 1", /unique at line 2/],
+    ["empty file", "", "file is empty"],
+    ["missing version", `kind: timeline\nshape: { ${ACTS} }`, 'missing "version"'],
+    ["missing kind", `version: 1\nshape: { ${ACTS} }`, 'missing "kind"'],
+    ["missing shape", "version: 1\nkind: timeline", 'missing "shape"'],
     [
-      "text starting with *",
-      `version: 1\nkind: timeline\nshape: { ${ACTS} }\ndata:\n  acts.one: *sigh\n`,
-      /^line 5, column 13: .*"\*sigh".* quotes/,
+      "missing entries",
+      file("{ acts: { type: interval } }"),
+      'line 3, column 10: shape.acts: missing "entries"',
     ],
-    ["empty file", "", /^file is empty$/],
-    ["missing version", `kind: timeline\nshape: { ${ACTS} }`, /^missing "version"$/],
-    ["missing kind", `version: 1\nshape: { ${ACTS} }`, /^missing "kind"$/],
-    ["missing shape", "version: 1\nkind: timeline", /^missing "shape"$/],
-    ["missing entries", file("{ acts: { type: interval } }"), /^shape\.acts: missing "entries"$/],
     [
       "unknown field at the top",
       `version: 1\nkind: timeline\nshape: { ${ACTS} }\nfoo: 1`,
-      /^unknown field "foo"$/,
+      'line 4, column 1: unknown field "foo"',
     ],
     [
       "unknown field in meta",
       `version: 1\nkind: timeline\nmeta: { foo: 1 }\nshape: { ${ACTS} }`,
-      /^meta: unknown field "foo"$/,
+      'line 3, column 9: meta: unknown field "foo"',
     ],
     [
       "unknown field in a lane",
       file("{ acts: { type: interval, foo: 1, entries: { a: { at: 0 } } } }"),
-      /^shape\.acts: unknown field "foo"$/,
+      'line 3, column 34: shape.acts: unknown field "foo"',
     ],
-    ["wrong version", `version: 2\nkind: timeline\nshape: { ${ACTS} }`, /^version: must be 1$/],
-    ["wrong kind", `version: 1\nkind: map\nshape: { ${ACTS} }`, /^kind: must be "timeline"$/],
-    ["no lanes", file("{}"), /^shape: must not be empty$/],
-    ["empty lane", file(interval("")), /^shape\.acts\.entries: must not be empty$/],
+    [
+      "wrong version",
+      `version: 2\nkind: timeline\nshape: { ${ACTS} }`,
+      "line 1, column 1: version: must be 1",
+    ],
+    [
+      "wrong kind",
+      `version: 1\nkind: map\nshape: { ${ACTS} }`,
+      'line 2, column 1: kind: must be "timeline"',
+    ],
+    ["no lanes", file("{}"), "line 3, column 1: shape: must not be empty"],
+    ["empty lane", file(interval("")), "line 3, column 34: shape.acts.entries: must not be empty"],
     [
       "missing type",
       file("{ acts: { entries: { a: { at: 0 } } } }"),
-      /^shape\.acts: missing "type"$/,
+      'line 3, column 10: shape.acts: missing "type"',
     ],
     [
       "missing type, no entry at 0",
       file("{ turns: { entries: { a: { at: 0.1 } } } }"),
-      /^shape\.turns: missing "type"$/,
+      'line 3, column 10: shape.turns: missing "type"',
     ],
     [
       "missing type, relative position",
       file(`{ ${ACTS}, turns: { entries: { a: { at: { end: acts.one } } } } }`),
-      /^shape\.turns: missing "type"$/,
+      'line 3, column 84: shape.turns: missing "type"',
     ],
     [
       "wrong type",
       file("{ acts: { type: points, entries: { a: { at: 0 } } } }"),
-      /^shape\.acts\.type: must be one of: interval, point$/,
+      "line 3, column 18: shape.acts.type: must be one of: interval, point",
     ],
     [
       "unknown field",
       file(interval("a: { at: 0, lable: A }")),
-      /entries\.a: unknown field "lable"$/,
+      'line 3, column 57: shape.acts.entries.a: unknown field "lable"',
     ],
-    ["missing at", file(interval("a: {}")), /entries\.a: missing "at"$/],
+    [
+      "missing at",
+      file(interval("a: {}")),
+      'line 3, column 45: shape.acts.entries.a: missing "at"',
+    ],
     [
       "key with a dot",
       file("{ 'a.b': { type: point, entries: { a: { at: 0 } } } }"),
-      /^shape: bad key "a\.b"/,
+      `line 3, column 10: shape: bad key "a.b", must be made of ${KEY_RULES}`,
     ],
-    ["key starting with _", file(interval("_a: { at: 0 }")), /entries: bad key "_a"/],
-    ["duplicate entry key", file(interval("a: { at: 0 }, a: { at: 0.5 }")), /unique at line 3/],
-    ["accented key", file(interval("été: { at: 0 }")), /letters \(A to Z\)/],
-    ["numeric key", file(interval("1: { at: 0 }")), /entries: bad key "1"/],
-    ["position below 0", file(points("a: { at: -0.1 }")), /a\.at: must be >= 0$/],
-    ["position above 1", file(points("a: { at: 1.1 }")), /a\.at: must be <= 1$/],
-    ["interval starting at 1", file(interval("a: { at: 0 }, b: { at: 1 }")), /b\.at: must be < 1$/],
+    [
+      "key starting with _",
+      file(interval("_a: { at: 0 }")),
+      `line 3, column 45: shape.acts.entries: bad key "_a", must be made of ${KEY_RULES}`,
+    ],
+    [
+      "accented key",
+      file(interval("été: { at: 0 }")),
+      `line 3, column 45: shape.acts.entries: bad key "été", must be made of ${KEY_RULES}`,
+    ],
+    [
+      "numeric key",
+      file(interval("1: { at: 0 }")),
+      `line 3, column 45: shape.acts.entries: bad key "1", must be made of ${KEY_RULES}`,
+    ],
+    [
+      "position below 0",
+      file(points("a: { at: -0.1 }")),
+      "line 3, column 122: shape.turns.entries.a.at: must be >= 0",
+    ],
+    [
+      "position above 1",
+      file(points("a: { at: 1.1 }")),
+      "line 3, column 122: shape.turns.entries.a.at: must be <= 1",
+    ],
+    [
+      "interval starting at 1",
+      file(interval("a: { at: 0 }, b: { at: 1 }")),
+      "line 3, column 64: shape.acts.entries.b.at: must be < 1",
+    ],
     [
       "relative interval",
       file(interval("a: { at: 0 }, b: { at: { end: acts.a } }")),
-      /b\.at: must be number$/,
+      "line 3, column 64: shape.acts.entries.b.at: must be number",
     ],
-    ["text as interval position", file(interval("a: { at: '0' }")), /a\.at: must be number$/],
+    [
+      "text as interval position",
+      file(interval("a: { at: '0' }")),
+      "line 3, column 50: shape.acts.entries.a.at: must be number",
+    ],
     [
       "first interval not at 0",
       file(interval("a: { at: 0.1 }")),
-      /^shape\.acts\.entries\.a\.at: first interval must start at 0$/,
+      "line 3, column 50: shape.acts.entries.a.at: first interval must start at 0",
     ],
     [
       "first interval not at 0, but a later one is",
       file(interval("a: { at: 0.5 }, b: { at: 0 }")),
-      /^shape\.acts\.entries\.a\.at: first interval must start at 0$/,
+      "line 3, column 50: shape.acts.entries.a.at: first interval must start at 0",
     ],
     [
       "intervals out of order",
       file(interval("a: { at: 0 }, b: { at: 0.5 }, c: { at: 0.2 }")),
-      /c\.at: must be greater than 0\.5/,
+      'line 3, column 80: shape.acts.entries.c.at: must be greater than 0.5, where the interval before it ("b") starts',
     ],
     [
       "intervals sharing a start",
       file(interval("a: { at: 0 }, b: { at: 0.5 }, c: { at: 0.5 }")),
-      /c\.at: must be greater than 0\.5/,
+      'line 3, column 80: shape.acts.entries.c.at: must be greater than 0.5, where the interval before it ("b") starts',
     ],
     [
       "old relative name",
       file(points("a: { at: { before: acts.one } }")),
-      /a\.at: unknown field "before"$/,
+      'line 3, column 128: shape.turns.entries.a.at: unknown field "before"',
     ],
-    ["empty relative position", file(points("a: { at: {} }")), /a\.at: must not be empty$/],
+    [
+      "empty relative position",
+      file(points("a: { at: {} }")),
+      "line 3, column 122: shape.turns.entries.a.at: must not be empty",
+    ],
     [
       "two relative edges",
       file(points("a: { at: { start: acts.one, end: acts.one } }")),
-      /a\.at: must have only one of/,
+      "line 3, column 122: shape.turns.entries.a.at: must have only one of: start, center, end",
+    ],
+    [
+      "all three relative edges",
+      file(points("a: { at: { start: acts.one, center: acts.one, end: acts.one } }")),
+      "line 3, column 122: shape.turns.entries.a.at: must have only one of: start, center, end",
+    ],
+    [
+      "a relative edge and an unknown field",
+      file(points("a: { at: { end: acts.one, offset: 0.1 } }")),
+      'line 3, column 143: shape.turns.entries.a.at: unknown field "offset"',
+    ],
+    [
+      "two relative edges and an unknown field",
+      file(points("a: { at: { start: acts.one, end: acts.one, offset: 0.1 } }")),
+      `line 3, column 122: shape.turns.entries.a.at: must have only one of: start, center, end
+line 3, column 160: shape.turns.entries.a.at: unknown field "offset"`,
+    ],
+    [
+      "two unknown fields in a relative position",
+      file(points("a: { at: { before: acts.one, offset: 0.1 } }")),
+      `line 3, column 128: shape.turns.entries.a.at: unknown field "before"
+line 3, column 146: shape.turns.entries.a.at: unknown field "offset"`,
     ],
     [
       "reference without a lane",
       file(points("a: { at: { end: one } }")),
-      /at\.end: must name an entry as lane\.entry$/,
+      "line 3, column 128: shape.turns.entries.a.at.end: must name an entry as lane.entry",
     ],
     [
       "unknown interval",
       file(points("a: { at: { end: acts.six } }")),
-      /at\.end: no interval "acts\.six"/,
+      'line 3, column 128: shape.turns.entries.a.at.end: no interval "acts.six" in shape',
     ],
     [
       "reference in the wrong case",
       file(points("a: { at: { end: acts.One } }")),
-      /at\.end: no interval "acts\.One"/,
+      'line 3, column 128: shape.turns.entries.a.at.end: no interval "acts.One" in shape',
     ],
     [
       "reference to a point",
       file(points("a: { at: 0.1 }, b: { at: { end: turns.a } }")),
-      /"turns\.a" is a point/,
+      'line 3, column 144: shape.turns.entries.b.at.end: "turns.a" is a point, but must be an interval',
     ],
     [
       "points sharing a position",
       file(points("a: { at: 0.25 }, b: { at: { end: acts.one } }")),
-      /b\.at: same position as "a"$/,
+      'line 3, column 139: shape.turns.entries.b.at: same position as "a"',
     ],
-    ["data for no entry", file(`{ ${ACTS} }`, "{ acts.six: hi }"), /^data\.acts\.six: no entry/],
+    [
+      "data for no entry",
+      file(`{ ${ACTS} }`, "{ acts.six: hi }"),
+      'line 4, column 9: data.acts.six: no entry "acts.six" in shape',
+    ],
     [
       "data naming an inherited property",
       file(`{ ${ACTS} }`, "{ acts.constructor: hi }"),
-      /no entry/,
+      'line 4, column 9: data.acts.constructor: no entry "acts.constructor" in shape',
     ],
-    ["data without a lane", file(`{ ${ACTS} }`, "{ one: hi }"), /^data: bad key "one"/],
+    [
+      "data without a lane",
+      file(`{ ${ACTS} }`, "{ one: hi }"),
+      `line 4, column 9: data: bad key "one", must be lane.entry, each made of ${KEY_RULES}`,
+    ],
     [
       "blank text",
       `version: 1\nkind: timeline\nshape: { ${ACTS} }\ndata:\n  acts.one:\n`,
-      /^data\.acts\.one: is blank$/,
+      "line 5, column 3: data.acts.one: is blank",
     ],
     [
       "blank type",
       file("{ acts: { type: , entries: { a: { at: 0 } } } }"),
-      /^shape\.acts\.type: is blank$/,
+      "line 3, column 18: shape.acts.type: is blank",
     ],
-    ["blank data", `version: 1\nkind: timeline\nshape: { ${ACTS} }\ndata:\n`, /^data: is blank$/],
+    [
+      "blank data",
+      `version: 1\nkind: timeline\nshape: { ${ACTS} }\ndata:\n`,
+      "line 4, column 1: data: is blank",
+    ],
     [
       "data that isn't text",
       file(`{ ${ACTS} }`, "{ acts.one: 1977 }"),
-      /^data\.acts\.one: must be string$/,
+      "line 4, column 9: data.acts.one: must be string",
     ],
   ])("%s", (_name, source, message) => {
-    expect(() => readTimeline(source)).toThrow(TimelineError);
-    expect(() => readTimeline(source)).toThrow(message);
+    expect(errorFrom(source).message).toBe(message);
+  });
+
+  test.each([
+    ["bad YAML", "version: [1", /^Flow sequence .* at line 1, column 12:/],
+    ["duplicate key", "version: 1\nversion: 1", /^Map keys must be unique at line 2, column 1:/],
+    [
+      "duplicate entry key",
+      file(interval("a: { at: 0 }, a: { at: 0.5 }")),
+      /^Map keys must be unique at line 3, column 59:/,
+    ],
+  ])("%s has the parser's message", (_name, source, message) => {
+    expect(errorFrom(source).message).toMatch(message);
   });
 });

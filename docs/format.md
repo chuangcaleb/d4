@@ -114,7 +114,7 @@ Leave an entry out if you haven't written its text yet. A key with nothing after
 
 Text, labels and the title must be text, so put quotes around one that is only a number: `label: "1977"`.
 
-Use `|-` for text over several lines, or text containing characters that YAML treats specially. A colon followed by a space, or a leading `*`, causes an error. A space followed by `#`, or a leading `&`, silently drops part of your text:
+Use `|-` for text over several lines, or text containing characters that YAML treats specially. A colon followed by a space, or a leading `&`, `*` or `!`, causes an error. A space followed by `#` starts a comment, which silently drops the rest of the line:
 
 ```yaml
 shape:
@@ -136,11 +136,57 @@ Points too close together to fit even this way, instead share one block of text,
 
 ## Errors
 
-If something is wrong, a message replaces the timeline. It shows one problem at a time, and says where to look.
+A message shows what is wrong and where. It gives the line and column of each problem, unless the problem is with the whole file, such as a missing `version`.
+
+A misspelled field. You see what is missing and what you wrote instead:
+
+```yaml
+version: 1
+kind: timeline
+shape:
+  acts:
+    tpye: interval
+    entries:
+      setup: { at: 0 }
+```
+
+```text
+line 4, column 3: shape.acts: missing "type"
+line 5, column 5: shape.acts: unknown field "tpye"
+```
+
+Problems are checked in three steps, and only the first step that finds any is shown:
+
+1. Is the file valid YAML? You see every problem.
+2. Does it have the right fields and values? You see every problem.
+3. Do its positions and references fit together? You see the first problem.
+
+Text that YAML treats specially:
+
+```yaml
+version: 1
+kind: timeline
+shape:
+  acts:
+    type: interval
+    entries:
+      one: { at: 0 }
+data:
+  acts.one: !wow she serves
+```
+
+```text
+line 9, column 3: data.acts.one: tag "!wow" is not supported
+If this is text, put it in quotes or use |-
+```
+
+`&` starts an anchor, `*` an alias and `!` a tag. d4 doesn't support these YAML features, even when used correctly.
 
 A misspelled reference:
 
 ```yaml
+version: 1
+kind: timeline
 shape:
   acts:
     type: interval
@@ -151,12 +197,14 @@ data:
 ```
 
 ```text
-data.acts.won: no entry "acts.won" in shape
+line 9, column 3: data.acts.won: no entry "acts.won" in shape
 ```
 
 Intervals out of order:
 
 ```yaml
+version: 1
+kind: timeline
 shape:
   acts:
     type: interval
@@ -167,12 +215,14 @@ shape:
 ```
 
 ```text
-shape.acts.entries.two.at: must be greater than 0.75, where the interval before it ("three") starts
+line 9, column 14: shape.acts.entries.two.at: must be greater than 0.75, where the interval before it ("three") starts
 ```
 
 Blank text:
 
 ```yaml
+version: 1
+kind: timeline
 shape:
   acts:
     type: interval
@@ -183,5 +233,5 @@ data:
 ```
 
 ```text
-data.acts.one: is blank
+line 9, column 3: data.acts.one: is blank
 ```

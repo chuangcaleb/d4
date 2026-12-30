@@ -1,20 +1,13 @@
-// Colours, sizes and fonts come from the design system's variables, so raw values fail here.
-const variablesFile = "src/design-system/variables.css";
+const allowedUnits = ["%", "fr", "ms", "s", "deg"];
 
-// Units that aren't design decisions. Unitless numbers, such as 0, are always allowed.
-const allowedUnits = [
-  "%", // a share of the parent, or of a colour in color-mix()
-  "fr", // a share of a grid
-  "ms", // time
-  "s",
-  "deg", // an angle
-];
-
-// CSS names for the system's own colours, which color-named doesn't cover.
-const systemColors =
-  "AccentColor|AccentColorText|ActiveText|ButtonBorder|ButtonFace|ButtonText|Canvas|CanvasText|Field|FieldText|GrayText|Highlight|HighlightText|LinkText|Mark|MarkText|SelectedItem|SelectedItemText|VisitedText";
-
-const fontRules = {
+const allowedValues = {
+  "/^(color|background|.+-color)$/": [
+    "/^(color-mix\\(in \\w+, )?var\\(--d4-color-/",
+    "currentColor",
+    "inherit",
+    "none",
+    "transparent",
+  ],
   "font-family": ["/^var\\(--d4-font-(?!size-)[\\w-]+\\)$/", "inherit"],
   "font-size": ["/^var\\(--d4-font-size-[\\w-]+\\)$/", "inherit"],
   font: ["inherit"],
@@ -43,17 +36,12 @@ export default {
       "oklch",
       "color",
     ],
-    "declaration-property-value-disallowed-list": {
-      "/color|background|border|outline|shadow|fill|stroke|^--/": [
-        `/(?<![\\w-])(${systemColors})(?![\\w-])/i`,
-      ],
-    },
     "declaration-property-unit-allowed-list": {
       // The first match wins. vmax here reaches past every screen edge, to dim the whole page.
       "/^(box-shadow|clip-path)$/": [...allowedUnits, "vmax"],
       "/./": allowedUnits,
     },
-    "declaration-property-value-allowed-list": fontRules,
+    "declaration-property-value-allowed-list": allowedValues,
     // Media queries can't read variables, so the one breakpoint is written out.
     "media-feature-name-value-allowed-list": {
       "/^(min-|max-)?(width|height|inline-size|block-size)$/": ["768px"],
@@ -64,12 +52,11 @@ export default {
   overrides: [
     {
       // Where the variables get their values.
-      files: [variablesFile],
+      files: ["src/design-system/variables.css"],
       rules: {
         "color-no-hex": null,
         "color-named": null,
         "function-disallowed-list": null,
-        "declaration-property-value-disallowed-list": null,
         "declaration-property-unit-allowed-list": null,
         "property-disallowed-list": null,
       },
@@ -79,7 +66,7 @@ export default {
       files: ["src/design-system/font.css"],
       rules: {
         "declaration-property-value-allowed-list": {
-          ...fontRules,
+          ...allowedValues,
           "font-family": ['"Courier Prime"'],
         },
       },

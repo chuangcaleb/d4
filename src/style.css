@@ -102,12 +102,6 @@ fieldset {
   block-size: 100%;
 }
 
-@media (width < 768px) {
-  .editor-pane .prism-code-editor {
-    font-size: 16px;
-  }
-}
-
 .diagram-pane {
   grid-area: diagram;
   overflow: auto;

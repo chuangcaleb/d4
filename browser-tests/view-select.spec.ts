@@ -131,16 +131,18 @@ test("the header is one row: File, title and View, or no title on a phone", asyn
   expect(view.bottom).toBe((await boxOf(header)).bottom);
 });
 
-test("on a phone the list is full width under the header", async ({ page }) => {
+test("the list hangs from the header, at full width on a phone only", async ({ page }) => {
   await viewSelect(page).click();
   const header = await boxOf(page.locator("header"));
+  const screenWidth = page.viewportSize()?.width ?? 0;
+  const list = () => boxOf(viewList(page));
 
   // Polled until the opening transition is over.
+  await expect.poll(async () => (await list()).top).toBe(header.bottom);
+  const { left, right } = await list();
   if (isNarrow(page)) {
-    await expect
-      .poll(() => boxOf(viewList(page)))
-      .toMatchObject({ left: 0, top: header.bottom, right: 360 });
+    expect([left, right]).toEqual([0, screenWidth]);
   } else {
-    await expect.poll(async () => (await boxOf(viewList(page))).left).toBeGreaterThan(800);
+    expect(right - left).toBeLessThan(screenWidth / 2);
   }
 });

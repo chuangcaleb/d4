@@ -4,18 +4,21 @@ import { expect, test, type Page } from "@playwright/test";
 import {
   chooseView,
   clickSaveAs,
+  entry,
   error,
   isNarrow,
   loadTemplate,
   openFile,
   pressSaveHotkey,
   showDiagram,
+  showEditor,
   source,
   title,
 } from "./web-editor";
 
 const STARTER_TITLE = "Star Wars: A New Hope";
 const SAVE_THE_CAT_TITLE = "Star Wars: A New Hope (Save the Cat)";
+const SAVE_THE_CAT_SOURCE = /\(Save the Cat\)/;
 const QUESTION = "Replace your unsaved changes?";
 const openedFile = fileURLToPath(new URL("./fixtures/opened.yaml", import.meta.url));
 
@@ -46,9 +49,10 @@ function answerNextDialog(page: Page, answer: "accept" | "dismiss", text?: strin
 test("loading a Template replaces the source and the timeline", async ({ page }) => {
   await loadTemplate(page, "Save the Cat");
 
-  await expect(source(page)).toHaveValue(new RegExp("\\(Save the Cat\\)"));
+  await expect(source(page)).toHaveValue(SAVE_THE_CAT_SOURCE);
   await showDiagram(page);
   await expect(title(page)).toHaveText(SAVE_THE_CAT_TITLE);
+  await expect(entry(page, "Act One")).toBeVisible();
 });
 
 test("unsaved changes are kept or replaced as the author answers", async ({ page }) => {
@@ -63,7 +67,7 @@ test("unsaved changes are kept or replaced as the author answers", async ({ page
   const agreed = answerNextDialog(page, "accept");
   await loadTemplate(page, "Save the Cat");
   expect(await agreed).toBe(QUESTION);
-  await expect(source(page)).toHaveValue(new RegExp("\\(Save the Cat\\)"));
+  await expect(source(page)).toHaveValue(SAVE_THE_CAT_SOURCE);
 });
 
 test("opening a file shows its source and timeline", async ({ page }) => {
@@ -72,6 +76,7 @@ test("opening a file shows its source and timeline", async ({ page }) => {
   await expect(source(page)).toHaveValue(await readFile(openedFile, "utf8"));
   await showDiagram(page);
   await expect(title(page)).toHaveText("An Opened Story");
+  await expect(entry(page, "Opening")).toBeVisible();
 });
 
 test("the timeline updates after typing", async ({ page }) => {
@@ -88,8 +93,9 @@ test("an error keeps the last valid timeline", async ({ page }) => {
   await expect(error(page)).toBeVisible();
   await showDiagram(page);
   await expect(title(page)).toHaveText(STARTER_TITLE);
+  await expect(entry(page, "Hook")).toBeVisible();
 
-  if (isNarrow(page)) await chooseView(page, "Editor");
+  await showEditor(page);
   await source(page).fill(valid);
   await expect(error(page)).toBeHidden();
 });
@@ -128,7 +134,7 @@ test("the draft survives a reload, still unsaved", async ({ page }) => {
 const saveAsTriggers = { "the button": clickSaveAs, "Cmd/Ctrl+S": pressSaveHotkey };
 
 for (const [trigger, startSaveAs] of Object.entries(saveAsTriggers)) {
-  test(`Save as from ${trigger} writes the source to a file`, async ({ page }) => {
+  test(`Save as from ${trigger} writes the source to a file`, async ({ page, browserName }) => {
     // The native file picker cannot be driven, so it returns a file in the browser's private storage.
     await page.addInitScript(() => {
       if (!("showSaveFilePicker" in window)) return;
@@ -143,7 +149,8 @@ for (const [trigger, startSaveAs] of Object.entries(saveAsTriggers)) {
     await typeAfterTitle(page, " redux");
     const edited = await source(page).inputValue();
 
-    if (await page.evaluate(() => "showSaveFilePicker" in window)) {
+    // Only Chromium has a file picker; the others download.
+    if (browserName === "chromium") {
       await startSaveAs(page);
       await expect
         .poll(() =>
@@ -172,7 +179,7 @@ for (const [trigger, startSaveAs] of Object.entries(saveAsTriggers)) {
       void dialog.dismiss();
     });
     await loadTemplate(page, "Save the Cat");
-    await expect(source(page)).toHaveValue(new RegExp("\\(Save the Cat\\)"));
+    await expect(source(page)).toHaveValue(SAVE_THE_CAT_SOURCE);
     expect(dialogs).toEqual([]);
   });
 }

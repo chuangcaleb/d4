@@ -1,6 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
 
-const URL = "http://localhost:4817";
+const PORT = 4817;
+const BASE_URL = `http://localhost:${PORT}`;
 
 const browsers = {
   chromium: devices["Desktop Chrome"],
@@ -16,7 +17,7 @@ export default defineConfig({
   testDir: "browser-tests",
   fullyParallel: true,
   forbidOnly: Boolean(process.env.CI),
-  use: { baseURL: URL },
+  use: { baseURL: BASE_URL },
   projects: Object.entries(browsers).flatMap(([browser, device]) =>
     Object.entries(viewports).map(([width, viewport]) => ({
       name: `${browser}-${width}`,
@@ -25,8 +26,8 @@ export default defineConfig({
   ),
   // The built site, so tests see what is deployed and the dev server cannot reload mid-test.
   webServer: {
-    command: "pnpm build && pnpm exec vite preview --port 4817 --strictPort",
-    url: URL,
+    command: `pnpm build && pnpm exec vite preview --port ${PORT} --strictPort`,
+    url: BASE_URL,
     reuseExistingServer: false,
   },
 });

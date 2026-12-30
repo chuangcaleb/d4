@@ -8,6 +8,10 @@ export const source = (page: Page) => page.getByRole("textbox", { name: "Timelin
 
 export const title = (page: Page) => page.getByRole("heading", { level: 1 });
 
+/** An entry's heading in the diagram. */
+export const entry = (page: Page, name: string) =>
+  page.getByRole("heading", { level: 3, name, exact: true });
+
 export const error = (page: Page) => page.getByRole("alert");
 
 export const loadTemplate = (page: Page, name: "Story Circle" | "Save the Cat") =>
@@ -36,4 +40,8 @@ export const isNarrow = (page: Page) => (page.viewportSize()?.width ?? 0) < 768;
 /** A narrow screen shows one pane at a time. */
 export async function showDiagram(page: Page) {
   if (isNarrow(page)) await chooseView(page, "Diagram");
+}
+
+export async function showEditor(page: Page) {
+  if (isNarrow(page)) await chooseView(page, "Editor");
 }

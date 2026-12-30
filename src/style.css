@@ -109,8 +109,6 @@ fieldset {
 
 .timeline {
   display: grid;
-  grid-template-columns: repeat(var(--lanes), minmax(14rem, 1fr));
-  column-gap: 1rem;
   line-height: var(--line-height);
 }
 
@@ -118,6 +116,10 @@ fieldset {
   display: grid;
   grid-row: 1 / -1;
   grid-template-rows: subgrid;
+}
+
+.lane[data-type="interval"] + .lane[data-type="interval"] {
+  margin-inline-start: -1px;
 }
 
 .lane > * {

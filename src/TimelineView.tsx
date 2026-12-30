@@ -12,6 +12,7 @@ import {
 import { SAME_POSITION, type Entry, type Lane, type Timeline } from "./timeline";
 
 const ROUNDING_TOLERANCE_LINES = 0.05;
+const LANE_GAP = "1rem";
 const HIDDEN_KEEPING_SPACE: CSSProperties = { visibility: "hidden" };
 
 const percent = (position: number) => `${position * 100}%`;
@@ -20,9 +21,9 @@ export function TimelineView({ timeline }: { timeline: Timeline }) {
   const layout = computeLayout(timeline);
   const grid = gridRows(layout.positions);
   const style = {
-    "--lanes": timeline.lanes.length,
     "--line-height": `${LINE_HEIGHT_REM}rem`,
     "--interval-padding": `${INTERVAL_PADDING_REM}rem`,
+    gridTemplateColumns: columnTemplate(timeline.lanes),
     gridTemplateRows: grid.template,
   } satisfies CSSProperties;
   return (
@@ -31,12 +32,27 @@ export function TimelineView({ timeline }: { timeline: Timeline }) {
       <section aria-label="Timeline">
         <div className="timeline" style={style}>
           {layout.lanes.map(({ lane, blocks }, index) => (
-            <LaneView key={lane.key} lane={lane} blocks={blocks} grid={grid} column={index + 1} />
+            <LaneView
+              key={lane.key}
+              lane={lane}
+              blocks={blocks}
+              grid={grid}
+              column={`lane${index}`}
+            />
           ))}
         </div>
       </section>
     </>
   );
+}
+
+function columnTemplate(lanes: Lane[]) {
+  const columns = lanes.map((lane, index) => {
+    const previous = lanes[index - 1];
+    const flush = !previous || (previous.type === "interval" && lane.type === "interval");
+    return `${flush ? "" : `${LANE_GAP} `}[lane${index}] minmax(14rem, 1fr)`;
+  });
+  return columns.join(" ");
 }
 
 type Grid = ReturnType<typeof gridRows>;
@@ -67,10 +83,10 @@ function LaneView({
   lane: Lane;
   blocks: Block[];
   grid: Grid;
-  column: number;
+  column: string;
 }) {
   return (
-    <section className="lane" style={{ gridColumn: column }}>
+    <section className="lane" data-type={lane.type} style={{ gridColumn: column }}>
       <h2>{lane.label}</h2>
       {blocks.map((block) => (
         <InvisibleSizer key={block.start} type={lane.type} block={block} grid={grid} />

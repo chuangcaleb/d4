@@ -4,6 +4,7 @@
   "categories": { "correctness": "error" },
   "options": { "reportUnusedDisableDirectives": "error" },
   "rules": {
+    "no-restricted-imports": ["error", { "patterns": ["@base-ui/react", "@base-ui/react/**"] }],
     "react/rules-of-hooks": "error",
     "typescript/ban-ts-comment": "error",
     "typescript/consistent-type-assertions": ["error", { "assertionStyle": "never" }],
@@ -12,6 +13,10 @@
     "unicorn/no-abusive-eslint-disable": "error"
   },
   "overrides": [
+    {
+      "files": ["src/design-system/**"],
+      "rules": { "no-restricted-imports": "off" }
+    },
     {
       "files": ["src/**/*.test.ts"],
       "rules": { "typescript/no-non-null-assertion": "off" }

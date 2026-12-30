@@ -4,8 +4,22 @@
   --d4-color-surface-popup: light-dark(#f6e58d, #51491a);
   --d4-color-ink: light-dark(#17201f, #e6eeee);
   --d4-color-accent: light-dark(#1f4fa3, #9cc4ff);
+  --d4-color-dim: rgb(0 0 0 / 0.45); /* over the page behind a full-width popup */
   --d4-font-ui: "Courier Prime", Courier, monospace;
+  --d4-font-size-ui: 1rem;
+  --d4-space-xs: 0.25rem;
+  --d4-space-s: 0.375rem;
+  --d4-space-m: 0.5rem;
+  --d4-space-l: 0.75rem;
+  --d4-space-xl: 1rem;
+  --d4-line-size: 1px;
+  --d4-focus-size: 2px; /* the outline around the focused control */
   --d4-control-size: 2rem;
+  --d4-popup-min-size: 13rem;
+  --d4-popup-shadow: 0 0.375rem 1rem rgb(0 0 0 / 0.3);
+  /* Only for the component gallery. */
+  --d4-gallery-max-size: 40rem;
+  --d4-gallery-open-popup-size: 18rem;
 }
 
 @media (pointer: coarse) {

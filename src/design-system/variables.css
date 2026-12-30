@@ -1,0 +1,15 @@
+/* The colours, fonts and sizes to restyle the editor with. Override them on :root. */
+:root {
+  color-scheme: light dark;
+  --d4-color-surface-popup: light-dark(#f6e58d, #51491a);
+  --d4-color-ink: light-dark(#17201f, #e6eeee);
+  --d4-color-accent: light-dark(#1f4fa3, #9cc4ff);
+  --d4-font-ui: "Courier Prime", Courier, monospace;
+  --d4-control-size: 2rem;
+}
+
+@media (pointer: coarse) {
+  :root {
+    --d4-control-size: 2.75rem;
+  }
+}

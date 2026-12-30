@@ -1,9 +1,10 @@
-import { useRef, useState, useSyncExternalStore, type ChangeEvent } from "react";
+import { useRef, useState, useSyncExternalStore } from "react";
 import { Draft } from "./draft";
+import { FileMenu } from "./FileMenu";
 import { updatePreview } from "./preview";
 import { saveAs } from "./saveAs";
 import { SourceEditor } from "./SourceEditor";
-import { storyCircle, templates } from "./templates";
+import { storyCircle } from "./templates";
 import { TimelineView } from "./TimelineView";
 
 const PREVIEW_DELAY_MS = 300;
@@ -58,20 +59,7 @@ export function App() {
   return (
     <div className="app" data-view={view}>
       <header>
-        <fieldset aria-label="Templates">
-          <span aria-hidden="true">Templates:</span>
-          {templates.map(({ name, source }) => (
-            <button key={name} type="button" onClick={() => load(source)}>
-              {name}
-            </button>
-          ))}
-        </fieldset>
-        <fieldset aria-label="File">
-          <OpenButton onOpen={load} />
-          <button type="button" onClick={() => void save()}>
-            Save as…
-          </button>
-        </fieldset>
+        <FileMenu onLoad={load} onSaveAs={() => void save()} />
         <fieldset aria-label="View">
           {views
             .filter((name) => !isNarrow || name !== "Side by side")
@@ -105,28 +93,5 @@ export function App() {
         {preview.timeline && <TimelineView timeline={preview.timeline} />}
       </div>
     </div>
-  );
-}
-
-function OpenButton({ onOpen }: { onOpen: (source: string) => void }) {
-  const fileInput = useRef<HTMLInputElement>(null);
-  const openFile = async ({ target }: ChangeEvent<HTMLInputElement>) => {
-    const file = target.files?.[0];
-    target.value = "";
-    if (file) onOpen(await file.text());
-  };
-  return (
-    <>
-      <button type="button" onClick={() => fileInput.current?.click()}>
-        Open…
-      </button>
-      <input
-        ref={fileInput}
-        type="file"
-        accept=".yaml,.yml"
-        hidden
-        onChange={(event) => void openFile(event)}
-      />
-    </>
   );
 }

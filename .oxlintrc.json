@@ -4,17 +4,7 @@
   "categories": { "correctness": "error" },
   "options": { "reportUnusedDisableDirectives": "error" },
   "rules": {
-    "no-restricted-imports": [
-      "error",
-      {
-        "patterns": [
-          {
-            "group": ["@base-ui/react", "@base-ui/react/**"],
-            "message": "Use a component from src/design-system/ instead. If none fits, add one there: only that folder may import Base UI."
-          }
-        ]
-      }
-    ],
+    "no-restricted-imports": ["error", { "patterns": ["@base-ui/react", "@base-ui/react/**"] }],
     "react/rules-of-hooks": "error",
     "typescript/ban-ts-comment": "error",
     "typescript/consistent-type-assertions": ["error", { "assertionStyle": "never" }],

@@ -1,14 +1,5 @@
 // Colours, sizes and fonts come from the design system's variables, so raw values fail here.
 const variablesFile = "src/design-system/variables.css";
-const addOne = `If none fits, add one to ${variablesFile}.`;
-
-const colorMessage = (value) => `Raw colour "${value}". Use a var(--d4-color-*) instead. ${addOne}`;
-const sizeMessage = (value) =>
-  `Raw size "${value}". Use a size variable instead, such as var(--d4-space-*) or var(--d4-control-size). ${addOne}`;
-const fontMessage = (property, value) =>
-  property === "font"
-    ? `"font: ${value}" sets a raw font. Set font-family and font-size with variables instead.`
-    : `Raw ${property} "${value}". Use var(${property === "font-size" ? "--d4-font-size-*" : "--d4-font-*"}) instead. ${addOne}`;
 
 // Units that aren't design decisions. Unitless numbers, such as 0, are always allowed.
 const allowedUnits = [
@@ -38,45 +29,37 @@ export default {
   reportDescriptionlessDisables: true,
   reportNeedlessDisables: true,
   rules: {
-    "color-no-hex": [true, { message: colorMessage }],
-    "color-named": ["never", { message: colorMessage }],
+    "color-no-hex": true,
+    "color-named": "never",
     "function-disallowed-list": [
-      ["rgb", "rgba", "hsl", "hsla", "hwb", "lab", "lch", "oklab", "oklch", "color"],
-      { message: (name) => colorMessage(`${name}()`) },
+      "rgb",
+      "rgba",
+      "hsl",
+      "hsla",
+      "hwb",
+      "lab",
+      "lch",
+      "oklab",
+      "oklch",
+      "color",
     ],
-    "declaration-property-value-disallowed-list": [
-      {
-        "/color|background|border|outline|shadow|fill|stroke|^--/": [
-          `/(?<![\\w-])(${systemColors})(?![\\w-])/i`,
-        ],
-      },
-      { message: (_property, value) => colorMessage(value) },
-    ],
-    "declaration-property-unit-allowed-list": [
-      {
-        // The first match wins. vmax here reaches past every screen edge, to dim the whole page.
-        "/^(box-shadow|clip-path)$/": [...allowedUnits, "vmax"],
-        "/./": allowedUnits,
-      },
-      { message: (property, unit) => sizeMessage(`${property}: …${unit}`) },
-    ],
-    "declaration-property-value-allowed-list": [fontRules, { message: fontMessage }],
+    "declaration-property-value-disallowed-list": {
+      "/color|background|border|outline|shadow|fill|stroke|^--/": [
+        `/(?<![\\w-])(${systemColors})(?![\\w-])/i`,
+      ],
+    },
+    "declaration-property-unit-allowed-list": {
+      // The first match wins. vmax here reaches past every screen edge, to dim the whole page.
+      "/^(box-shadow|clip-path)$/": [...allowedUnits, "vmax"],
+      "/./": allowedUnits,
+    },
+    "declaration-property-value-allowed-list": fontRules,
     // Media queries can't read variables, so the one breakpoint is written out.
-    "media-feature-name-value-allowed-list": [
-      { "/^(min-|max-)?(width|height|inline-size|block-size)$/": ["768px"] },
-      {
-        message: (name, value) =>
-          `Raw breakpoint "${name}: ${value}". Use 768px instead, the only breakpoint.`,
-      },
-    ],
+    "media-feature-name-value-allowed-list": {
+      "/^(min-|max-)?(width|height|inline-size|block-size)$/": ["768px"],
+    },
     // Without this, giving a variable a raw font elsewhere would pass.
-    "property-disallowed-list": [
-      ["/^--d4-/"],
-      {
-        message: (name) =>
-          `"${name}" is set outside the design system. Set it in ${variablesFile} instead.`,
-      },
-    ],
+    "property-disallowed-list": ["/^--d4-/"],
   },
   overrides: [
     {
@@ -95,10 +78,10 @@ export default {
       // @font-face names the font it declares and can't read variables. Every other rule applies.
       files: ["src/design-system/font.css"],
       rules: {
-        "declaration-property-value-allowed-list": [
-          { ...fontRules, "font-family": ['"Courier Prime"'] },
-          { message: fontMessage },
-        ],
+        "declaration-property-value-allowed-list": {
+          ...fontRules,
+          "font-family": ['"Courier Prime"'],
+        },
       },
     },
   ],

@@ -14,20 +14,31 @@ export const entry = (page: Page, name: string) =>
 
 export const error = (page: Page) => page.getByRole("alert");
 
+export const fileButton = (page: Page) => page.getByRole("button", { name: "File", exact: true });
+
+export const menu = (page: Page) => page.getByRole("menu");
+
+export const menuItem = (page: Page, name: string) =>
+  page.getByRole("menuitem", { name, exact: true });
+
+async function chooseFromFileMenu(page: Page, name: string) {
+  await fileButton(page).click();
+  await menuItem(page, name).click();
+}
+
 export const loadTemplate = (page: Page, name: "Story Circle" | "Save the Cat") =>
-  page.getByRole("button", { name, exact: true }).click();
+  chooseFromFileMenu(page, name);
 
 export const chooseView = (page: Page, view: View) =>
   page.getByRole("radio", { name: view, exact: true }).check();
 
 export async function openFile(page: Page, path: string) {
   const chooser = page.waitForEvent("filechooser");
-  await page.getByRole("button", { name: "Open…", exact: true }).click();
+  await chooseFromFileMenu(page, "Open…");
   await (await chooser).setFiles(path);
 }
 
-export const clickSaveAs = (page: Page) =>
-  page.getByRole("button", { name: "Save as…", exact: true }).click();
+export const clickSaveAs = (page: Page) => chooseFromFileMenu(page, "Save as…");
 
 export async function pressSaveHotkey(page: Page) {
   // The source editor picks Cmd or Ctrl from the browser's platform, not the host's.

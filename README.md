@@ -45,6 +45,7 @@ The web app offers a user-friendly interface to author and preview your diagrams
 
 - `pnpm check`: format, lint, types and unit tests. The pre-commit hook runs it.
 - `pnpm test:browser`: Playwright tests of the web app in Chromium, Firefox and WebKit. Run `pnpm exec playwright install` once first.
+- `pnpm dev`, then open `/gallery.html`: the component gallery of the design system. It is not deployed.
 
 ## Deployment
 
@@ -59,4 +60,6 @@ Check the configuration without deploying: `pnpm build && pnpm dlx wrangler@4 de
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE), except the font.
+
+The web app's font, [Courier Prime](https://github.com/quoteunquoteapps/CourierPrime), is copyright 2015 The Courier Prime Project Authors and licensed under the [SIL Open Font License 1.1](public/fonts/courier-prime/OFL.txt), not MIT.

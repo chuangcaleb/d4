@@ -1,0 +1,78 @@
+/* Shared by everything that opens a popup, so a change to the phone layout happens once. */
+.positioner {
+  z-index: 10;
+  outline: 0;
+}
+
+.popup {
+  min-inline-size: 13rem;
+  max-block-size: var(--available-height);
+  padding-block: 0.375rem;
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: var(--d4-color-surface-popup);
+  color: var(--d4-color-ink);
+  font-family: var(--d4-font-ui);
+  font-size: 1rem;
+  box-shadow: 0 0.375rem 1rem rgb(0 0 0 / 0.3);
+  outline: 0;
+}
+
+.item,
+.groupLabel {
+  display: flex;
+  align-items: center;
+  min-block-size: var(--d4-control-size);
+  padding-inline: 0.75rem;
+}
+
+.groupLabel {
+  font-weight: 700;
+}
+
+.item {
+  outline: 0;
+  cursor: pointer;
+  user-select: none;
+}
+
+/* The item under the pointer or reached by keyboard. */
+.item[data-highlighted] {
+  background: var(--d4-color-ink);
+  color: var(--d4-color-surface-popup);
+}
+
+.separator {
+  margin: 0.375rem 0.75rem;
+  border-block-start: 1px solid currentColor;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .popup {
+    transition:
+      opacity 120ms ease-out,
+      translate 120ms ease-out;
+  }
+
+  .popup[data-starting-style],
+  .popup[data-ending-style] {
+    opacity: 0;
+    translate: 0 -0.25rem;
+  }
+}
+
+/*
+ * On a phone the popup spans the screen under its button, which sits in the header, and dims the
+ * page below. Base UI still places it: a full-width popup is pushed to the left edge.
+ */
+@media (width < 768px) {
+  .positioner {
+    inline-size: 100%;
+  }
+
+  /* The dimming is a shadow cut off at the popup's top edge, so the header stays clear. */
+  .popup {
+    box-shadow: 0 0 0 100vmax rgb(0 0 0 / 0.45);
+    clip-path: inset(0 -100vmax -100vmax);
+  }
+}

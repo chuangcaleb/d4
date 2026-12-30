@@ -41,6 +41,17 @@ A diagram engine takes your text content, and exports your diagram as HTML or im
 
 The web app offers a user-friendly interface to author and preview your diagrams. Use any browser — even on your phone — and fill in your analysis while walking out of the cinema.
 
+## Deployment
+
+The web app is served at [d4.chuangcaleb.com](https://d4.chuangcaleb.com) as static assets on Cloudflare Workers. Cloudflare's Git integration builds and deploys every push to `main`; [`wrangler.jsonc`](wrangler.jsonc) holds the configuration, including the custom domain.
+
+The build settings live in the Cloudflare dashboard:
+
+- Build command: `pnpm check && pnpm build`, so a failing check blocks the deploy
+- Deploy command: `pnpm dlx wrangler@4 deploy`
+
+Check the configuration without deploying: `pnpm build && pnpm dlx wrangler@4 deploy --dry-run`.
+
 ## License
 
 [MIT](LICENSE)

@@ -3,3 +3,4 @@ dist/
 .scratch/
 .DS_Store
 .claude/CLAUDE.local.md
+.wrangler/

@@ -14,7 +14,9 @@ const fontMessage = (property, value) =>
 const allowedUnits = [
   "%", // a share of the parent, or of a colour in color-mix()
   "fr", // a share of a grid
-  "ms", // time, not size
+  "ms", // time
+  "s",
+  "deg", // an angle
 ];
 
 // CSS names for the system's own colours, which color-named doesn't cover.
@@ -29,10 +31,12 @@ const fontRules = {
 
 /** @type {import("stylelint").Config} */
 export default {
-  // The only exemption: the old stylesheet. Remove this line with issue #41, which deletes the file.
+  // The only file skipped entirely: the old stylesheet. Remove this line with issue #41, which deletes the file.
   ignoreFiles: ["src/style.css"],
-  // Exceptions belong in this file, not in stylelint-disable comments.
-  ignoreDisables: true,
+  // A stylelint-disable comment must name its rule, say why after "--", and still be needed.
+  reportUnscopedDisables: true,
+  reportDescriptionlessDisables: true,
+  reportNeedlessDisables: true,
   rules: {
     "color-no-hex": [true, { message: colorMessage }],
     "color-named": ["never", { message: colorMessage }],

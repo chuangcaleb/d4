@@ -17,6 +17,9 @@
   --d4-control-size: 2rem;
   --d4-popup-min-size: 13rem;
   --d4-popup-shadow: 0 0.375rem 1rem rgb(0 0 0 / 0.3);
+  /* Only for the component gallery. */
+  --d4-gallery-max-size: 40rem;
+  --d4-gallery-open-menu-size: 18rem;
 }
 
 @media (pointer: coarse) {

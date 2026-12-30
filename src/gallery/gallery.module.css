@@ -3,7 +3,7 @@
   flex-direction: column;
   align-items: start;
   gap: var(--d4-space-l);
-  max-inline-size: calc(40 * var(--d4-font-size-ui));
+  max-inline-size: var(--d4-gallery-max-size);
   margin: var(--d4-space-xl);
   color: var(--d4-color-ink);
   font-family: var(--d4-font-ui);
@@ -11,5 +11,5 @@
 
 /* Room for the popup that is open from the start. */
 .openMenu {
-  min-block-size: calc(18 * var(--d4-font-size-ui));
+  min-block-size: var(--d4-gallery-open-menu-size);
 }

@@ -1,4 +1,4 @@
-import type { Page } from "@playwright/test";
+import { expect, type Locator, type Page } from "@playwright/test";
 
 // How tests reach the web editor's controls, so a redesign changes only this file.
 
@@ -29,8 +29,18 @@ async function chooseFromFileMenu(page: Page, name: string) {
 export const loadTemplate = (page: Page, name: "Story Circle" | "Save the Cat") =>
   chooseFromFileMenu(page, name);
 
-export const chooseView = (page: Page, view: View) =>
-  page.getByRole("radio", { name: view, exact: true }).check();
+export const viewSelect = (page: Page) => page.getByRole("combobox", { name: "View", exact: true });
+
+export const viewList = (page: Page) => page.getByRole("listbox");
+
+export const viewOption = (page: Page, view: View) =>
+  page.getByRole("option", { name: view, exact: true });
+
+export async function chooseView(page: Page, view: View) {
+  await viewSelect(page).click();
+  await viewOption(page, view).click();
+  await expect(viewList(page)).toBeHidden();
+}
 
 export async function openFile(page: Page, path: string) {
   const chooser = page.waitForEvent("filechooser");
@@ -40,10 +50,25 @@ export async function openFile(page: Page, path: string) {
 
 export const clickSaveAs = (page: Page) => chooseFromFileMenu(page, "Save as…");
 
-export async function pressSaveHotkey(page: Page) {
+async function pressInSource(page: Page, key: string) {
   // The source editor picks Cmd or Ctrl from the browser's platform, not the host's.
   const isMac = await page.evaluate(() => /Mac|iPhone|iP[ao]d/.test(navigator.platform));
-  await source(page).press(isMac ? "Meta+s" : "Control+s");
+  await source(page).press(`${isMac ? "Meta" : "Control"}+${key}`);
+}
+
+export const pressSaveHotkey = (page: Page) => pressInSource(page, "s");
+
+export const pressUndo = (page: Page) => pressInSource(page, "z");
+
+export async function roundedBox(locator: Locator) {
+  const box = await locator.boundingBox();
+  if (!box) throw new Error("the element is not on screen");
+  return {
+    left: Math.round(box.x),
+    top: Math.round(box.y),
+    right: Math.round(box.x + box.width),
+    bottom: Math.round(box.y + box.height),
+  };
 }
 
 export const isNarrow = (page: Page) => (page.viewportSize()?.width ?? 0) < 768;

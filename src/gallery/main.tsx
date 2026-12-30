@@ -1,8 +1,9 @@
 // Every design system component in its states. Served by `pnpm dev` only: not part of the build.
-import { StrictMode } from "react";
+import { StrictMode, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { Button } from "../design-system/Button";
 import { Menu, MenuGroup, MenuItem, MenuSeparator } from "../design-system/Menu";
+import { Select } from "../design-system/Select";
 import styles from "./gallery.module.css";
 
 const nothing = () => {};
@@ -20,6 +21,20 @@ function ExampleItems() {
   );
 }
 
+function ExampleSelect({ label, startsOpen = false }: { label: string; startsOpen?: boolean }) {
+  const [value, setValue] = useState("Second option");
+  return (
+    <Select
+      label={label}
+      options={["First option", "Second option", "Third option"]}
+      value={value}
+      onChange={setValue}
+      defaultOpen={startsOpen}
+      modal={!startsOpen}
+    />
+  );
+}
+
 function Gallery() {
   return (
     <div className={styles.gallery}>
@@ -28,7 +43,7 @@ function Gallery() {
       <h2>Menu</h2>
       {/* The open one comes first: lower down the window it would flip up over other examples. */}
       <p>Open.</p>
-      <div className={styles.openMenu}>
+      <div className={styles.openPopup}>
         <Menu label="Open menu" defaultOpen modal={false}>
           <ExampleItems />
         </Menu>
@@ -37,6 +52,14 @@ function Gallery() {
       <Menu label="Menu">
         <ExampleItems />
       </Menu>
+
+      <h2>Select</h2>
+      <p>Open. The current option is checked.</p>
+      <div className={styles.openPopup}>
+        <ExampleSelect label="Open select" startsOpen />
+      </div>
+      <p>Closed. Arrow keys or the pointer highlight an option.</p>
+      <ExampleSelect label="Select" />
 
       <h2>Button</h2>
       <p>At rest. Point at it for hover, and Tab to it for focus.</p>

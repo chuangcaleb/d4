@@ -10,6 +10,6 @@
 }
 
 /* Room for the popup that is open from the start. */
-.openMenu {
-  min-block-size: var(--d4-gallery-open-menu-size);
+.openPopup {
+  min-block-size: var(--d4-gallery-open-popup-size);
 }

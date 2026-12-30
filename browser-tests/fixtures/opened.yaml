@@ -1,0 +1,10 @@
+version: 1
+kind: timeline
+meta:
+  title: An Opened Story
+shape:
+  acts:
+    type: interval
+    entries:
+      one: { at: 0, label: Opening }
+      two: { at: 0.5, label: Closing }

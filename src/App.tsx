@@ -1,4 +1,6 @@
 import { useRef, useState, useSyncExternalStore } from "react";
+import styles from "./App.module.css";
+import { Select } from "./design-system/Select";
 import { Draft } from "./draft";
 import { FileMenu } from "./FileMenu";
 import { updatePreview } from "./preview";
@@ -9,7 +11,12 @@ import { TimelineView } from "./TimelineView";
 
 const PREVIEW_DELAY_MS = 300;
 
-const views = ["Editor", "Side by side", "Diagram"] as const;
+/** What View offers, in order, and the panes each one shows. */
+const views = [
+  { name: "Editor", panes: ["source"] },
+  { name: "Side by side", panes: ["source", "diagram"] },
+  { name: "Diagram", panes: ["diagram"] },
+] as const;
 type View = (typeof views)[number];
 
 const narrowScreen = matchMedia("(width < 768px)");
@@ -30,9 +37,12 @@ export function App() {
   const [preview, setPreview] = useState(() => updatePreview(undefined, draft.source));
   const previewTimer = useRef<number>(undefined);
 
-  const [chosenView, setChosenView] = useState<View>("Side by side");
+  const [chosenView, setChosenView] = useState<View["name"]>("Side by side");
   const isNarrow = useIsNarrowScreen();
-  const view = isNarrow && chosenView === "Side by side" ? "Editor" : chosenView;
+  // A narrow screen fits one pane.
+  const offeredViews = views.filter(({ panes }) => !isNarrow || panes.length === 1);
+  const view = offeredViews.find(({ name }) => name === chosenView) ?? views[0];
+  const shows = (pane: View["panes"][number]) => view.panes.some((shown) => shown === pane);
 
   const edit = (source: string) => {
     draft.edit(source);
@@ -57,26 +67,22 @@ export function App() {
   };
 
   return (
-    <div className="app" data-view={view}>
-      <header>
+    <div className="app" style={{ "--pane-count": view.panes.length }}>
+      <header className={styles.header}>
         <FileMenu onLoad={load} onSaveAs={() => void save()} />
-        <fieldset aria-label="View">
-          {views
-            .filter((name) => !isNarrow || name !== "Side by side")
-            .map((name) => (
-              <label key={name}>
-                <input
-                  type="radio"
-                  name="view"
-                  checked={name === view}
-                  onChange={() => setChosenView(name)}
-                />
-                {name}
-              </label>
-            ))}
-        </fieldset>
+        {/* Not a heading: the diagram's title is the page's h1. */}
+        <span className={styles.title}>{preview.timeline?.title}</span>
+        <div className={styles.view}>
+          <Select
+            label="View"
+            options={offeredViews.map(({ name }) => name)}
+            value={view.name}
+            onChange={setChosenView}
+          />
+        </div>
       </header>
-      <div className="editor-pane">
+      {/* Panes are hidden, not unmounted, so the source keeps its cursor and undo history. */}
+      <div className="editor-pane" hidden={!shows("source")}>
         <SourceEditor
           key={loaded.id}
           initialSource={loaded.source}
@@ -89,7 +95,7 @@ export function App() {
           {preview.error}
         </pre>
       )}
-      <div className="diagram-pane">
+      <div className="diagram-pane" hidden={!shows("diagram")}>
         {preview.timeline && <TimelineView timeline={preview.timeline} />}
       </div>
     </div>

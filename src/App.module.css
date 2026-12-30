@@ -1,0 +1,26 @@
+.header {
+  display: flex;
+  align-items: center;
+  color: var(--d4-color-ink);
+  font-family: var(--d4-font-ui);
+}
+
+.title {
+  flex: 1;
+  overflow: hidden;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Keeps the select at the end when the title is hidden. */
+.view {
+  display: flex;
+  margin-inline-start: auto;
+}
+
+@media (width < 768px) {
+  .title {
+    display: none;
+  }
+}

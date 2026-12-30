@@ -2,8 +2,7 @@
 
 ## Next, in order
 
-1. Web editor
-2. Presets
+1. Presets
 
 ## Later
 

@@ -2,14 +2,14 @@
   display: flex;
   flex-direction: column;
   align-items: start;
-  gap: 0.75rem;
-  max-inline-size: 40rem;
-  margin: 1rem;
+  gap: var(--d4-space-l);
+  max-inline-size: calc(40 * var(--d4-font-size-ui));
+  margin: var(--d4-space-xl);
   color: var(--d4-color-ink);
   font-family: var(--d4-font-ui);
 }
 
 /* Room for the popup that is open from the start. */
 .openMenu {
-  min-block-size: 18rem;
+  min-block-size: calc(18 * var(--d4-font-size-ui));
 }

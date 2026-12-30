@@ -2,14 +2,14 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.5rem;
+  gap: var(--d4-space-m);
   min-block-size: var(--d4-control-size);
-  padding: 0 0.75rem;
+  padding: 0 var(--d4-space-l);
   border: 0;
   background: none;
   color: var(--d4-color-ink);
   font-family: var(--d4-font-ui);
-  font-size: 1rem;
+  font-size: var(--d4-font-size-ui);
   cursor: pointer;
 }
 
@@ -21,8 +21,8 @@
 }
 
 .button:focus-visible {
-  outline: 2px solid var(--d4-color-accent);
-  outline-offset: -2px;
+  outline: var(--d4-focus-size) solid var(--d4-color-accent);
+  outline-offset: calc(-1 * var(--d4-focus-size));
 }
 
 /* A button whose popup is open takes the popup's colour. */

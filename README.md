@@ -41,6 +41,11 @@ A diagram engine takes your text content, and exports your diagram as HTML or im
 
 The web app offers a user-friendly interface to author and preview your diagrams. Use any browser — even on your phone — and fill in your analysis while walking out of the cinema.
 
+## Development
+
+- `pnpm check`: format, lint, types and unit tests. The pre-commit hook runs it.
+- `pnpm test:browser`: Playwright tests of the web app in Chromium, Firefox and WebKit. Run `pnpm exec playwright install` once first.
+
 ## Deployment
 
 The web app is served at [d4.chuangcaleb.com](https://d4.chuangcaleb.com) as static assets on Cloudflare Workers. Cloudflare's Git integration builds and deploys every push to `main`; [`wrangler.jsonc`](wrangler.jsonc) holds the configuration, including the custom domain.

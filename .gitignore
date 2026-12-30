@@ -4,3 +4,5 @@ dist/
 .DS_Store
 .claude/CLAUDE.local.md
 .wrangler/
+test-results/
+playwright-report/

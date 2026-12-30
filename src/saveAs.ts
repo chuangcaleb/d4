@@ -11,7 +11,6 @@ const SUGGESTED_NAME = "timeline.yaml";
 const MIME_TYPE = "application/yaml";
 const REVOKE_DELAY_MS = 60_000;
 
-/** Resolves to whether the text was saved: false when the author cancels. */
 export async function saveAs(source: string): Promise<boolean> {
   if (!window.showSaveFilePicker) return downloadAs(source);
   try {

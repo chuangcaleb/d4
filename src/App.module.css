@@ -13,7 +13,6 @@
   white-space: nowrap;
 }
 
-/* Keeps the select at the end when the title is hidden. */
 .view {
   display: flex;
   margin-inline-start: auto;

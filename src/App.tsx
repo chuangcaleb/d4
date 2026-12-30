@@ -11,7 +11,6 @@ import { TimelineView } from "./TimelineView";
 
 const PREVIEW_DELAY_MS = 300;
 
-/** What View offers, in order, and the panes each one shows. */
 const views = [
   { name: "Editor", panes: ["source"] },
   { name: "Side by side", panes: ["source", "diagram"] },
@@ -39,8 +38,8 @@ export function App() {
 
   const [chosenView, setChosenView] = useState<View["name"]>("Side by side");
   const isNarrow = useIsNarrowScreen();
-  // A narrow screen fits one pane.
-  const offeredViews = views.filter(({ panes }) => !isNarrow || panes.length === 1);
+  const fitsScreen = ({ panes }: View) => !isNarrow || panes.length === 1;
+  const offeredViews = views.filter(fitsScreen);
   const view = offeredViews.find(({ name }) => name === chosenView) ?? views[0];
   const shows = (pane: View["panes"][number]) => view.panes.some((shown) => shown === pane);
 
@@ -70,7 +69,6 @@ export function App() {
     <div className="app" style={{ "--pane-count": view.panes.length }}>
       <header className={styles.header}>
         <FileMenu onLoad={load} onSaveAs={() => void save()} />
-        {/* Not a heading: the diagram's title is the page's h1. */}
         <span className={styles.title}>{preview.timeline?.title}</span>
         <div className={styles.view}>
           <Select
@@ -81,7 +79,6 @@ export function App() {
           />
         </div>
       </header>
-      {/* Panes are hidden, not unmounted, so the source keeps its cursor and undo history. */}
       <div className="editor-pane" hidden={!shows("source")}>
         <SourceEditor
           key={loaded.id}

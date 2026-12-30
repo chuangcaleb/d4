@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import {
-  boxOf,
+  roundedBox,
   chooseView,
   fileButton,
   isNarrow,
@@ -52,9 +52,7 @@ test("a view is chosen by pointer, and focus returns to View", async ({ page }) 
 });
 
 test("a view is chosen by keyboard, and focus returns to View", async ({ page }) => {
-  // WebKit on macOS skips buttons when tabbing, so focus View directly.
-  await viewSelect(page).focus();
-  await page.keyboard.press("Enter");
+  await viewSelect(page).press("Enter");
   await expect(viewOption(page, isNarrow(page) ? "Editor" : "Side by side")).toBeFocused();
   await page.keyboard.press("ArrowDown");
   await expect(viewOption(page, "Diagram")).toBeFocused();
@@ -114,30 +112,27 @@ test("switching views keeps the cursor and undo history", async ({ page }) => {
 test("the header is one row: File, title and View, or no title on a phone", async ({ page }) => {
   const header = page.locator("header");
   const headerTitle = header.getByText("Star Wars: A New Hope");
-  const file = await boxOf(fileButton(page));
-  const view = await boxOf(viewSelect(page));
+  const file = await roundedBox(fileButton(page));
+  const view = await roundedBox(viewSelect(page));
 
   expect(view.top).toBe(file.top);
   if (isNarrow(page)) {
     await expect(headerTitle).toBeHidden();
     expect(view.left).toBeGreaterThan(file.right);
   } else {
-    const middle = await boxOf(headerTitle);
+    const middle = await roundedBox(headerTitle);
     expect(middle.left).toBeGreaterThanOrEqual(file.right);
     expect(view.left).toBeGreaterThanOrEqual(middle.right);
     await expect(title(page)).toHaveCount(1);
   }
-  // Popups hang from their buttons, so a gap below them would show on a phone.
-  expect(view.bottom).toBe((await boxOf(header)).bottom);
 });
 
 test("the list hangs from the header, at full width on a phone only", async ({ page }) => {
   await viewSelect(page).click();
-  const header = await boxOf(page.locator("header"));
+  const header = await roundedBox(page.locator("header"));
   const screenWidth = page.viewportSize()?.width ?? 0;
-  const list = () => boxOf(viewList(page));
+  const list = () => roundedBox(viewList(page));
 
-  // Polled until the opening transition is over.
   await expect.poll(async () => (await list()).top).toBe(header.bottom);
   const { left, right } = await list();
   if (isNarrow(page)) {

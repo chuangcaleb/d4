@@ -4,17 +4,14 @@ import popup from "./popup.module.css";
 import styles from "./Select.module.css";
 
 interface SelectProps<Option extends string> {
-  /** Names the control for screen readers. The button itself shows only the current option. */
   label: string;
   options: readonly Option[];
   value: Option;
   onChange: (option: Option) => void;
   defaultOpen?: boolean;
-  /** Set to false to leave the rest of the page usable while open. */
   modal?: boolean;
 }
 
-/** A button that shows the current option and opens a list to choose another. */
 export function Select<Option extends string>({
   label,
   options,

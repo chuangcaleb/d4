@@ -39,7 +39,6 @@ export const viewOption = (page: Page, view: View) =>
 export async function chooseView(page: Page, view: View) {
   await viewSelect(page).click();
   await viewOption(page, view).click();
-  // Focus returns as the list closes: wait, so it doesn't take focus from the next step.
   await expect(viewList(page)).toBeHidden();
 }
 
@@ -51,8 +50,8 @@ export async function openFile(page: Page, path: string) {
 
 export const clickSaveAs = (page: Page) => chooseFromFileMenu(page, "Save as…");
 
-/** Presses a shortcut in the source, which picks Cmd or Ctrl from the browser's platform, not the host's. */
 async function pressInSource(page: Page, key: string) {
+  // The source editor picks Cmd or Ctrl from the browser's platform, not the host's.
   const isMac = await page.evaluate(() => /Mac|iPhone|iP[ao]d/.test(navigator.platform));
   await source(page).press(`${isMac ? "Meta" : "Control"}+${key}`);
 }
@@ -61,8 +60,7 @@ export const pressSaveHotkey = (page: Page) => pressInSource(page, "s");
 
 export const pressUndo = (page: Page) => pressInSource(page, "z");
 
-/** Where an element is, in whole pixels: Firefox reports fractions that don't add up exactly. */
-export async function boxOf(locator: Locator) {
+export async function roundedBox(locator: Locator) {
   const box = await locator.boundingBox();
   if (!box) throw new Error("the element is not on screen");
   return {

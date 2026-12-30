@@ -1,6 +1,6 @@
 # d4 — data-driven drama diagrams
 
-Plaintext syntax and web app for authoring and rendering narrative structure diagrams.
+Plaintext syntax and web editor for authoring and rendering narrative structure diagrams.
 
 > **Status:** restarting from scratch. The previous codebase is archived in the [`archive/v0`](https://github.com/chuangcaleb/d4/tree/archive/v0) branch.
 
@@ -35,21 +35,21 @@ See [Timeline format](docs/format.md) for what works today.
 A diagram engine takes your text content, and exports your diagram as HTML or image.
 
 <!-- TODO: presentation/layout options, themes, colors, etc. -->
-<!-- TODO: consuming: plaintext, web app, Obsidian plugin renderer -->
+<!-- TODO: consuming: plaintext, web editor, Obsidian plugin renderer -->
 
-### Web Interface
+### Web Editor
 
-The web app offers a user-friendly interface to author and preview your diagrams. Use any browser — even on your phone — and fill in your analysis while walking out of the cinema.
+The web editor offers a user-friendly interface to author and preview your diagrams. Use any browser — even on your phone — and fill in your analysis while walking out of the cinema.
 
 ## Development
 
 - `pnpm check`: format, lint, types and unit tests. The pre-commit hook runs it.
-- `pnpm test:browser`: Playwright tests of the web app in Chromium, Firefox and WebKit. Run `pnpm exec playwright install` once first.
+- `pnpm test:browser`: Playwright tests of the web editor in Chromium, Firefox and WebKit. Run `pnpm exec playwright install` once first.
 - `pnpm dev`, then open `/gallery.html`: the component gallery of the design system. It is not deployed.
 
 ## Deployment
 
-The web app is served at [d4.chuangcaleb.com](https://d4.chuangcaleb.com) as static assets on Cloudflare Workers. Cloudflare's Git integration builds and deploys every push to `main`; [`wrangler.jsonc`](wrangler.jsonc) holds the configuration, including the custom domain.
+The web editor is served at [d4.chuangcaleb.com](https://d4.chuangcaleb.com) as static assets on Cloudflare Workers. Cloudflare's Git integration builds and deploys every push to `main`; [`wrangler.jsonc`](wrangler.jsonc) holds the configuration, including the custom domain.
 
 The build settings live in the Cloudflare dashboard:
 
@@ -62,4 +62,4 @@ Check the configuration without deploying: `pnpm build && pnpm dlx wrangler@4 de
 
 [MIT](LICENSE), except the font.
 
-The web app's font, [Courier Prime](https://github.com/quoteunquoteapps/CourierPrime), is copyright 2015 The Courier Prime Project Authors and licensed under the [SIL Open Font License 1.1](public/fonts/courier-prime/OFL.txt), not MIT.
+The web editor's font, [Courier Prime](https://github.com/quoteunquoteapps/CourierPrime), is copyright 2015 The Courier Prime Project Authors and licensed under the [SIL Open Font License 1.1](public/fonts/courier-prime/OFL.txt), not MIT.

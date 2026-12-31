@@ -266,6 +266,13 @@ line 2, column 7: Plain value cannot start with reserved character @
 ${HINT}`);
   });
 
+  test("the same YAML error in two places is reported twice", () => {
+    expect(errorFrom("a: 1\na: 1\na: 1\n").errors).toEqual([
+      { text: "Map keys must be unique", line: 2, column: 1 },
+      { text: "Map keys must be unique", line: 3, column: 1 },
+    ]);
+  });
+
   test("an error the parser repeats is reported once", () => {
     const error = errorFrom("shape: { acts: {\n");
     expect(error.errors).toEqual([
@@ -276,13 +283,6 @@ ${HINT}`);
 
 const withText = (text: string) =>
   `version: 1\nkind: timeline\nshape: { ${ACTS} }\ndata:\n  acts.one: ${text}\n`;
-
-test("the same YAML error in two places is reported twice", () => {
-  expect(errorFrom("a: 1\na: 1\na: 1\n").errors).toEqual([
-    { text: "Map keys must be unique", line: 2, column: 1 },
-    { text: "Map keys must be unique", line: 3, column: 1 },
-  ]);
-});
 
 describe("YAML features that change text", () => {
   test.each([

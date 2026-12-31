@@ -26,6 +26,8 @@
 }
 
 .button svg {
+  inline-size: var(--d4-icon-size);
+  block-size: var(--d4-icon-size);
   translate: 0 calc(-1 * var(--d4-font-ui-drop));
 }
 

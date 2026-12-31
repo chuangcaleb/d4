@@ -24,6 +24,7 @@ const views = [
   { name: "Diagram", panes: ["diagram"] },
 ] as const;
 type View = (typeof views)[number];
+type Pane = View["panes"][number] | "errors";
 
 const narrowScreen = matchMedia("(width < 768px)");
 
@@ -54,10 +55,10 @@ export function App() {
   const { errors } = parsed;
   const [isErrorsOpen, setIsErrorsOpen] = useState(false);
   if (isErrorsOpen && errors.length === 0) setIsErrorsOpen(false);
-  const errorsView = isNarrow ? ["errors"] : ["source", "errors"];
-  const panes: readonly string[] = isErrorsOpen ? errorsView : view.panes;
-  const shows = (pane: "source" | "diagram" | "errors") => panes.includes(pane);
-  const errorCount = `${errors.length} ${errors.length === 1 ? "error" : "errors"}`;
+  const errorsPanes: Pane[] = isNarrow ? ["errors"] : ["source", "errors"];
+  const panes: readonly Pane[] = isErrorsOpen ? errorsPanes : view.panes;
+  const shows = (pane: Pane) => panes.includes(pane);
+  const errorCountText = `${errors.length} ${errors.length === 1 ? "error" : "errors"}`;
 
   const edit = (source: string) => {
     draft.edit(source);
@@ -95,7 +96,7 @@ export function App() {
         setChosenView("Side by side");
       }
     });
-    if (editor.current) goToError(editor.current, error);
+    if (editor.current) goToError(editor.current, parsed.source, error);
   };
 
   return (
@@ -110,20 +111,23 @@ export function App() {
               aria-pressed={isErrorsOpen}
               onClick={() => setIsErrorsOpen(!isErrorsOpen)}
             >
-              <CircleAlert aria-hidden="true" size="1.125em" />
-              {errorCount}
+              <CircleAlert aria-hidden="true" />
+              {errorCountText}
             </Button>
           )}
           <Select
             label="View"
             options={offeredViews.map(({ name }) => name)}
             value={view.name}
-            onChange={setChosenView}
+            onChange={(name) => {
+              setChosenView(name);
+              setIsErrorsOpen(false);
+            }}
             onPick={() => setIsErrorsOpen(false)}
           />
         </div>
       </header>
-      <output className={styles.status}>{errors.length > 0 ? errorCount : "No errors"}</output>
+      <output className={styles.status}>{errors.length > 0 ? errorCountText : "No errors"}</output>
       <section
         aria-label="Source"
         className={`${styles.pane} ${styles.source}`}

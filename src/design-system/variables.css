@@ -34,6 +34,7 @@
   --d4-line-size-strong: 2px;
   --d4-focus-size: 2px;
   --d4-control-size: 2rem;
+  --d4-icon-size: 1.125em; /* beside text, at its size */
   --d4-pane-gap: 0px; /* between panes only */
   --d4-diagram-padding: 1.5rem;
   --d4-lane-min: 32ch;

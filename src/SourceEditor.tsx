@@ -9,7 +9,7 @@ import "prism-react-editor/search.css";
 import { BasicSetup } from "prism-react-editor/setups";
 import { useEffect, type Ref } from "react";
 import { ErrorMarks } from "./ErrorMarks";
-import { offsetOf } from "./markedSource";
+import { followEdit, offsetOf } from "./markedSource";
 import type { ParseState } from "./parseState";
 import "./source-editor-theme.css";
 import type { SourceError } from "./timeline";
@@ -38,16 +38,26 @@ export function SourceEditor({ initialSource, onChange, onSave, parsed, ref }: S
   );
 }
 
-/** Focuses the editor with the cursor on the error, in the middle of the pane. */
-export function goToError({ container, lines, textarea, value }: PrismEditor, error: SourceError) {
-  const line = lines?.[error.line ?? 1];
-  if (!container || !textarea || !line) return;
-  const offset = offsetOf(value, error);
+/** Focuses the editor with the cursor on an error in `checked`, which may be older than its text. */
+export function goToError(
+  { container, lines, textarea, value }: PrismEditor,
+  checked: string,
+  error: SourceError,
+) {
+  if (!container || !textarea) return;
+  const start = offsetOf(checked, error);
+  const { marks } = followEdit(
+    { source: checked, marks: [{ start, end: start, texts: [] }] },
+    value,
+  );
+  const offset = marks[0]?.start ?? Math.min(start, value.length);
   textarea.focus({ preventScroll: true });
   textarea.setSelectionRange(offset, offset);
-  const pane = container.getBoundingClientRect();
-  container.scrollTop += line.getBoundingClientRect().top - pane.top - pane.height / 2;
-  container.scrollLeft = 0;
+  const mark = [...container.querySelectorAll<HTMLElement>(".error-marks span")].findLast(
+    ({ dataset }) => Number(dataset.start) <= offset,
+  );
+  const target = error.line === undefined ? lines?.[1] : mark;
+  target?.scrollIntoView({ block: "center", inline: "nearest" });
 }
 
 function SaveHotkey({ onSave }: Pick<SourceEditorProps, "onSave">) {

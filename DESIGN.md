@@ -44,8 +44,8 @@ The default. Deviate when a screen needs it, and say why in the PR.
 - Courier Prime is the display font: the diagram, headings and controls. Source
   and errors about it use the source font. The source editor's own controls, such
   as find and replace, use the system font.
-- Actions inside content are blue and underlined. Controls in the header and
-  popups are ink.
+- Links and actions within text or a diagram are blue and underlined. Controls in
+  the header, popups and lists are ink.
 - Square corners. Soft shadow only on what floats above other content.
 - Labels: sentence case, `GLOSSARY.md` terms, and "…" when the action needs
   more input.

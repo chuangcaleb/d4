@@ -28,7 +28,7 @@ export function markErrors(source: string, errors: SourceError[]): MarkedSource 
   for (const { start, text } of located) {
     const previous = marks.at(-1);
     if (previous && (start < previous.end || start === previous.start)) {
-      previous.texts.push(text);
+      if (!previous.texts.includes(text)) previous.texts.push(text);
       continue;
     }
     const word = /^([^\s:]+|.?)/.exec(source.slice(start))?.[0] ?? "";

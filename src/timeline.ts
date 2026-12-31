@@ -45,7 +45,6 @@ interface SourceLocation {
   column: number;
 }
 
-/** One reason the source is not a valid timeline. */
 export interface SourceError extends Partial<SourceLocation> {
   text: string;
 }

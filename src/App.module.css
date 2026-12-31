@@ -36,12 +36,7 @@ html:has(.app) {
 
 .controls {
   display: flex;
-  gap: var(--d4-space-m);
-  margin-inline-start: auto;
-}
-
-.title + .controls {
-  margin-inline-start: 0;
+  gap: var(--d4-space-xl);
 }
 
 .errors {
@@ -92,11 +87,6 @@ html:has(.app) {
     var(--d4-popup-shadow);
 }
 
-/* Room to scroll the end of the diagram clear of the notice. */
-.notice + .scroller {
-  padding-block-end: calc(3 * var(--d4-diagram-padding) + var(--d4-control-size));
-}
-
 .status {
   position: absolute;
   inline-size: var(--d4-line-size);
@@ -126,6 +116,8 @@ html:has(.app) {
 .scroller {
   flex: 1;
   padding: var(--d4-diagram-padding);
+  /* Always leaves room to scroll clear of the notice, so the diagram stays put when it goes. */
+  padding-block-end: calc(2 * var(--d4-diagram-padding) + var(--d4-control-size));
   overflow: auto;
   overscroll-behavior: contain;
 }
@@ -136,8 +128,7 @@ html:has(.app) {
 }
 
 @media (width < 768px) {
-  .controls,
-  .title + .controls {
+  .controls {
     margin-inline-start: auto;
   }
 

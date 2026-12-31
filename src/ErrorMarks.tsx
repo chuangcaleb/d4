@@ -1,6 +1,6 @@
 import type { PrismEditor } from "prism-react-editor";
 import { usePrismEditor } from "prism-react-editor/extensions";
-import { Fragment, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { ErrorPopover } from "./design-system/ErrorPopover";
 import { followEdit, markErrors, type Mark } from "./markedSource";
 import type { ParseState } from "./parseState";
@@ -13,6 +13,7 @@ export function ErrorMarks({ parsed }: { parsed: ParseState }) {
   const [{ source, marks }, setMarked] = useState(() => markErrors(parsed.source, parsed.errors));
   const [markedParse, setMarkedParse] = useState(parsed);
   const overlay = useRef<HTMLDivElement>(null);
+  const dismissed = useRef<Element>(undefined);
   const closeTimer = useRef<number>(undefined);
   const [hovered, setHovered] = useState<{ element: Element; texts: string[] }>();
 
@@ -31,7 +32,7 @@ export function ErrorMarks({ parsed }: { parsed: ParseState }) {
     [editor],
   );
 
-  useLayoutEffect(() => numberLinesInRed(editor, source, marks), [editor, source, marks]);
+  useEffect(() => numberLinesInRed(editor, source, marks), [editor, source, marks]);
 
   const keepOpen = () => {
     clearTimeout(closeTimer.current);
@@ -56,7 +57,11 @@ export function ErrorMarks({ parsed }: { parsed: ParseState }) {
       });
       const element = elements[index];
       const mark = marks[index];
-      if (!element || !mark) return closeSoon();
+      if (!element || !mark) {
+        dismissed.current = undefined;
+        return closeSoon();
+      }
+      if (element === dismissed.current) return;
       keepOpen();
       setHovered((previous) =>
         previous?.element === element ? previous : { element, texts: mark.texts },
@@ -76,14 +81,17 @@ export function ErrorMarks({ parsed }: { parsed: ParseState }) {
         {marks.map(({ start, end }, index) => (
           <Fragment key={index}>
             {source.slice(marks[index - 1]?.end ?? 0, start)}
-            <span>{source.slice(start, end) || " "}</span>
+            <span data-start={start}>{source.slice(start, end) || " "}</span>
           </Fragment>
         ))}
       </div>
       {hovered && (
         <ErrorPopover
           anchor={hovered.element}
-          onClose={() => setHovered(undefined)}
+          onClose={() => {
+            dismissed.current = hovered.element;
+            setHovered(undefined);
+          }}
           onPointerMove={keepOpen}
           onPointerLeave={closeSoon}
         >

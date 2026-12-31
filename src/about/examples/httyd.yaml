@@ -7,13 +7,13 @@ shape:
     type: point
     entries:
       opening_image: { at: 0, label: "Opening Image (A)" }
-      first_quarter_point: { at: 0.25, label: "First Quarter Point (B) " }
+      qp1: { at: 0.25, label: "1QP (B)" }
       midpoint: { at: 0.5, label: "Midpoint (C)" }
-      last_quarter_point: { at: 0.75, label: "Last Quarter Point (B')" }
+      lqp: { at: 0.75, label: "LQP (B')" }
       final_image: { at: 1, label: "Final Image (A')" }
 data:
   points.opening_image: "This is Berk: We war with dragons"
-  points.first_quarter_point: Stoick sails away for Dragon Nest, disappointed in Hiccup
+  points.qp1: Stoick sails for Dragon Nest, disappointed in Hiccup
   points.midpoint: Hiccup and Toothless do a Test Drive
-  points.last_quarter_point: Stoick sails away to Dragon Nest, disappointed in Hiccup
+  points.lqp: Stoick sails to Dragon Nest, disappointed in Hiccup
   points.final_image: "This is Berk: We train dragons"

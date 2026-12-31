@@ -2,11 +2,13 @@
 import { StrictMode, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { Button } from "../design-system/Button";
+import { ErrorMessage, ErrorWarning } from "../design-system/ErrorMessage";
 import { Menu, MenuGroup, MenuItem, MenuSeparator } from "../design-system/Menu";
 import { Select } from "../design-system/Select";
 import styles from "./gallery.module.css";
 
 const nothing = () => {};
+const longError = Array.from({ length: 12 }, (_, line) => `Line ${line + 1} of a long error.`);
 
 function ExampleItems() {
   return (
@@ -66,6 +68,22 @@ function Gallery() {
       <Button>Button</Button>
       <p>Its popup is open.</p>
       <Button data-popup-open>Button</Button>
+
+      <h2>Error message</h2>
+      <p>In full, on the source surface. Tab to it for focus.</p>
+      <div className={styles.source}>
+        <ErrorMessage>A short error.</ErrorMessage>
+      </div>
+      <p>Too long to show at once, so it scrolls.</p>
+      <div className={styles.source}>
+        <ErrorMessage>{longError.join("\n")}</ErrorMessage>
+      </div>
+      <p>The warning that leads to it, on the diagram surface.</p>
+      <div className={styles.diagram}>
+        <ErrorWarning actionLabel="Go to Editor" onAction={nothing}>
+          The source has an error.
+        </ErrorWarning>
+      </div>
     </div>
   );
 }

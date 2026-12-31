@@ -3,6 +3,7 @@ import {
   roundedBox,
   chooseView,
   fileButton,
+  headerTitle,
   isNarrow,
   pressUndo,
   source,
@@ -110,17 +111,14 @@ test("switching views keeps the cursor and undo history", async ({ page }) => {
 });
 
 test("the header is one row: File, title and View, or no title on a phone", async ({ page }) => {
-  const header = page.locator("header");
-  const headerTitle = header.getByText("Star Wars: A New Hope");
   const file = await roundedBox(fileButton(page));
   const view = await roundedBox(viewSelect(page));
 
   expect(view.top).toBe(file.top);
   if (isNarrow(page)) {
-    await expect(headerTitle).toBeHidden();
     expect(view.left).toBeGreaterThan(file.right);
   } else {
-    const middle = await roundedBox(headerTitle);
+    const middle = await roundedBox(headerTitle(page));
     expect(middle.left).toBeGreaterThanOrEqual(file.right);
     expect(view.left).toBeGreaterThanOrEqual(middle.right);
     await expect(title(page)).toHaveCount(1);

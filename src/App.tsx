@@ -1,5 +1,7 @@
 import { useRef, useState, useSyncExternalStore } from "react";
+import { flushSync } from "react-dom";
 import styles from "./App.module.css";
+import { ErrorMessage, ErrorWarning } from "./design-system/ErrorMessage";
 import { Select } from "./design-system/Select";
 import { Draft } from "./draft";
 import { FileMenu } from "./FileMenu";
@@ -34,6 +36,7 @@ export function App() {
   const [draft] = useState(() => new Draft(localStorage, storyCircle.source));
   const [loaded, setLoaded] = useState({ id: 0, source: draft.source });
   const [preview, setPreview] = useState(() => updatePreview(undefined, draft.source));
+  const errorMessage = useRef<HTMLPreElement>(null);
   const previewTimer = useRef<number>(undefined);
 
   const [chosenView, setChosenView] = useState<View["name"]>("Side by side");
@@ -56,7 +59,7 @@ export function App() {
     if (draft.hasUnsavedChanges && !confirm("Replace your unsaved changes?")) return;
     clearTimeout(previewTimer.current);
     draft.load(source);
-    setPreview((previous) => updatePreview(previous, draft.source));
+    setPreview(updatePreview(undefined, draft.source));
     setLoaded(({ id }) => ({ id: id + 1, source: draft.source }));
   };
 
@@ -65,11 +68,16 @@ export function App() {
     if (await saveAs(source)) draft.markSaved(source);
   };
 
+  const showError = () => {
+    flushSync(() => setChosenView("Editor"));
+    errorMessage.current?.focus();
+  };
+
   return (
-    <div className="app" style={{ "--pane-count": view.panes.length }}>
+    <div className={styles.app} style={{ "--pane-count": view.panes.length }}>
       <header className={styles.header}>
         <FileMenu onLoad={load} onSaveAs={() => void save()} />
-        <span className={styles.title}>{preview.timeline?.title}</span>
+        <h1 className={styles.title}>{preview.timeline?.title || "Untitled timeline"}</h1>
         <div className={styles.view}>
           <Select
             label="View"
@@ -79,21 +87,31 @@ export function App() {
           />
         </div>
       </header>
-      <div className="editor-pane" hidden={!shows("source")}>
+      <section
+        aria-label="Source"
+        className={`${styles.pane} ${styles.source}`}
+        hidden={!shows("source")}
+      >
         <SourceEditor
           key={loaded.id}
           initialSource={loaded.source}
           onChange={edit}
           onSave={() => void save()}
         />
-      </div>
-      {preview.error && (
-        <pre role="alert" className="error">
-          {preview.error}
-        </pre>
-      )}
-      <div className="diagram-pane" hidden={!shows("diagram")}>
-        {preview.timeline && <TimelineView timeline={preview.timeline} />}
+        {preview.error && <ErrorMessage ref={errorMessage}>{preview.error}</ErrorMessage>}
+      </section>
+      <div className={`${styles.pane} ${styles.diagram}`} hidden={!shows("diagram")}>
+        {preview.error && !shows("source") && (
+          <ErrorWarning actionLabel="Go to Editor" onAction={showError}>
+            The source has an error.
+          </ErrorWarning>
+        )}
+        {preview.timeline && (
+          // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- The keyboard can only scroll it once focused.
+          <section aria-label="Diagram" tabIndex={0} className={styles.scroller}>
+            <TimelineView timeline={preview.timeline} />
+          </section>
+        )}
       </div>
     </div>
   );

@@ -13,3 +13,16 @@
 .openPopup {
   min-block-size: var(--d4-gallery-open-popup-size);
 }
+
+.source,
+.diagram {
+  align-self: stretch;
+}
+
+.source {
+  background: var(--d4-color-surface-source);
+}
+
+.diagram {
+  background: var(--d4-color-surface-diagram);
+}

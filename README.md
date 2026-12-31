@@ -1,6 +1,6 @@
 # d4 — data-driven drama diagrams
 
-Plaintext syntax and web editor for authoring and rendering narrative structure diagrams.
+Plaintext format and web editor for narrative structure diagrams.
 
 > **Status:** minimum viable product (MVP). See the [roadmap](ROADMAP.md) for what comes next.
 
@@ -16,19 +16,21 @@ Also, there are so many different narrative frameworks that a diagram must freel
 
 ## Solution
 
-> Provisional vision, not decided.
+> Provisional vision, not finalised.
 
-### JSON Schema
+### Structured Data
 
-At its core, `d4` is a JSON object schema. JSON is structured text data, which means you can write into a normal text file, and then everyday text editors (like Notepad++ or VS Code) will give you automatic structure **parsing** and shape **validation**.
+At its core, `d4` is a structured object schema format. Structured text data means you can write into a normal text file, and then everyday text editors (like Notepad++ or VS Code) will give you automatic structure **parsing** and shape **validation**.
 
-Writing in plaintext means no weird/proprietary format, fully portable, and stupid simple to learn (inspired by [Fountain](https://fountain.io)!).
+Writing in plaintext means no weird/proprietary format, it's fully portable, and it's stupid simple to learn (inspired by [Fountain](https://fountain.io)!).
 
-`d4` accommodates for a variety of narrative frameworks. The `shape` segment lets you define your diagram's lanes and entries. The `data` segment is your story's actual information. You have infinite personal customisability.
+`d4` can accommodate a variety of narrative frameworks. The `shape` segment lets you define your diagram's lanes and entries. The `data` segment is your story's actual information. You have infinite personal customisability.
 
-But instead of defining the `shape` every time, you will get `presets` — pre-defined `shape` configurations for popular frameworks, so all you need to do is fill in the blanks in `data`.
+[WIP] But instead of defining the `shape` every time, you will get `presets` — pre-defined `shape` configurations for popular frameworks, so all you need to do is fill in the blanks in `data`.
 
-See [Timeline format](docs/format.md) for what works today.
+We use YAML as the base language grammar (see variants in JSON, TOML, etc.). It's very common, and intuitive to read and author.
+
+See [Timeline format](docs/format.md) for the schema format, so far.
 
 ### Diagram Engine
 

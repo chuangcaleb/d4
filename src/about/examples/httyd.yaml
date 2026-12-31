@@ -1,0 +1,19 @@
+version: 1
+kind: timeline
+meta:
+  title: How To Train Your Dragon - Chiasmus
+shape:
+  points:
+    type: point
+    entries:
+      opening_image: { at: 0, label: "Opening Image (A)" }
+      qp1: { at: 0.25, label: "1QP (B)" }
+      midpoint: { at: 0.5, label: "Midpoint (C)" }
+      lqp: { at: 0.75, label: "LQP (B')" }
+      final_image: { at: 1, label: "Final Image (A')" }
+data:
+  points.opening_image: "This is Berk: We war with dragons"
+  points.qp1: Stoick sails for Dragon Nest, disappointed in Hiccup
+  points.midpoint: Hiccup and Toothless do a Test Drive
+  points.lqp: Stoick sails to Dragon Nest, disappointed in Hiccup
+  points.final_image: "This is Berk: We train dragons"

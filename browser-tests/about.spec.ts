@@ -6,6 +6,9 @@ const heading = (page: Page) =>
 const startLinks = (page: Page) => page.getByRole("link", { name: "Start writing" });
 const example = (page: Page, name: string) =>
   page.getByRole("region", { name: `${name} diagram`, exact: true });
+// Read off the page, so adding or renaming an example doesn't break these tests.
+const choices = (page: Page) =>
+  page.getByRole("region", { name: "Examples", exact: true }).getByRole("button");
 
 test.describe("a new visitor", () => {
   test.use({ storageState: { cookies: [], origins: [] } });
@@ -55,15 +58,19 @@ test("the README's links lead out of the site", async ({ page }) => {
 
 test("choosing an example swaps it without moving the page", async ({ page }) => {
   await page.goto("/about");
-  const choice = page.getByRole("button", { name: "Cinderella" });
+  // A font arriving between the two measurements would move the page.
+  await page.evaluate(() => document.fonts.ready);
+  const first = await choices(page).first().innerText();
+  const choice = choices(page).last();
+  const name = await choice.innerText();
   await choice.scrollIntoViewIfNeeded();
   const sheet = page.getByRole("heading", { name: "Problem" });
   const before = await sheet.boundingBox();
 
   await choice.click();
 
-  await expect(example(page, "Cinderella")).toBeVisible();
-  await expect(example(page, "Star Wars")).toBeHidden();
+  await expect(example(page, name)).toBeVisible();
+  await expect(example(page, first)).toBeHidden();
   await expect(choice).toHaveAttribute("aria-current", "true");
   expect(await sheet.boundingBox()).toEqual(before);
 });
@@ -89,8 +96,11 @@ for (const pointer of ["mouse", "touch"]) {
       const scrollsSideways = ({ scrollWidth, clientWidth }: Element) => scrollWidth > clientWidth;
       expect(await page.locator("html").evaluate(scrollsSideways)).toBe(false);
       if ((page.viewportSize()?.width ?? 0) >= 1280) {
-        for (const name of ["Cinderella", "Star Wars"]) {
-          await page.getByRole("button", { name }).click();
+        const buttons = await choices(page).all();
+        expect(buttons.length).toBeGreaterThan(1);
+        for (const button of buttons) {
+          const name = await button.innerText();
+          await button.click();
           for (const pane of ["source", "diagram"]) {
             const region = page.getByRole("region", { name: `${name} ${pane}`, exact: true });
             expect(await region.evaluate(scrollsSideways), `${name} ${pane}`).toBe(false);

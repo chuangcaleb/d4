@@ -4,6 +4,12 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light dark" />
+    <script>
+      // A first visit opens the About Page. An author with a stored draft has been here before.
+      if (!localStorage.getItem("d4.visited") && !localStorage.getItem("d4.source")) {
+        location.replace("/about");
+      }
+    </script>
     <link
       rel="preload"
       href="/fonts/courier-prime/courier-prime-latin-400-normal.woff2"

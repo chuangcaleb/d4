@@ -1,0 +1,157 @@
+html:has(.about) {
+  background: var(--d4-color-page);
+}
+
+body:has(.about) {
+  margin: 0;
+}
+
+.about {
+  color: var(--d4-color-ink);
+  font-family: var(--d4-font-ui);
+  font-size: var(--d4-font-size-ui);
+  line-height: 1.5;
+}
+
+.about a:focus-visible {
+  outline: var(--d4-focus-size) solid var(--d4-color-accent);
+}
+
+.hero {
+  padding: var(--d4-space-section) var(--d4-space-xl);
+  text-align: center;
+  text-wrap: balance;
+}
+
+.hero h1 {
+  margin: 0;
+  font-size: var(--d4-font-size-display);
+  font-weight: 400;
+  line-height: 1.1;
+}
+
+.hero p {
+  max-inline-size: var(--d4-text-max-size);
+  margin: var(--d4-space-xl) auto calc(2 * var(--d4-space-xl));
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--d4-space-xl);
+}
+
+.examples,
+.sheet {
+  max-inline-size: var(--d4-about-max-size);
+  margin-inline: auto;
+}
+
+/* Every example takes the same space, so choosing one doesn't move the buttons below. */
+.stack {
+  display: grid;
+}
+
+.example {
+  display: grid;
+  grid-area: 1 / 1;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--d4-about-pane-min-size)), 1fr));
+  min-inline-size: 0;
+}
+
+.example[hidden] {
+  visibility: hidden;
+}
+
+.source,
+.diagram {
+  padding: var(--d4-diagram-padding);
+  overflow: auto;
+}
+
+.source {
+  background: var(--d4-color-surface-source);
+}
+
+.diagram {
+  background: var(--d4-color-surface-diagram);
+}
+
+.source:focus-visible,
+.diagram:focus-visible {
+  outline: var(--d4-focus-size) solid var(--d4-color-accent);
+  outline-offset: calc(-1 * var(--d4-focus-size));
+}
+
+.source pre {
+  margin: 0;
+  font-family: var(--d4-font-source);
+  font-size: var(--d4-font-size-source);
+}
+
+.picker {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.sheet {
+  padding: var(--d4-space-section) var(--d4-diagram-padding);
+  background: var(--d4-color-surface-source);
+}
+
+.readme {
+  max-inline-size: var(--d4-text-max-size);
+  margin: 0 auto var(--d4-space-section);
+  overflow-wrap: break-word;
+  text-wrap: pretty;
+}
+
+.readme > :first-child {
+  margin-block-start: 0;
+}
+
+.readme :is(h2, h3) {
+  margin-block: calc(2.5 * var(--d4-space-xl)) var(--d4-space-m);
+  line-height: 1.2;
+}
+
+.readme h2 {
+  font-size: var(--d4-font-size-title);
+}
+
+.readme h3 {
+  font-size: var(--d4-font-size-ui);
+}
+
+.readme p {
+  margin-block: 0 var(--d4-space-xl);
+}
+
+.readme blockquote {
+  margin: 0;
+  padding-inline-start: var(--d4-space-xl);
+  border-inline-start: var(--d4-line-size-strong) solid var(--d4-color-line);
+  color: var(--d4-color-muted);
+}
+
+.readme code {
+  font-family: var(--d4-font-source);
+  font-size: var(--d4-font-size-source);
+}
+
+.readme a {
+  color: var(--d4-color-accent);
+}
+
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--d4-space-m) calc(2 * var(--d4-space-xl));
+  padding: calc(2 * var(--d4-space-xl)) var(--d4-space-xl);
+}
+
+.footer a {
+  color: inherit;
+}

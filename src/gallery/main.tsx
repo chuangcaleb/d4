@@ -1,9 +1,9 @@
 // Every design system component in its states. Served by `pnpm dev` only: not part of the build.
 import { StrictMode, useState, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
-import { Button } from "../design-system/Button";
+import { Button, PrimaryLink } from "../design-system/Button";
 import { ErrorMessage, GoToErrorBanner } from "../design-system/ErrorMessage";
-import { Menu, MenuGroup, MenuItem, MenuSeparator } from "../design-system/Menu";
+import { Menu, MenuGroup, MenuItem, MenuLink, MenuSeparator } from "../design-system/Menu";
 import { Select } from "../design-system/Select";
 import styles from "./gallery.module.css";
 
@@ -19,6 +19,8 @@ function ExampleItems() {
       <MenuGroup label="Group label">
         <MenuItem onSelect={nothing}>Grouped item</MenuItem>
       </MenuGroup>
+      <MenuSeparator />
+      <MenuLink href="#link">Link</MenuLink>
     </>
   );
 }
@@ -92,6 +94,12 @@ function Gallery() {
         </Example>
         <Example state="Its popup is open.">
           <Button data-popup-open>Button</Button>
+        </Example>
+        <Example state="Pressed: the current one of a few choices.">
+          <Button aria-pressed>Button</Button>
+        </Example>
+        <Example state="The page's main action, a link.">
+          <PrimaryLink href="#link">Primary link</PrimaryLink>
         </Example>
       </Component>
 

@@ -6,6 +6,8 @@
 - `pnpm test:browser`: Playwright tests of the web editor in Chromium, Firefox and WebKit. Run `pnpm exec playwright install` once first. If another worktree is using the port, set `TEST_PORT` to a free one.
 - `pnpm dev`, then open `/gallery.html`: the component gallery of the design system. It is not deployed.
 
+The About Page at `/about` is built from `README.md`, which must start with a `# d4 — <title>` heading and a one-paragraph subtitle. While `pnpm dev` runs, refresh the page to see README changes.
+
 ## Deployment
 
 The web editor is served at [d4.chuangcaleb.com](https://d4.chuangcaleb.com) as static assets on Cloudflare Workers. Cloudflare's Git integration builds and deploys every push to `main`; [`wrangler.jsonc`](wrangler.jsonc) holds the configuration, including the custom domain.

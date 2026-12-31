@@ -18,7 +18,12 @@ const HIDDEN_KEEPING_SPACE: CSSProperties = { visibility: "hidden" };
 
 const percent = (position: number) => `${position * 100}%`;
 
-export function TimelineDiagram({ timeline }: { timeline: Timeline }) {
+interface TimelineDiagramProps {
+  timeline: Timeline;
+  hasCredit?: boolean;
+}
+
+export function TimelineDiagram({ timeline, hasCredit = true }: TimelineDiagramProps) {
   const layout = computeLayout(timeline);
   const grid = gridRows(layout.positions);
   const style = {
@@ -40,7 +45,7 @@ export function TimelineDiagram({ timeline }: { timeline: Timeline }) {
             column={`lane${index}`}
           />
         ))}
-        <p className={styles.credit}>Made with d4.chuangcaleb.com</p>
+        {hasCredit && <p className={styles.credit}>Made with d4.chuangcaleb.com</p>}
       </div>
     </div>
   );

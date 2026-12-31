@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      // index.html reads this, to open this page on a first visit only.
+      localStorage.setItem("d4.visited", "yes");
+    </script>
+    <link
+      rel="preload"
+      href="/fonts/courier-prime/courier-prime-latin-400-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/fonts/courier-prime/courier-prime-latin-700-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <title>About d4</title>
+  </head>
+  <body>
+    <!-- about page -->
+    <script type="module" src="/src/about/main.ts"></script>
+  </body>
+</html>

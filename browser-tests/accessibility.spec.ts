@@ -67,6 +67,11 @@ for (const colorScheme of ["light", "dark"] as const) {
       }
     });
 
+    test("the About Page is accessible", async ({ page }) => {
+      await page.goto("/about");
+      await expectAccessible(page, "About Page");
+    });
+
     test("an error and its warning are accessible", async ({ page }) => {
       await breakSource(page);
       await expectAccessible(page, "error");

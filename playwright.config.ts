@@ -18,7 +18,14 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: Boolean(process.env.CI),
   workers: process.env.CI ? "100%" : "50%",
-  use: { baseURL: BASE_URL },
+  use: {
+    baseURL: BASE_URL,
+    // A returning visitor, whom "/" doesn't send to the About Page.
+    storageState: {
+      cookies: [],
+      origins: [{ origin: BASE_URL, localStorage: [{ name: "d4.visited", value: "yes" }] }],
+    },
+  },
   projects: Object.entries(browsers).flatMap(([browser, device]) =>
     Object.entries(viewports).map(([width, viewport]) => ({
       name: `${browser}-${width}`,

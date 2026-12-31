@@ -2,13 +2,14 @@
 import { StrictMode, useState, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import { Button } from "../design-system/Button";
-import { ErrorMessage, GoToErrorBanner } from "../design-system/ErrorMessage";
+import { ErrorList } from "../design-system/ErrorList";
+import { ErrorPopover } from "../design-system/ErrorPopover";
+import { LinkButton } from "../design-system/LinkButton";
 import { Menu, MenuGroup, MenuItem, MenuSeparator } from "../design-system/Menu";
 import { Select } from "../design-system/Select";
 import styles from "./gallery.module.css";
 
 const nothing = () => {};
-const longError = Array.from({ length: 12 }, (_, line) => `Line ${line + 1} of a long error.`);
 
 function ExampleItems() {
   return (
@@ -34,6 +35,21 @@ function ExampleSelect({ label, startsOpen = false }: { label: string; startsOpe
       defaultOpen={startsOpen}
       modal={!startsOpen}
     />
+  );
+}
+
+function ExamplePopover() {
+  const [anchor, setAnchor] = useState<Element | null>(null);
+  return (
+    <>
+      <span ref={setAnchor}>word</span>
+      {anchor && (
+        <ErrorPopover anchor={anchor} onClose={nothing}>
+          <p>The first error.</p>
+          <p>The second error.</p>
+        </ErrorPopover>
+      )}
+    </>
   );
 }
 
@@ -93,24 +109,35 @@ function Gallery() {
         <Example state="Its popup is open.">
           <Button data-popup-open>Button</Button>
         </Example>
+        <Example state="A toggle that is on.">
+          <Button aria-pressed>Button</Button>
+        </Example>
       </Component>
 
-      <Component name="Error message">
-        <Example state="In full, on the source surface. Tab to it for focus.">
-          <div className={styles.source}>
-            <ErrorMessage>A short error.</ErrorMessage>
-          </div>
-        </Example>
-        <Example state="Too long to show at once, so it scrolls.">
-          <div className={styles.source}>
-            <ErrorMessage>{longError.join("\n")}</ErrorMessage>
-          </div>
-        </Example>
-        <Example state="The banner that leads to it, on the diagram surface.">
+      <Component name="Link button">
+        <Example state="On the diagram surface. Point at it for hover, and Tab to it for focus.">
           <div className={styles.diagram}>
-            <GoToErrorBanner actionLabel="Go to Source" onAction={nothing}>
-              The source has an error.
-            </GoToErrorBanner>
+            <LinkButton>Link button</LinkButton>
+          </div>
+        </Example>
+      </Component>
+
+      <Component name="Error list">
+        <Example state="With and without a line, and a hint. Tab to an error for focus.">
+          <ErrorList
+            errors={[
+              { text: 'missing "version"', onSelect: nothing },
+              { line: 12, text: "An error long enough to wrap. ".repeat(4), onSelect: nothing },
+            ]}
+            hint="A hint about all of them."
+          />
+        </Example>
+      </Component>
+
+      <Component name="Error popover">
+        <Example state="Open, on a word with two errors.">
+          <div className={styles.openPopup}>
+            <ExamplePopover />
           </div>
         </Example>
       </Component>

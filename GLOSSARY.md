@@ -58,6 +58,10 @@ _Avoid_: Web app, web interface
 The text of a timeline file, as the author writes it.
 _Avoid_: Editor, code, input
 
+**Error**:
+A reason the **Source** is not a valid **Timeline**, with its place in the source when known.
+_Avoid_: Problem, warning, issue
+
 **Pane**:
 An area of the **Web Editor** that shows one thing, such as the **Source** or the **Diagram**.
 _Avoid_: Panel, section

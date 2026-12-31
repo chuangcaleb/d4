@@ -1,0 +1,23 @@
+.positioner {
+  z-index: 10;
+}
+
+.popup {
+  max-inline-size: var(--d4-error-popover-max);
+  padding: var(--d4-space-m) var(--d4-space-l);
+  background: var(--d4-color-surface-popup);
+  color: var(--d4-color-ink);
+  font-family: var(--d4-font-source);
+  font-size: var(--d4-font-size-small);
+  line-height: 1.4;
+  box-shadow: var(--d4-popup-shadow);
+  overflow-wrap: anywhere;
+}
+
+.popup p {
+  margin: 0;
+}
+
+.popup p + p {
+  margin-block-start: var(--d4-space-m);
+}

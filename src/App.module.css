@@ -14,6 +14,7 @@ html:has(.app) {
 }
 
 .header {
+  gap: var(--d4-space-xl);
   grid-column: 1 / -1;
   display: flex;
   align-items: center;
@@ -22,8 +23,9 @@ html:has(.app) {
 }
 
 .title {
-  flex: 1;
-  margin: 0;
+  flex: 0 1 auto;
+  max-inline-size: var(--d4-title-max);
+  margin: 0 auto;
   overflow: hidden;
   font-size: var(--d4-font-size-ui);
   font-weight: 400;
@@ -32,9 +34,68 @@ html:has(.app) {
   white-space: nowrap;
 }
 
-.view {
+.controls {
   display: flex;
+  gap: var(--d4-space-m);
   margin-inline-start: auto;
+}
+
+.title + .controls {
+  margin-inline-start: 0;
+}
+
+.errors {
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: var(--d4-color-page);
+}
+
+.errors:focus-visible {
+  outline: var(--d4-focus-size) solid var(--d4-color-accent);
+  outline-offset: calc(-1 * var(--d4-focus-size));
+}
+
+.errorCount:not([aria-pressed="true"]) {
+  color: var(--d4-color-error);
+}
+
+.notice,
+.emptyNotice {
+  margin: 0;
+  color: var(--d4-color-error);
+  font-family: var(--d4-font-ui);
+  font-size: var(--d4-font-size-diagram);
+}
+
+.emptyNotice {
+  padding: var(--d4-diagram-padding);
+}
+
+/* Floats, so the diagram stays in place when an error comes and goes while typing. */
+.notice {
+  position: absolute;
+  z-index: 2;
+  inset-block-end: var(--d4-diagram-padding);
+  inset-inline-start: var(--d4-diagram-padding);
+  margin-inline-end: var(--d4-diagram-padding);
+  padding: var(--d4-space-m) var(--d4-space-l);
+  background: var(--d4-color-surface-diagram);
+  box-shadow:
+    0 0 0 var(--d4-line-size) var(--d4-color-error),
+    var(--d4-popup-shadow);
+}
+
+/* Room to scroll the end of the diagram clear of the notice. */
+.notice + .scroller {
+  padding-block-end: calc(3 * var(--d4-diagram-padding) + var(--d4-control-size));
+}
+
+.status {
+  position: absolute;
+  inline-size: var(--d4-line-size);
+  block-size: var(--d4-line-size);
+  overflow: hidden;
+  clip-path: inset(50%);
 }
 
 .pane {
@@ -51,6 +112,7 @@ html:has(.app) {
 }
 
 .diagram {
+  position: relative;
   background: var(--d4-color-surface-diagram);
 }
 
@@ -67,6 +129,11 @@ html:has(.app) {
 }
 
 @media (width < 768px) {
+  .controls,
+  .title + .controls {
+    margin-inline-start: auto;
+  }
+
   /* Hidden visually, kept for screen readers. */
   .title {
     position: absolute;

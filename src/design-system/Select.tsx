@@ -8,6 +8,8 @@ interface SelectProps<Option extends string> {
   options: readonly Option[];
   value: Option;
   onChange: (option: Option) => void;
+  /** Called on every pick, even of the current option. */
+  onPick?: () => void;
   defaultOpen?: boolean;
   modal?: boolean;
 }
@@ -16,10 +18,17 @@ export function Select<Option extends string>({
   label,
   options,
   onChange,
+  onPick,
   ...rootProps
 }: SelectProps<Option>) {
   return (
-    <Base.Root {...rootProps} onValueChange={(option) => option !== null && onChange(option)}>
+    <Base.Root
+      {...rootProps}
+      onOpenChange={(_open, { reason }) => {
+        if (reason === "item-press") onPick?.();
+      }}
+      onValueChange={(option) => option !== null && onChange(option)}
+    >
       <Base.Trigger render={<Button />} aria-label={label}>
         <Base.Value />
         <Base.Icon>▾</Base.Icon>

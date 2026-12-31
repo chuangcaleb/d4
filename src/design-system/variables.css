@@ -39,9 +39,10 @@
   --d4-lane-min: 32ch;
   --d4-lane-max: 42ch;
   --d4-dot-size: 0.625rem;
-  --d4-error-max-size: 9rem;
   --d4-popup-min-size: 13rem;
   --d4-popup-shadow: 0 0.375rem 1rem rgb(0 0 0 / 0.3);
+  --d4-title-max: 32ch;
+  --d4-error-popover-max: 24rem;
   --d4-gallery-max-size: 60rem;
   --d4-gallery-open-popup-size: 12rem;
 }

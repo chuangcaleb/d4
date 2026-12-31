@@ -41,10 +41,6 @@ html:has(.gallery) {
   min-block-size: var(--d4-gallery-open-popup-size);
 }
 
-.source {
-  background: var(--d4-color-surface-source);
-}
-
 .diagram {
   background: var(--d4-color-surface-diagram);
 }

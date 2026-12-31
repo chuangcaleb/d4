@@ -120,7 +120,7 @@ shape:
     entries: ${entries}
 `;
 
-describe("the problems in a broken file", () => {
+describe("the errors in a broken file", () => {
   test("a misspelled field is reported with the field it leaves missing", () => {
     const error = errorFrom(`version: 1
 kind: timeline
@@ -130,7 +130,7 @@ shape:
     entries:
       setup: { at: 0 }
 `);
-    expect(error.problems).toEqual([
+    expect(error.errors).toEqual([
       { text: 'shape.acts: missing "type"', line: 4, column: 3 },
       { text: 'shape.acts: unknown field "tpye"', line: 5, column: 5 },
     ]);
@@ -140,7 +140,7 @@ line 5, column 5: shape.acts: unknown field "tpye"`,
     );
   });
 
-  test("schema problems are in file order, after those without a position", () => {
+  test("schema errors are in file order, after those without a position", () => {
     const error = errorFrom(`version: 2
 shape:
   acts:
@@ -156,7 +156,7 @@ data:
   acts.setup: 1977
   acts: hi
 `);
-    expect(error.problems).toEqual([
+    expect(error.errors).toEqual([
       { text: 'missing "kind"' },
       { text: "version: must be 1", line: 1, column: 1 },
       { text: 'shape.acts.entries.setup: unknown field "lable"', line: 6, column: 23 },
@@ -184,7 +184,7 @@ line 14, column 3: data: bad key "acts", must be lane.entry, each made of ${KEY_
 
   test("a missing space after a colon is an unknown field", () => {
     const error = errorFrom(fileWithEntriesOnLine6("interval", "{ setup: { at:0.3 } }"));
-    expect(error.problems).toEqual([
+    expect(error.errors).toEqual([
       { text: 'shape.acts.entries.setup: missing "at"', line: 6, column: 16 },
       { text: 'shape.acts.entries.setup: unknown field "at:0.3"', line: 6, column: 25 },
     ]);
@@ -196,7 +196,7 @@ line 6, column 25: shape.acts.entries.setup: unknown field "at:0.3"`);
     const error = errorFrom(
       fileWithEntriesOnLine6("interval", "{ setup: { ta: 0 }, end: { at: 0.5 } }"),
     );
-    expect(error.problems).toEqual([
+    expect(error.errors).toEqual([
       { text: 'shape.acts.entries.setup: missing "at"', line: 6, column: 16 },
       { text: 'shape.acts.entries.setup: unknown field "ta"', line: 6, column: 25 },
     ]);
@@ -210,12 +210,12 @@ line 6, column 25: shape.acts.entries.setup: unknown field "ta"`);
       ["blank", "", "is blank"],
       ["text", "hi", "must be object"],
       ["a list", "[a]", "must be object"],
-    ])("that are %s are reported once", (_name, entries, problem) => {
+    ])("that are %s are reported once", (_name, entries, description) => {
       const error = errorFrom(fileWithEntriesOnLine6(type, entries));
-      expect(error.problems).toEqual([
-        { text: `shape.acts.entries: ${problem}`, line: 6, column: 5 },
+      expect(error.errors).toEqual([
+        { text: `shape.acts.entries: ${description}`, line: 6, column: 5 },
       ]);
-      expect(error.message).toBe(`line 6, column 5: shape.acts.entries: ${problem}`);
+      expect(error.message).toBe(`line 6, column 5: shape.acts.entries: ${description}`);
     });
   });
 
@@ -227,9 +227,9 @@ line 6, column 25: shape.acts.entries.setup: unknown field "ta"`);
     ['""', ""],
     ["~", ""],
     ["true!", "true!"],
-  ])("problems in and under the bad key %s have its position", (yamlKey, key) => {
+  ])("errors in and under the bad key %s have its position", (yamlKey, key) => {
     const error = errorFrom(fileWithEntriesOnLine6("point", `{ ok: { at: 0 }, ${yamlKey}: {} }`));
-    expect(error.problems).toEqual([
+    expect(error.errors).toEqual([
       { text: `shape.acts.entries.${key}: missing "at"`, line: 6, column: 31 },
       {
         text: `shape.acts.entries: bad key "${key}", must be made of ` + KEY_RULES,
@@ -245,7 +245,7 @@ line 6, column 31: shape.acts.entries: bad key "${key}", must be made of ${KEY_R
     ["[a, b]", "[ a, b ]"],
     ["{ a: b }", "{ a: b }"],
   ])("the bad key %s has its own position", (yamlKey, key) => {
-    expect(errorFrom(withText("hi").replace("acts.one", yamlKey)).problems).toEqual([
+    expect(errorFrom(withText("hi").replace("acts.one", yamlKey)).errors).toEqual([
       {
         text: `data: bad key "${key}", must be lane.entry, each made of ` + KEY_RULES,
         line: 5,
@@ -256,34 +256,33 @@ line 6, column 31: shape.acts.entries: bad key "${key}", must be made of ${KEY_R
 
   test("every YAML error is reported with the parser's message, then one hint", () => {
     const error = errorFrom("version: 1: 2\nkind: @timeline\n");
-    const compactMapping = `Nested mappings are not allowed in compact mappings at line 1, column 10:
-
-version: 1: 2
-         ^
-`;
-    const reserved = `Plain value cannot start with reserved character @ at line 2, column 7:
-
-kind: @timeline
-      ^
-`;
-    expect(error.problems).toEqual([
-      { text: compactMapping, line: 1, column: 10 },
-      { text: reserved, line: 2, column: 7 },
+    expect(error.errors).toEqual([
+      { text: "Nested mappings are not allowed in compact mappings", line: 1, column: 10 },
+      { text: "Plain value cannot start with reserved character @", line: 2, column: 7 },
     ]);
-    expect(error.message).toBe(`${compactMapping}\n${reserved}\n${HINT}`);
+    expect(error.message)
+      .toBe(`line 1, column 10: Nested mappings are not allowed in compact mappings
+line 2, column 7: Plain value cannot start with reserved character @
+${HINT}`);
   });
 
   test("an error the parser repeats is reported once", () => {
     const error = errorFrom("shape: { acts: {\n");
-    expect(error.problems).toEqual([
-      { text: expect.stringContaining(" at line 2, column 1:"), line: 2, column: 1 },
+    expect(error.errors).toEqual([
+      { text: expect.stringContaining("Flow map"), line: 2, column: 1 },
     ]);
-    expect(error.message.match(/at line 2, column 1:/g)).toHaveLength(1);
   });
 });
 
 const withText = (text: string) =>
   `version: 1\nkind: timeline\nshape: { ${ACTS} }\ndata:\n  acts.one: ${text}\n`;
+
+test("the same YAML error in two places is reported twice", () => {
+  expect(errorFrom("a: 1\na: 1\na: 1\n").errors).toEqual([
+    { text: "Map keys must be unique", line: 2, column: 1 },
+    { text: "Map keys must be unique", line: 3, column: 1 },
+  ]);
+});
 
 describe("YAML features that change text", () => {
   test.each([
@@ -297,7 +296,7 @@ describe("YAML features that change text", () => {
     ["!<tag:x> she serves", 'tag "!<tag:x>"'],
   ])("%s is not supported", (text, feature) => {
     const error = errorFrom(withText(text));
-    expect(error.problems).toEqual([
+    expect(error.errors).toEqual([
       { text: `data.acts.one: ${feature} is not supported`, line: 5, column: 3 },
     ]);
     expect(error.message).toBe(
@@ -305,7 +304,7 @@ describe("YAML features that change text", () => {
     );
   });
 
-  test("correctly used ones are all reported, before any schema problem, with one hint", () => {
+  test("correctly used ones are all reported, before any schema error, with one hint", () => {
     const error = errorFrom(`version: 1
 shape: !!map
   acts:
@@ -313,7 +312,7 @@ shape: !!map
   &x turns:
     entries: *same
 `);
-    expect(error.problems).toEqual([
+    expect(error.errors).toEqual([
       { text: 'shape: tag "!!map" is not supported', line: 2, column: 1 },
       { text: 'shape.acts.entries: anchor "&same" is not supported', line: 4, column: 5 },
       { text: 'shape.acts.entries: tag "!wow" is not supported', line: 4, column: 5 },
@@ -329,7 +328,7 @@ ${HINT}`);
   });
 
   test("the nearest key can be inside a list", () => {
-    expect(errorFrom(fileWithEntriesOnLine6("point", "\n      - text: *sigh")).problems).toEqual([
+    expect(errorFrom(fileWithEntriesOnLine6("point", "\n      - text: *sigh")).errors).toEqual([
       { text: 'shape.acts.entries.text: alias "*sigh" is not supported', line: 7, column: 9 },
     ]);
   });
@@ -338,17 +337,17 @@ ${HINT}`);
     ["*sigh", "*sigh"],
     ["[*sigh]", "[ *sigh ]"],
   ])("the nearest key can be the alias's own key, %s", (yamlKey, key) => {
-    expect(errorFrom(`${withText("hi")}  ? ${yamlKey}\n  : hi\n`).problems).toEqual([
+    expect(errorFrom(`${withText("hi")}  ? ${yamlKey}\n  : hi\n`).errors).toEqual([
       { text: `data.${key}: alias "*sigh" is not supported`, line: 6, column: 5 },
     ]);
   });
 
   test("the whole file has no nearest key", () => {
-    expect(errorFrom("!wow {}").problems).toEqual([{ text: 'tag "!wow" is not supported' }]);
+    expect(errorFrom("!wow {}").errors).toEqual([{ text: 'tag "!wow" is not supported' }]);
   });
 
   test("a YAML 1.1 file is read as YAML 1.2", () => {
-    expect(errorFrom(`%YAML 1.1\n---\n${withText("yes")}  <<: hi\n`).problems).toEqual([
+    expect(errorFrom(`%YAML 1.1\n---\n${withText("yes")}  <<: hi\n`).errors).toEqual([
       {
         text: 'data: bad key "<<", must be lane.entry, each made of ' + KEY_RULES,
         line: 8,
@@ -606,12 +605,12 @@ line 3, column 146: shape.turns.entries.a.at: unknown field "offset"`,
   });
 
   test.each([
-    ["bad YAML", "version: [1", /^Flow sequence .* at line 1, column 12:/],
-    ["duplicate key", "version: 1\nversion: 1", /^Map keys must be unique at line 2, column 1:/],
+    ["bad YAML", "version: [1", /^line 1, column 12: Flow sequence/],
+    ["duplicate key", "version: 1\nversion: 1", /^line 2, column 1: Map keys must be unique/],
     [
       "duplicate entry key",
       file(interval("a: { at: 0 }, a: { at: 0.5 }")),
-      /^Map keys must be unique at line 3, column 59:/,
+      /^line 3, column 59: Map keys must be unique/,
     ],
   ])("%s has the parser's message", (_name, source, message) => {
     expect(errorFrom(source).message).toMatch(message);

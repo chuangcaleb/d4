@@ -108,7 +108,7 @@ function Gallery() {
         </Example>
         <Example state="The banner that leads to it, on the diagram surface.">
           <div className={styles.diagram}>
-            <GoToErrorBanner actionLabel="Go to Editor" onAction={nothing}>
+            <GoToErrorBanner actionLabel="Go to Source" onAction={nothing}>
               The source has an error.
             </GoToErrorBanner>
           </div>

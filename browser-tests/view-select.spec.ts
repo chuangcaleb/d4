@@ -19,7 +19,7 @@ test.beforeEach(async ({ page }) => {
 test("the View select is named, shows the current view and offers the ones that fit", async ({
   page,
 }) => {
-  const current = isNarrow(page) ? "Editor" : "Side by side";
+  const current = isNarrow(page) ? "Source" : "Side by side";
   await expect(page.locator("header")).toMatchAriaSnapshot(`- combobox "View": ${current}`);
 
   await viewSelect(page).click();
@@ -29,13 +29,13 @@ test("the View select is named, shows the current view and offers the ones that 
       ? `
         - listbox:
           - /children: equal
-          - option "Editor" [selected]
+          - option "Source" [selected]
           - option "Diagram"
       `
       : `
         - listbox:
           - /children: equal
-          - option "Editor"
+          - option "Source"
           - option "Side by side" [selected]
           - option "Diagram"
       `,
@@ -51,7 +51,7 @@ test("a view is chosen by pointer, and focus returns to View", async ({ page }) 
 
 test("a view is chosen by keyboard, and focus returns to View", async ({ page }) => {
   await viewSelect(page).press("Enter");
-  await expect(viewOption(page, isNarrow(page) ? "Editor" : "Side by side")).toBeFocused();
+  await expect(viewOption(page, isNarrow(page) ? "Source" : "Side by side")).toBeFocused();
   await page.keyboard.press("ArrowDown");
   await expect(viewOption(page, "Diagram")).toBeFocused();
   await page.keyboard.press("Enter");
@@ -94,7 +94,7 @@ test("switching views keeps the cursor and undo history", async ({ page }) => {
   await page.keyboard.type("x");
 
   await chooseView(page, "Diagram");
-  await chooseView(page, "Editor");
+  await chooseView(page, "Source");
 
   await source(page).focus();
   expect(

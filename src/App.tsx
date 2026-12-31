@@ -14,7 +14,7 @@ import { TimelineView } from "./TimelineView";
 const PREVIEW_DELAY_MS = 300;
 
 const views = [
-  { name: "Editor", panes: ["source"] },
+  { name: "Source", panes: ["source"] },
   { name: "Side by side", panes: ["source", "diagram"] },
   { name: "Diagram", panes: ["diagram"] },
 ] as const;
@@ -69,7 +69,7 @@ export function App() {
   };
 
   const showError = () => {
-    flushSync(() => setChosenView("Editor"));
+    flushSync(() => setChosenView("Source"));
     errorMessage.current?.focus();
   };
 
@@ -102,7 +102,7 @@ export function App() {
       </section>
       <div className={`${styles.pane} ${styles.diagram}`} hidden={!shows("diagram")}>
         {preview.error && !shows("source") && (
-          <GoToErrorBanner actionLabel="Go to Editor" onAction={showError}>
+          <GoToErrorBanner actionLabel="Go to Source" onAction={showError}>
             The source has an error.
           </GoToErrorBanner>
         )}

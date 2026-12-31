@@ -111,8 +111,7 @@ html:has(.app) {
 .scroller {
   flex: 1;
   padding: var(--d4-diagram-padding);
-  /* Room to scroll clear of the notice, even without one, so the diagram never jumps. */
-  padding-block-end: calc(2 * var(--d4-diagram-padding) + var(--d4-control-size));
+  padding-block-end: var(--d4-control-size);
   overscroll-behavior: contain;
 }
 

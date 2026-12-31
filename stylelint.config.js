@@ -50,7 +50,7 @@ export default {
   overrides: [
     {
       // Where the variables get their values.
-      files: ["src/design-system/variables.css"],
+      files: ["src/**/variables.css"],
       rules: {
         "color-no-hex": null,
         "color-named": null,

@@ -1,0 +1,7 @@
+.region {
+  overflow: auto;
+}
+
+.region:focus-visible {
+  outline-offset: calc(-1 * var(--d4-focus-size));
+}

@@ -21,7 +21,11 @@ test.describe("a new visitor", () => {
   });
 
   test("with a stored draft goes straight to it", async ({ page }) => {
-    await page.addInitScript(() => localStorage.setItem("d4.source", "kind: timeline"));
+    await page.goto("/about");
+    await startLinks(page).first().click();
+    await source(page).fill("kind: timeline");
+    await page.evaluate(() => localStorage.removeItem("d4.visited"));
+
     await page.goto("/");
     await expect(source(page)).toHaveValue("kind: timeline");
   });

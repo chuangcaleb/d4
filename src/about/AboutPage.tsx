@@ -1,14 +1,16 @@
 // Rendered to HTML by the build, so effects and event handlers here never run. See main.ts.
 import { highlightText } from "prism-react-editor/prism";
 import "prism-react-editor/prism/languages/yaml";
-import type { ReactNode } from "react";
 import { Button, PrimaryLink } from "../design-system/Button";
+import { ScrollRegion } from "../design-system/ScrollRegion";
+import "../source-editor-theme.css";
 import { readTimeline } from "../timeline";
 import { TimelineDiagram } from "../TimelineDiagram";
 import styles from "./AboutPage.module.css";
 import cinderella from "./examples/cinderella.yaml?raw";
 import starWars from "./examples/star-wars.yaml?raw";
 import { readme, REPOSITORY } from "./readme";
+import "./variables.css";
 
 const examples = [
   { name: "Star Wars", source: starWars },
@@ -78,21 +80,6 @@ function Examples() {
           </div>
         ))}
       </div>
-    </section>
-  );
-}
-
-interface ScrollRegionProps {
-  label: string;
-  className: string | undefined;
-  children: ReactNode;
-}
-
-function ScrollRegion({ label, className, children }: ScrollRegionProps) {
-  return (
-    // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- Safari's keyboard can't scroll it without focus.
-    <section aria-label={label} tabIndex={0} className={className}>
-      {children}
     </section>
   );
 }

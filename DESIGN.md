@@ -17,7 +17,8 @@ Breaking one blocks merge. Changing one needs the maintainer's agreement first.
   editor: source, diagram or popups. The white sheet also holds the About Page's
   text. Red is only for errors.
 - Take design values from the variables in `src/design-system/variables.css`,
-  in inline styles too. If none fits, add one there.
+  in inline styles too. If none fits, add one there, or in the page's own
+  `variables.css` if only that page needs it.
 - Every control has words. An icon may join them, never replace them.
 - In the web editor, panes scroll and the page stays still. The About Page
   scrolls as a normal page.

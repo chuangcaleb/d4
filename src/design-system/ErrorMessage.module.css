@@ -19,7 +19,6 @@
 }
 
 .message:focus-visible {
-  outline: var(--d4-focus-size) solid var(--d4-color-accent);
   outline-offset: calc(-1 * var(--d4-focus-size));
 }
 

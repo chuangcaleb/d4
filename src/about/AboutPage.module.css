@@ -13,12 +13,8 @@ body:has(.about) {
   line-height: 1.5;
 }
 
-.about a:focus-visible {
-  outline: var(--d4-focus-size) solid var(--d4-color-accent);
-}
-
 .hero {
-  padding: var(--d4-space-section) var(--d4-space-xl);
+  padding: var(--d4-about-section-space) var(--d4-space-xl);
   text-align: center;
   text-wrap: balance;
 }
@@ -31,7 +27,7 @@ body:has(.about) {
 }
 
 .hero p {
-  max-inline-size: var(--d4-text-max-size);
+  max-inline-size: var(--d4-about-text-max-size);
   margin: var(--d4-space-xl) auto calc(2 * var(--d4-space-xl));
 }
 
@@ -66,7 +62,6 @@ body:has(.about) {
 .source,
 .diagram {
   padding: var(--d4-diagram-padding);
-  overflow: auto;
 }
 
 .source {
@@ -75,12 +70,6 @@ body:has(.about) {
 
 .diagram {
   background: var(--d4-color-surface-diagram);
-}
-
-.source:focus-visible,
-.diagram:focus-visible {
-  outline: var(--d4-focus-size) solid var(--d4-color-accent);
-  outline-offset: calc(-1 * var(--d4-focus-size));
 }
 
 .source pre {
@@ -103,13 +92,13 @@ body:has(.about) {
 .sheet {
   max-inline-size: var(--d4-about-sheet-max-size);
   margin: clamp(0%, 100% - var(--d4-about-sheet-max-size), var(--d4-diagram-padding)) auto 0;
-  padding: var(--d4-space-section) var(--d4-diagram-padding);
+  padding: var(--d4-about-section-space) var(--d4-diagram-padding);
   background: var(--d4-color-surface-source);
 }
 
 .readme {
-  max-inline-size: var(--d4-text-max-size);
-  margin: 0 auto var(--d4-space-section);
+  max-inline-size: var(--d4-about-text-max-size);
+  margin: 0 auto var(--d4-about-section-space);
   overflow-wrap: break-word;
   text-wrap: pretty;
 }

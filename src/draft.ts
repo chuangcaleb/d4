@@ -1,4 +1,4 @@
-const SOURCE_KEY = "d4.source"; // index.html reads it too
+const SOURCE_KEY = "d4.source";
 const UNCHANGED_SOURCE_KEY = "d4.unchangedSource";
 
 type DraftStorage = Pick<Storage, "getItem" | "setItem">;

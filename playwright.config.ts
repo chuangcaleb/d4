@@ -13,6 +13,11 @@ const viewports = {
   narrow: { width: 360, height: 740 },
 };
 
+const returningVisitor = {
+  cookies: [],
+  origins: [{ origin: BASE_URL, localStorage: [{ name: "d4.visited", value: "yes" }] }],
+};
+
 export default defineConfig({
   testDir: "browser-tests",
   fullyParallel: true,
@@ -20,11 +25,7 @@ export default defineConfig({
   workers: process.env.CI ? "100%" : "50%",
   use: {
     baseURL: BASE_URL,
-    // A returning visitor, whom "/" doesn't send to the About Page.
-    storageState: {
-      cookies: [],
-      origins: [{ origin: BASE_URL, localStorage: [{ name: "d4.visited", value: "yes" }] }],
-    },
+    storageState: returningVisitor,
   },
   projects: Object.entries(browsers).flatMap(([browser, device]) =>
     Object.entries(viewports).map(([width, viewport]) => ({

@@ -1,11 +1,4 @@
-// The build renders AboutPage.tsx without its styles, so list those of every component it uses.
-import "../design-system/base.css";
-import "../design-system/font.css";
-import "../design-system/variables.css";
-import "../design-system/Button.module.css";
-import "../source-editor-theme.css";
-import "../TimelineDiagram.module.css";
-import "./AboutPage.module.css";
+import "virtual:about-page-styles";
 
 const choices = [...document.querySelectorAll("button[aria-controls]")].map((button) => ({
   button,

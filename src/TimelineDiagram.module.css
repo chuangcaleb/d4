@@ -136,10 +136,6 @@
   inset: calc((100% - var(--d4-control-size)) / 2) calc(-1 * var(--d4-space-m));
 }
 
-.toggle:focus-visible {
-  outline: var(--d4-focus-size) solid var(--d4-color-accent);
-}
-
 @media (hover: hover) {
   .toggle:hover {
     background: var(--d4-color-accent);

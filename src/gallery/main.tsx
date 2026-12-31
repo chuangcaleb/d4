@@ -6,6 +6,7 @@ import { ErrorMessage, GoToErrorBanner } from "../design-system/ErrorMessage";
 import { Menu, MenuGroup, MenuItem, MenuLink, MenuSeparator } from "../design-system/Menu";
 import { Select } from "../design-system/Select";
 import styles from "./gallery.module.css";
+import "./variables.css";
 
 const nothing = () => {};
 const longError = Array.from({ length: 12 }, (_, line) => `Line ${line + 1} of a long error.`);

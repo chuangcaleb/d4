@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, useState, type CSSProperties } from "react";
+import { LinkButton } from "./design-system/LinkButton";
 import {
   MIN_ENTRY_HEIGHT_REM,
   INTERVAL_PADDING_REM,
@@ -226,9 +227,7 @@ function EntryText({
     <div className={styles.entry}>
       <div className={styles.heading}>
         <h4>{entry.label}</h4>
-        <button
-          type="button"
-          className={styles.toggle}
+        <LinkButton
           style={toggle ? {} : HIDDEN_KEEPING_SPACE}
           aria-label={`${action}: ${entry.label}`}
           aria-expanded={toggle ? toggle.isOpen : false}
@@ -238,7 +237,7 @@ function EntryText({
           }}
         >
           {action}
-        </button>
+        </LinkButton>
       </div>
       <p
         className={[

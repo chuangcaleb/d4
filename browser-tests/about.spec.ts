@@ -64,7 +64,7 @@ test("choosing an example swaps it without moving the page", async ({ page }) =>
 
   await expect(example(page, "Cinderella")).toBeVisible();
   await expect(example(page, "Star Wars")).toBeHidden();
-  await expect(choice).toHaveAttribute("aria-pressed", "true");
+  await expect(choice).toHaveAttribute("aria-current", "true");
   expect(await sheet.boundingBox()).toEqual(before);
 });
 

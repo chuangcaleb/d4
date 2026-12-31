@@ -1,7 +1,7 @@
 :root {
   --d4-about-source-line: 67ch; /* the longest line in the examples */
   --d4-about-lane-size: 35ch; /* keeps most of the examples' text on one line */
-  --d4-about-sheet-max-size: 60rem;
+  --d4-about-sheet-max-size: 55rem;
   --d4-about-text-max-size: 74ch;
   --d4-about-section-space: 4.5rem;
 }

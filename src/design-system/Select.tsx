@@ -33,7 +33,12 @@ export function Select<Option extends string>({
         >
           <Base.Popup className={popup.popup}>
             {options.map((option) => (
-              <Base.Item key={option} value={option} className={popup.item}>
+              <Base.Item
+                key={option}
+                value={option}
+                className={popup.item}
+                onClick={() => onChange(option)}
+              >
                 <Base.ItemText>{option}</Base.ItemText>
                 <Base.ItemIndicator className={styles.check}>✓</Base.ItemIndicator>
               </Base.Item>

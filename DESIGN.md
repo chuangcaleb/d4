@@ -14,8 +14,9 @@ Breaking one blocks merge. Changing one needs the maintainer's agreement first.
 
 - Accessibility: meet WCAG 2.2 AA.
 - Each colour has one job. Each surface colour belongs to one part of the
-  editor: source, diagram or popups. The white sheet also holds the About Page's
-  text. Red is only for errors.
+  editor: source, diagram or popups. The header, Errors pane, and boxes about
+  errors use the page colour. The white sheet also holds the About Page's text.
+  Red is only for errors.
 - Take design values from the variables in `src/design-system/variables.css`,
   in inline styles too. If none fits, add one there, or in the page's own
   `variables.css` if only that page needs it.
@@ -47,6 +48,8 @@ The default. Deviate when a screen needs it, and say why in the PR.
 - Courier Prime is the display font: the diagram, headings and controls. Source
   and errors about it use the source font. The source editor's own controls, such
   as find and replace, use the system font.
+- Links and actions within text or a diagram are blue and underlined. Controls in
+  the header, popups and lists are ink.
 - Square corners. Soft shadow only on what floats above other content.
 - Labels: sentence case, `GLOSSARY.md` terms, and "…" when the action needs
   more input.

@@ -63,7 +63,7 @@ function Examples() {
     <section aria-label="Examples" className={styles.examples}>
       <div className={styles.picker}>
         {examples.map(({ name }, index) => (
-          <Button key={name} aria-pressed={index === 0} aria-controls={exampleId(index)}>
+          <Button key={name} aria-current={index === 0} aria-controls={exampleId(index)}>
             {name}
           </Button>
         ))}

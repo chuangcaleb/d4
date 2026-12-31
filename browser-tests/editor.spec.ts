@@ -5,7 +5,7 @@ import {
   chooseView,
   clickSaveAs,
   entry,
-  error,
+  errorCount,
   isNarrow,
   loadTemplate,
   openFile,
@@ -83,13 +83,13 @@ test("an error keeps the last valid timeline", async ({ page }) => {
   const valid = await source(page).inputValue();
 
   await source(page).fill("kind: [");
-  await expect(error(page)).toBeVisible();
+  await expect(errorCount(page)).toBeVisible();
   await showDiagram(page);
   await expect(title(page)).toHaveText(STARTER_TITLE);
 
   await showEditor(page);
   await source(page).fill(valid);
-  await expect(error(page)).toBeHidden();
+  await expect(errorCount(page)).toBeHidden();
 });
 
 test("typing updates the timeline, and switching views keeps the text", async ({ page }) => {

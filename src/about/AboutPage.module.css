@@ -92,7 +92,7 @@ body:has(.about) {
   flex-wrap: wrap;
 }
 
-.picker [aria-pressed="true"] {
+.picker [aria-current="true"] {
   background: var(--d4-color-surface-source);
   font-weight: 700;
 }

@@ -65,6 +65,7 @@
 
 .dots {
   position: relative;
+  inline-size: var(--d4-dot-size);
   pointer-events: none;
 }
 

@@ -4,6 +4,12 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light dark" />
+    <script>
+      // A stored draft can be older than d4.visited.
+      if (!localStorage.getItem("d4.visited") && !localStorage.getItem("d4.source")) {
+        location.replace("/about");
+      }
+    </script>
     <link
       rel="preload"
       href="/fonts/courier-prime/courier-prime-latin-400-normal.woff2"

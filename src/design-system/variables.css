@@ -23,6 +23,7 @@
   --d4-font-source: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   --d4-font-size-ui: 1rem;
   --d4-font-size-title: 1.5rem;
+  --d4-font-size-display: clamp(2rem, 1rem + 4vw, 4rem);
   --d4-font-size-small: 0.875rem;
   --d4-font-size-diagram: 0.875rem;
   --d4-font-size-source: 0.8125rem;
@@ -35,6 +36,7 @@
   --d4-line-size-strong: 2px;
   --d4-focus-size: 2px;
   --d4-control-size: 2rem;
+  --d4-control-size-large: 3.25rem;
   --d4-icon-size: 1.125em;
   --d4-pane-gap: 0px; /* between panes only */
   --d4-diagram-padding: 1.5rem;
@@ -48,8 +50,6 @@
   --d4-layer-open-entry: 1;
   --d4-layer-notice: 2;
   --d4-layer-popup: 10;
-  --d4-gallery-max-size: 60rem;
-  --d4-gallery-open-popup-size: 12rem;
 }
 
 @media (pointer: coarse) {

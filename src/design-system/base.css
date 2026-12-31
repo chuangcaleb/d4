@@ -2,3 +2,8 @@
 *::before {
   box-sizing: border-box;
 }
+
+/* :where() lets any component override it. */
+:where(:focus-visible) {
+  outline: var(--d4-focus-size) solid var(--d4-color-accent);
+}

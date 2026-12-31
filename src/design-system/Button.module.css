@@ -21,7 +21,6 @@
 }
 
 .button:focus-visible {
-  outline: var(--d4-focus-size) solid var(--d4-color-accent);
   outline-offset: calc(-1 * var(--d4-focus-size));
 }
 
@@ -39,4 +38,23 @@
 
 .button[data-popup-open] {
   background: var(--d4-color-surface-popup);
+}
+
+.primary {
+  min-block-size: var(--d4-control-size-large);
+  padding-inline: calc(2 * var(--d4-space-l));
+  background: var(--d4-color-ink);
+  color: var(--d4-color-surface-source);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+@media (hover: hover) {
+  .primary:hover {
+    background: var(--d4-color-muted);
+  }
+}
+
+.primary:focus-visible {
+  outline-offset: var(--d4-focus-size);
 }

@@ -1,5 +1,5 @@
 import { useRef, type ChangeEvent } from "react";
-import { Menu, MenuGroup, MenuItem, MenuSeparator } from "./design-system/Menu";
+import { Menu, MenuGroup, MenuItem, MenuLink, MenuSeparator } from "./design-system/Menu";
 import { templates } from "./templates";
 
 interface FileMenuProps {
@@ -28,6 +28,8 @@ export function FileMenu({ onLoad, onSaveAs }: FileMenuProps) {
             </MenuItem>
           ))}
         </MenuGroup>
+        <MenuSeparator />
+        <MenuLink href="/about">About d4</MenuLink>
       </Menu>
       {/* Outside the menu, which unmounts when it closes. */}
       <input

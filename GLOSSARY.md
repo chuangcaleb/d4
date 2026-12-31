@@ -69,3 +69,7 @@ _Avoid_: Panel, section
 **View**:
 A named choice of which **Panes** show, such as Side by side. A view of one **Pane** takes that pane's name.
 _Avoid_: Mode, layout, tab
+
+**About Page**:
+The page that introduces d4 to visitors. A first visit opens it before the **Web Editor**, and authors can return to it.
+_Avoid_: Landing page, home page, splash screen

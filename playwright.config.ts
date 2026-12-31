@@ -13,12 +13,20 @@ const viewports = {
   narrow: { width: 360, height: 740 },
 };
 
+const returningVisitor = {
+  cookies: [],
+  origins: [{ origin: BASE_URL, localStorage: [{ name: "d4.visited", value: "yes" }] }],
+};
+
 export default defineConfig({
   testDir: "browser-tests",
   fullyParallel: true,
   forbidOnly: Boolean(process.env.CI),
   workers: process.env.CI ? "100%" : "50%",
-  use: { baseURL: BASE_URL },
+  use: {
+    baseURL: BASE_URL,
+    storageState: returningVisitor,
+  },
   projects: Object.entries(browsers).flatMap(([browser, device]) =>
     Object.entries(viewports).map(([width, viewport]) => ({
       name: `${browser}-${width}`,

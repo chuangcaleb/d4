@@ -44,7 +44,6 @@ html:has(.app) {
 }
 
 .errors:focus-visible {
-  outline: var(--d4-focus-size) solid var(--d4-color-accent);
   outline-offset: calc(-1 * var(--d4-focus-size));
 }
 
@@ -114,13 +113,7 @@ html:has(.app) {
   padding: var(--d4-diagram-padding);
   /* Room to scroll clear of the notice, even without one, so the diagram never jumps. */
   padding-block-end: calc(2 * var(--d4-diagram-padding) + var(--d4-control-size));
-  overflow: auto;
   overscroll-behavior: contain;
-}
-
-.scroller:focus-visible {
-  outline: var(--d4-focus-size) solid var(--d4-color-accent);
-  outline-offset: calc(-1 * var(--d4-focus-size));
 }
 
 @media (width < 768px) {

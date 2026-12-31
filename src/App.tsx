@@ -6,6 +6,7 @@ import styles from "./App.module.css";
 import { Button } from "./design-system/Button";
 import { ErrorList } from "./design-system/ErrorList";
 import { LinkButton } from "./design-system/LinkButton";
+import { ScrollRegion } from "./design-system/ScrollRegion";
 import { Select } from "./design-system/Select";
 import { Draft } from "./draft";
 import { FileMenu } from "./FileMenu";
@@ -153,10 +154,9 @@ export function App() {
           </p>
         )}
         {parsed.timeline && (
-          // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- Safari's keyboard can't scroll it without focus.
-          <section aria-label="Diagram" tabIndex={0} className={styles.scroller}>
+          <ScrollRegion label="Diagram" className={styles.scroller}>
             <TimelineDiagram timeline={parsed.timeline} />
-          </section>
+          </ScrollRegion>
         )}
       </div>
       {shows("errors") && (

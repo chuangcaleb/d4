@@ -32,7 +32,7 @@ export function TimelineDiagram({ timeline }: { timeline: Timeline }) {
       {timeline.title && <h2 className={styles.title}>{timeline.title}</h2>}
       <div className={styles.timeline} style={style}>
         {layout.lanes.map(({ lane, blocks }, index) => (
-          <LaneColumn
+          <LaneDiagram
             key={lane.key}
             lane={lane}
             blocks={blocks}
@@ -73,7 +73,7 @@ function gridRows(positions: Layout["positions"]) {
   };
 }
 
-function LaneColumn({
+function LaneDiagram({
   lane,
   blocks,
   grid,

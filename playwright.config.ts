@@ -1,6 +1,11 @@
+import { createHash } from "node:crypto";
 import { defineConfig, devices } from "@playwright/test";
 
-const PORT = Number(process.env.TEST_PORT ?? 4817);
+const checkoutHash = createHash("sha256")
+  .update(import.meta.dirname)
+  .digest();
+const checkoutPort = 20000 + (checkoutHash.readUInt16BE() % 10000);
+const PORT = Number(process.env.TEST_PORT ?? checkoutPort);
 const BASE_URL = `http://localhost:${PORT}`;
 
 const browsers = {

@@ -16,6 +16,8 @@
     "typecheck": "tsc --noEmit && tsc -p browser-tests",
     "test": "vitest run",
     "test:browser": "playwright test",
+    "screenshot": "node browser-tests/screenshot.ts",
+    "clean:worktrees": "scripts/clean-worktrees.sh",
     "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test"
   },
   "dependencies": {

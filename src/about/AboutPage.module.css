@@ -102,7 +102,7 @@ body:has(.about) {
   max-inline-size: var(--d4-about-sheet-max-size);
   margin: clamp(0%, 100% - var(--d4-about-sheet-max-size), var(--d4-about-section-space)) auto 0;
   padding: var(--d4-about-section-space) var(--d4-diagram-padding);
-  background: var(--d4-color-surface-source);
+  background: var(--d4-color-paper);
 }
 
 .readme {

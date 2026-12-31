@@ -1,8 +1,9 @@
 # Design
 
 The web editor looks like a shooting script: typewriter type on flat sheets of
-coloured paper. Source is the white sheet, the diagram is the blue sheet, and
-popups are yellow sheets laid on top. The About Page uses the same sheets. When
+paper. Source is a plain sheet, the diagram is a blue sheet, and popups are plain
+sheets laid on top. The About Page uses the same sheets. Plain paper is white in
+light mode and dark slate in dark mode. When
 nothing below decides, choose what fits that picture and gives the source and
 diagram the most space.
 
@@ -13,10 +14,9 @@ To see the components, run `pnpm dev` and open `/gallery.html`.
 Breaking one blocks merge. Changing one needs the maintainer's agreement first.
 
 - Accessibility: meet WCAG 2.2 AA.
-- Each colour has one job. Each surface colour belongs to one part of the
-  editor: source, diagram or popups. The header, Errors pane, and boxes about
-  errors use the page colour. The white sheet also holds the About Page's text.
-  Red is only for errors.
+- Each colour has one job. The diagram's surface colour is its own. Source,
+  popups and the About Page's text share the paper colour. The header, Errors
+  pane, and boxes about errors use the page colour. Red is only for errors.
 - Take design values from the variables in `src/design-system/variables.css`,
   in inline styles too. If none fits, add one there, or in the page's own
   `variables.css` if only that page needs it.

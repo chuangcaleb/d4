@@ -1,7 +1,7 @@
 /* The colours, fonts and sizes to restyle the editor with. Override them on :root. */
 :root {
   color-scheme: light dark;
-  --d4-color-page: light-dark(#a9b9bb, #1e2a2d);
+  --d4-color-page: light-dark(#bfcbcc, #1e2a2d);
   --d4-color-surface-source: light-dark(#fff, #2c393c);
   --d4-color-surface-diagram: light-dark(#cfe2f0, #263e50);
   --d4-color-surface-popup: light-dark(#f6e58d, #51491a);

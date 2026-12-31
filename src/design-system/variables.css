@@ -31,8 +31,8 @@
   --d4-control-size: 2rem;
   --d4-pane-gap: 0px; /* between panes only */
   --d4-diagram-padding: 1.5rem;
-  --d4-lane-min: 26ch;
-  --d4-lane-max: 52ch;
+  --d4-lane-min: 32ch;
+  --d4-lane-max: 42ch;
   --d4-dot-size: 0.625rem;
   --d4-error-max-size: 9rem;
   --d4-popup-min-size: 13rem;

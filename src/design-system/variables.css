@@ -36,6 +36,7 @@
   --d4-line-size-strong: 2px;
   --d4-focus-size: 2px;
   --d4-control-size: 2rem;
+  --d4-control-size-large: 3.25rem;
   --d4-pane-gap: 0px; /* between panes only */
   --d4-diagram-padding: 1.5rem;
   --d4-lane-min: 32ch;
@@ -46,6 +47,7 @@
   --d4-popup-shadow: 0 0.375rem 1rem rgb(0 0 0 / 0.3);
   --d4-about-max-size: 84rem;
   --d4-about-example-min-size: 39rem; /* fits a diagram of two lanes */
+  --d4-about-sheet-max-size: 50rem;
   --d4-text-max-size: 62ch;
   --d4-gallery-max-size: 60rem;
   --d4-gallery-open-popup-size: 12rem;

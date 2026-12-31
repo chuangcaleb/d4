@@ -29,12 +29,8 @@
   background: var(--d4-color-surface-popup);
 }
 
-.button[aria-pressed="true"] {
-  box-shadow: inset 0 var(--d4-line-size-strong) var(--d4-color-ink);
-  font-weight: 700;
-}
-
 .primary {
+  min-block-size: var(--d4-control-size-large);
   padding-inline: calc(2 * var(--d4-space-l));
   background: var(--d4-color-ink);
   color: var(--d4-color-surface-source);

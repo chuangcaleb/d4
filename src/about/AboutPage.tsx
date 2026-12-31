@@ -11,8 +11,8 @@ import starWars from "./examples/star-wars.yaml?raw";
 import { readme, REPOSITORY } from "./readme";
 
 const examples = [
-  { name: "Cinderella", source: cinderella },
   { name: "Star Wars", source: starWars },
+  { name: "Cinderella", source: cinderella },
 ];
 
 export function AboutPage() {
@@ -36,7 +36,7 @@ export function AboutPage() {
         <span>
           Made by <a href="https://chuangcaleb.com">chuangcaleb.com</a>
         </span>
-        <a href={REPOSITORY}>GitHub</a>
+        <a href={REPOSITORY}>Source code</a>
       </footer>
     </div>
   );
@@ -59,6 +59,13 @@ function Actions() {
 function Examples() {
   return (
     <section aria-label="Examples" className={styles.examples}>
+      <div className={styles.picker}>
+        {examples.map(({ name }, index) => (
+          <Button key={name} aria-pressed={index === 0} aria-controls={exampleId(index)}>
+            {name}
+          </Button>
+        ))}
+      </div>
       <div className={styles.stack}>
         {examples.map(({ name, source }, index) => (
           <div key={name} id={exampleId(index)} className={styles.example} hidden={index > 0}>
@@ -69,13 +76,6 @@ function Examples() {
               <TimelineDiagram timeline={readTimeline(source)} hasCredit={false} />
             </ScrollRegion>
           </div>
-        ))}
-      </div>
-      <div className={styles.picker}>
-        {examples.map(({ name }, index) => (
-          <Button key={name} aria-pressed={index === 0} aria-controls={exampleId(index)}>
-            {name}
-          </Button>
         ))}
       </div>
     </section>

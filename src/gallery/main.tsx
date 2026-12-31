@@ -95,9 +95,6 @@ function Gallery() {
         <Example state="Its popup is open.">
           <Button data-popup-open>Button</Button>
         </Example>
-        <Example state="Pressed: the current one of a few choices.">
-          <Button aria-pressed>Button</Button>
-        </Example>
         <Example state="The page's main action, a link.">
           <PrimaryLink href="#link">Primary link</PrimaryLink>
         </Example>

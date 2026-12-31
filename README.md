@@ -2,6 +2,8 @@
 
 Plaintext syntax and web editor for authoring and rendering narrative structure diagrams.
 
+> **Status:** minimum viable product (MVP). See the [roadmap](ROADMAP.md) for what comes next.
+
 ## Problem
 
 **Drama diagrams** are great at identifying patterns of effective narratives. We can chart how all the important characters relate to each other, or why certain plot beats felt off because they just occurred too late. And it's much quicker and intuitive to glance at a visual diagram, versus reading long blocks of prose.

@@ -51,16 +51,17 @@ test("the README's links lead out of the site", async ({ page }) => {
 
 test("choosing an example swaps it without moving the page", async ({ page }) => {
   await page.goto("/about");
-  const choice = page.getByRole("button", { name: "Star Wars" });
+  const choice = page.getByRole("button", { name: "Cinderella" });
   await choice.scrollIntoViewIfNeeded();
-  const before = await choice.boundingBox();
+  const sheet = page.getByRole("heading", { name: "Problem" });
+  const before = await sheet.boundingBox();
 
   await choice.click();
 
-  await expect(example(page, "Star Wars")).toBeVisible();
-  await expect(example(page, "Cinderella")).toBeHidden();
+  await expect(example(page, "Cinderella")).toBeVisible();
+  await expect(example(page, "Star Wars")).toBeHidden();
   await expect(choice).toHaveAttribute("aria-pressed", "true");
-  expect(await choice.boundingBox()).toEqual(before);
+  expect(await sheet.boundingBox()).toEqual(before);
 });
 
 for (const pointer of ["mouse", "touch"]) {

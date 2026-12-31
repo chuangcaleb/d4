@@ -69,6 +69,8 @@ for (const colorScheme of ["light", "dark"] as const) {
 
     test("the About Page is accessible", async ({ page }) => {
       await page.goto("/about");
+      // Axe can't judge text cut off by the edge of a scrolling pane, so show all of it.
+      await page.addStyleTag({ content: "section { min-inline-size: max-content; }" });
       await expectAccessible(page, "About Page");
     });
 

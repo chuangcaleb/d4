@@ -2,9 +2,10 @@
 :root {
   color-scheme: light dark;
   --d4-color-page: light-dark(#bfcbcc, #1e2a2d);
-  --d4-color-surface-source: light-dark(#fff, #2c393c);
+  --d4-color-paper: light-dark(#fff, #2c393c);
+  --d4-color-surface-source: var(--d4-color-paper);
   --d4-color-surface-diagram: light-dark(#cfe2f0, #263e50);
-  --d4-color-surface-popup: light-dark(#f6e58d, #51491a);
+  --d4-color-surface-popup: var(--d4-color-paper);
   --d4-color-ink: light-dark(#17201f, #e6eeee);
   --d4-color-ink-strong: light-dark(#0b1110, #fff);
   --d4-color-ink-soft: light-dark(#293433, #cdd9da);

@@ -15,6 +15,7 @@
   font-family: var(--d4-font-ui);
   font-size: var(--d4-font-size-ui);
   line-height: 1.35;
+  border: var(--d4-line-size) solid var(--d4-color-line);
   box-shadow: var(--d4-popup-shadow);
   outline: 0;
 }

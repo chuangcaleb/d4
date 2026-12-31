@@ -76,6 +76,9 @@ for (const colorScheme of ["light", "dark"] as const) {
       await expect(errorNotice(page)).toBeVisible();
       await expectAccessible(page, "error notice");
 
+      await errorCount(page).hover();
+      await expectAccessible(page, "pointing at the error count");
+
       await errorCount(page).click();
       await expect(errorsPane(page)).toBeVisible();
       await expectAccessible(page, "Errors pane");

@@ -59,6 +59,13 @@ html:has(.app) {
   color: var(--d4-color-error);
 }
 
+/* Red is too faint on the hover colour. */
+@media (hover: hover) {
+  .errorCount:not([aria-pressed="true"]):hover {
+    color: var(--d4-color-ink);
+  }
+}
+
 .notice,
 .emptyNotice {
   margin: 0;

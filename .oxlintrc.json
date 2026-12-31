@@ -18,13 +18,6 @@
       "rules": { "no-restricted-imports": "off" }
     },
     {
-      // These scroll, and Safari's keyboard can only scroll what takes focus.
-      "files": ["src/App.tsx", "src/design-system/ErrorMessage.tsx"],
-      "rules": {
-        "jsx-a11y/no-noninteractive-tabindex": ["error", { "tags": ["pre", "section"] }]
-      }
-    },
-    {
       "files": ["src/**/*.test.ts"],
       "rules": { "typescript/no-non-null-assertion": "off" }
     }

@@ -107,6 +107,7 @@ export function App() {
           </GoToErrorBanner>
         )}
         {preview.timeline && (
+          // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- Safari's keyboard can't scroll it without focus.
           <section aria-label="Diagram" tabIndex={0} className={styles.scroller}>
             <TimelineView timeline={preview.timeline} />
           </section>

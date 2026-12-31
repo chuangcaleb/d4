@@ -9,6 +9,7 @@ interface ErrorMessageProps {
 
 export function ErrorMessage({ children, ref }: ErrorMessageProps) {
   return (
+    // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- Safari's keyboard can't scroll it without focus.
     <pre ref={ref} role="alert" tabIndex={0} className={styles.message}>
       {children}
     </pre>

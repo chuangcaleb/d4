@@ -264,6 +264,17 @@ test("More shows an Entry's whole text, and Less cuts it again", async ({ page }
   expect(await cutBy()).toBeGreaterThan(1);
 });
 
+test("a long label leaves More on one line", async ({ page }) => {
+  const label = "A very long label that goes on and on ".repeat(3).trim();
+  await source(page).fill(CROWDED.replace("tight: { at: 0 }", `tight: { at: 0, label: ${label} }`));
+  await chooseView(page, "Diagram");
+  const lines = await more(page, label).evaluate(
+    (button) =>
+      button.getBoundingClientRect().height / parseFloat(getComputedStyle(button).lineHeight),
+  );
+  expect(lines).toBeLessThan(1.5);
+});
+
 const entryTextSize = (page: Page) =>
   entry(page, "Hook").evaluate((element) => getComputedStyle(element).fontSize);
 

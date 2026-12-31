@@ -25,6 +25,18 @@
   outline-offset: calc(-1 * var(--d4-focus-size));
 }
 
+.button svg {
+  inline-size: var(--d4-icon-size);
+  block-size: var(--d4-icon-size);
+  translate: 0 calc(-1 * var(--d4-font-ui-drop));
+}
+
+.button[aria-pressed="true"],
+.button[aria-pressed="true"]:hover {
+  background: var(--d4-color-ink);
+  color: var(--d4-color-page);
+}
+
 .button[data-popup-open] {
   background: var(--d4-color-surface-popup);
 }

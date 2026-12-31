@@ -22,19 +22,73 @@ html:has(.app) {
 }
 
 .title {
-  flex: 1;
-  margin: 0;
+  flex: 0 1 auto;
+  max-inline-size: var(--d4-title-max);
+  margin: 0 var(--d4-space-xl) 0 var(--d4-space-m);
   overflow: hidden;
   font-size: var(--d4-font-size-ui);
-  font-weight: 400;
-  text-align: center;
+  font-weight: 700;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.view {
+.controls {
   display: flex;
   margin-inline-start: auto;
+}
+
+.errors {
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: var(--d4-color-page);
+}
+
+.errors:focus-visible {
+  outline: var(--d4-focus-size) solid var(--d4-color-accent);
+  outline-offset: calc(-1 * var(--d4-focus-size));
+}
+
+.errorCount:not([aria-pressed="true"]) {
+  color: var(--d4-color-error);
+}
+
+@media (hover: hover) {
+  .errorCount:not([aria-pressed="true"]):hover {
+    color: var(--d4-color-ink);
+  }
+}
+
+.notice,
+.emptyNotice {
+  margin: 0;
+  color: var(--d4-color-error);
+  font-family: var(--d4-font-ui);
+  font-size: var(--d4-font-size-diagram);
+}
+
+.emptyNotice {
+  padding: var(--d4-diagram-padding);
+}
+
+.notice {
+  position: absolute;
+  z-index: var(--d4-layer-notice);
+  inset-block-end: var(--d4-diagram-padding);
+  inset-inline-start: var(--d4-diagram-padding);
+  margin-inline-end: var(--d4-diagram-padding);
+  padding: var(--d4-space-m) var(--d4-space-l);
+  background: var(--d4-color-page);
+  box-shadow:
+    0 0 0 var(--d4-line-size) var(--d4-color-error),
+    var(--d4-popup-shadow);
+}
+
+.status {
+  position: absolute;
+  inline-size: var(--d4-line-size);
+  block-size: var(--d4-line-size);
+  overflow: hidden;
+  clip-path: inset(50%);
 }
 
 .pane {
@@ -51,12 +105,15 @@ html:has(.app) {
 }
 
 .diagram {
+  position: relative;
   background: var(--d4-color-surface-diagram);
 }
 
 .scroller {
   flex: 1;
   padding: var(--d4-diagram-padding);
+  /* Room to scroll clear of the notice, even without one, so the diagram never jumps. */
+  padding-block-end: calc(2 * var(--d4-diagram-padding) + var(--d4-control-size));
   overflow: auto;
   overscroll-behavior: contain;
 }

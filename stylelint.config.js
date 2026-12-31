@@ -11,6 +11,7 @@ const allowedValues = {
   "font-family": ["/^var\\(--d4-font-(?!size-)[\\w-]+\\)$/", "inherit"],
   "font-size": ["/^var\\(--d4-font-size-[\\w-]+\\)$/", "inherit"],
   font: ["inherit"],
+  "z-index": ["/^var\\(--d4-layer-/"],
 };
 
 /** @type {import("stylelint").Config} */

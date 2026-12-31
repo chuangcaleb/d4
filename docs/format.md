@@ -136,7 +136,7 @@ Points too close together to fit even this way, instead share one block of text,
 
 ## Errors
 
-A message shows what is wrong and where. It gives the line and column of each problem, unless the problem is with the whole file, such as a missing `version`.
+Each error says what is wrong and where. It gives the line and column, unless the error is with the whole file, such as a missing `version`. The web editor underlines errors in the source and lists them by line; click one to go to it.
 
 A misspelled field. You see what is missing and what you wrote instead:
 
@@ -155,11 +155,11 @@ line 4, column 3: shape.acts: missing "type"
 line 5, column 5: shape.acts: unknown field "tpye"
 ```
 
-Problems are checked in three steps, and only the first step that finds any is shown:
+Errors are checked in three steps, and only the first step that finds any is shown:
 
-1. Is the file valid YAML? You see every problem.
-2. Does it have the right fields and values? You see every problem.
-3. Do its positions and references fit together? You see the first problem.
+1. Is the file valid YAML? You see every error.
+2. Does it have the right fields and values? You see every error.
+3. Do its positions and references fit together? You see the first error.
 
 Text that YAML treats specially:
 

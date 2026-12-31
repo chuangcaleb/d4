@@ -25,18 +25,17 @@ html:has(.app) {
 .title {
   flex: 0 1 auto;
   max-inline-size: var(--d4-title-max);
-  margin: 0 auto;
+  margin: 0;
   overflow: hidden;
   font-size: var(--d4-font-size-ui);
   font-weight: 400;
-  text-align: center;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .controls {
   display: flex;
-  gap: var(--d4-space-xl);
+  margin-inline-start: auto;
 }
 
 .errors {
@@ -128,10 +127,6 @@ html:has(.app) {
 }
 
 @media (width < 768px) {
-  .controls {
-    margin-inline-start: auto;
-  }
-
   /* Hidden visually, kept for screen readers. */
   .title {
     position: absolute;

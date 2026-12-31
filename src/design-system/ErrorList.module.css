@@ -20,7 +20,7 @@
   padding: var(--d4-space-m) var(--d4-space-xl);
   border: 0;
   background: none;
-  color: inherit;
+  color: var(--d4-color-error);
   font: inherit;
   text-align: start;
   overflow-wrap: anywhere;
@@ -29,6 +29,7 @@
 
 .line {
   flex: none;
+  color: var(--d4-color-ink);
   font-weight: 700;
 }
 
@@ -37,9 +38,11 @@
   outline-offset: calc(-1 * var(--d4-focus-size));
 }
 
+/* Red is too faint on the hover colour. */
 @media (hover: hover) {
   .row:hover {
     background: var(--d4-color-hover);
+    color: var(--d4-color-ink);
   }
 }
 

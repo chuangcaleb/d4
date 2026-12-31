@@ -145,7 +145,7 @@ export function App() {
       <div className={`${styles.pane} ${styles.diagram}`} hidden={!shows("diagram")}>
         {errors.length > 0 && (
           <p className={parsed.timeline ? styles.notice : styles.emptyNotice}>
-            <LinkButton onClick={openErrors}>Fix errors</LinkButton>.{" "}
+            <LinkButton onClick={openErrors}>Fix errors.</LinkButton>{" "}
             {parsed.timeline
               ? "Showing last valid rendered diagram."
               : "No last diagram to render."}

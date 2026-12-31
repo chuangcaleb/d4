@@ -6,6 +6,7 @@ import {
   CROWDED,
   errorCount,
   errorNotice,
+  errorRows,
   errorsPane,
   fileButton,
   less,
@@ -82,6 +83,9 @@ for (const colorScheme of ["light", "dark"] as const) {
       await errorCount(page).click();
       await expect(errorsPane(page)).toBeVisible();
       await expectAccessible(page, "Errors pane");
+
+      await errorRows(page).first().hover();
+      await expectAccessible(page, "pointing at an error");
     });
 
     test("an open Entry is accessible", async ({ page }) => {

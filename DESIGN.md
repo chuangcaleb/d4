@@ -13,8 +13,8 @@ Breaking one blocks merge. Changing one needs the maintainer's agreement first.
 
 - Accessibility: meet WCAG 2.2 AA.
 - Each colour has one job. Each surface colour belongs to one part of the
-  editor: source, diagram or popups. The header and Errors pane use the page
-  colour. Red is only for errors.
+  editor: source, diagram or popups. The header, Errors pane and error popover
+  use the page colour. Red is only for errors.
 - Take design values from the variables in `src/design-system/variables.css`,
   in inline styles too. If none fits, add one there.
 - Every control has words. An icon may join them, never replace them.

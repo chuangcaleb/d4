@@ -49,10 +49,11 @@ export const errorPopover = (page: Page) =>
     .last();
 
 export const fixErrors = (page: Page) =>
-  page.getByRole("button", { name: "Fix errors", exact: true });
+  page.getByRole("button", { name: "Fix errors.", exact: true });
 
 /** Shown with the diagram, or in place of it. */
-export const errorNotice = (page: Page) => page.getByText("Fix errors.");
+export const errorNotice = (page: Page) =>
+  page.getByRole("paragraph").filter({ has: fixErrors(page) });
 
 export const fileButton = (page: Page) => page.getByRole("button", { name: "File", exact: true });
 

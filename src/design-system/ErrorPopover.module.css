@@ -5,12 +5,14 @@
 .popup {
   max-inline-size: var(--d4-error-popover-max);
   padding: var(--d4-space-m) var(--d4-space-l);
-  background: var(--d4-color-surface-popup);
-  color: var(--d4-color-ink);
+  background: var(--d4-color-page);
+  color: var(--d4-color-error);
   font-family: var(--d4-font-source);
   font-size: var(--d4-font-size-small);
   line-height: 1.4;
-  box-shadow: var(--d4-popup-shadow);
+  box-shadow:
+    0 0 0 var(--d4-line-size) var(--d4-color-error),
+    var(--d4-popup-shadow);
   overflow-wrap: anywhere;
 }
 

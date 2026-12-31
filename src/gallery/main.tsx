@@ -2,7 +2,7 @@
 import { StrictMode, useState, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import { Button } from "../design-system/Button";
-import { ErrorMessage, ErrorWarning } from "../design-system/ErrorMessage";
+import { ErrorMessage, GoToErrorBanner } from "../design-system/ErrorMessage";
 import { Menu, MenuGroup, MenuItem, MenuSeparator } from "../design-system/Menu";
 import { Select } from "../design-system/Select";
 import styles from "./gallery.module.css";
@@ -106,11 +106,11 @@ function Gallery() {
             <ErrorMessage>{longError.join("\n")}</ErrorMessage>
           </div>
         </Example>
-        <Example state="The warning that leads to it, on the diagram surface.">
+        <Example state="The banner that leads to it, on the diagram surface.">
           <div className={styles.diagram}>
-            <ErrorWarning actionLabel="Go to Editor" onAction={nothing}>
+            <GoToErrorBanner actionLabel="Go to Editor" onAction={nothing}>
               The source has an error.
-            </ErrorWarning>
+            </GoToErrorBanner>
           </div>
         </Example>
       </Component>

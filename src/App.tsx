@@ -1,7 +1,7 @@
 import { useRef, useState, useSyncExternalStore } from "react";
 import { flushSync } from "react-dom";
 import styles from "./App.module.css";
-import { ErrorMessage, ErrorWarning } from "./design-system/ErrorMessage";
+import { ErrorMessage, GoToErrorBanner } from "./design-system/ErrorMessage";
 import { Select } from "./design-system/Select";
 import { Draft } from "./draft";
 import { FileMenu } from "./FileMenu";
@@ -102,12 +102,11 @@ export function App() {
       </section>
       <div className={`${styles.pane} ${styles.diagram}`} hidden={!shows("diagram")}>
         {preview.error && !shows("source") && (
-          <ErrorWarning actionLabel="Go to Editor" onAction={showError}>
+          <GoToErrorBanner actionLabel="Go to Editor" onAction={showError}>
             The source has an error.
-          </ErrorWarning>
+          </GoToErrorBanner>
         )}
         {preview.timeline && (
-          // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- The keyboard can only scroll it once focused.
           <section aria-label="Diagram" tabIndex={0} className={styles.scroller}>
             <TimelineView timeline={preview.timeline} />
           </section>

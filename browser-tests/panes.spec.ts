@@ -119,7 +119,7 @@ async function laneWidths(page: Page) {
   );
 }
 
-test("Lanes are 26 to 52 characters wide, and scroll sideways when they don't fit", async ({
+test("Lanes are 32 to 42 characters wide, and scroll sideways when they don't fit", async ({
   page,
 }) => {
   await loadTemplate(page, "Save the Cat");
@@ -128,7 +128,7 @@ test("Lanes are 26 to 52 characters wide, and scroll sideways when they don't fi
   const hidden = () => pane.evaluate((element) => element.scrollWidth - element.clientWidth);
 
   if (isNarrow(page)) {
-    expect(await laneWidths(page)).toEqual([26, 26, 26]);
+    expect(await laneWidths(page)).toEqual([32, 32, 32]);
     expect(await hidden()).toBeGreaterThan(100);
     await pane.evaluate((element) => element.scrollTo({ left: element.scrollWidth }));
     const lastLane = await roundedBox(laneHeadings(page).last());
@@ -136,7 +136,7 @@ test("Lanes are 26 to 52 characters wide, and scroll sideways when they don't fi
   } else {
     expect(await hidden()).toBe(0);
     await page.setViewportSize({ width: 2400, height: 720 });
-    expect(await laneWidths(page)).toEqual([52, 52, 52]);
+    expect(await laneWidths(page)).toEqual([42, 42, 42]);
   }
 });
 
@@ -166,8 +166,7 @@ test("only panes scroll, never the page", async ({ page }) => {
   }
 });
 
-/** Entries whose text is cut with no More button, or that spill into the next one. */
-const misfits = (page: Page) =>
+const textFitProblems = (page: Page) =>
   diagramPane(page)
     .getByRole("listitem")
     .evaluateAll((items) => {
@@ -200,7 +199,7 @@ for (const template of ["Story Circle", "Save the Cat"] as const) {
     await chooseView(page, "Diagram");
     for (const size of [360, 767, 768, 1280, 2400]) {
       await page.setViewportSize({ width: size, height: 740 });
-      await expect.poll(() => misfits(page), `at ${size}px`).toEqual([]);
+      await expect.poll(() => textFitProblems(page), `at ${size}px`).toEqual([]);
     }
   });
 }
@@ -228,7 +227,7 @@ test("text still fits when the font arrives late", async ({ page }) => {
 
   release();
   await page.evaluate(() => document.fonts.ready);
-  await expect.poll(() => misfits(page)).toEqual([]);
+  await expect.poll(() => textFitProblems(page)).toEqual([]);
 });
 
 test("More shows an Entry's whole text, and Less cuts it again", async ({ page }) => {

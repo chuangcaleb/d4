@@ -151,8 +151,7 @@ function VisibleBlock({
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(space);
-    // A font that arrives late rewraps text without resizing the space, but it resizes
-    // labels (bold) and buttons (regular).
+    // A late font can rewrap text without resizing the space, but it always resizes these.
     for (const text of space.querySelectorAll("h4, button")) observer.observe(text);
     return () => observer.disconnect();
   }, [entries]);

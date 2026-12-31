@@ -1,5 +1,5 @@
 .diagram {
-  color: var(--d4-color-ink);
+  color: var(--d4-color-ink-soft);
   font-family: var(--d4-font-ui);
   font-size: var(--d4-font-size-small);
 }
@@ -9,6 +9,10 @@
   padding: 0;
 }
 
+.diagram :is(h2, h3, h4) {
+  color: var(--d4-color-ink-strong);
+}
+
 .diagram .title {
   margin-block-end: var(--d4-space-xl);
   font-size: var(--d4-font-size-title);
@@ -16,10 +20,7 @@
   overflow-wrap: anywhere;
 }
 
-/*
- * The padding keeps space after the last Lane when Lanes overflow. The negative margin cancels it
- * when they fit.
- */
+/* Without this padding, Lanes that overflow end flush with the edge. */
 .timeline {
   display: grid;
   margin-inline-end: calc(-1 * var(--d4-diagram-padding));

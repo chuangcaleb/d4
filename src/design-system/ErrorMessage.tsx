@@ -9,21 +9,19 @@ interface ErrorMessageProps {
 
 export function ErrorMessage({ children, ref }: ErrorMessageProps) {
   return (
-    // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- The keyboard can only scroll it once focused.
     <pre ref={ref} role="alert" tabIndex={0} className={styles.message}>
       {children}
     </pre>
   );
 }
 
-interface ErrorWarningProps {
+interface GoToErrorBannerProps {
   children: ReactNode;
-  /** The text of the button that leads to the full error. */
   actionLabel: string;
   onAction: () => void;
 }
 
-export function ErrorWarning({ children, actionLabel, onAction }: ErrorWarningProps) {
+export function GoToErrorBanner({ children, actionLabel, onAction }: GoToErrorBannerProps) {
   return (
     <div role="alert" className={styles.warning}>
       <span>{children}</span>

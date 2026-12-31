@@ -55,13 +55,12 @@
   box-shadow: inset 0 0 0 var(--d4-line-size) var(--d4-color-muted);
 }
 
-/* The search box is a control, not source. */
 .prism-code-editor .prism-search,
 .prism-search :is(.pce-input, .pce-match-count) {
-  font-family: var(--d4-font-ui);
+  font-family: var(--d4-font-system);
 }
 
 .prism-code-editor .prism-search,
-.prism-search * {
+.prism-code-editor .prism-search * {
   border-radius: 0;
 }

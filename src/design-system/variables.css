@@ -50,3 +50,10 @@
     --d4-control-size: 2.75rem;
   }
 }
+
+/* iOS Safari zooms into a focused field with text under 16px. Only iOS matches this query. */
+@supports (-webkit-touch-callout: none) {
+  :root {
+    --d4-font-size-source: 1rem;
+  }
+}

@@ -8,7 +8,6 @@
 }
 
 .message {
-  box-sizing: border-box;
   max-block-size: var(--d4-error-max-size);
   margin: 0;
   padding: var(--d4-space-l);

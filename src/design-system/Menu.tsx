@@ -16,7 +16,10 @@ interface MenuProps {
 export function Menu({ label, children, ...rootProps }: MenuProps) {
   return (
     <Base.Root {...rootProps}>
-      <Base.Trigger render={<Button />}>{label}</Base.Trigger>
+      <Base.Trigger render={<Button />}>
+        {label}
+        <span aria-hidden="true">▾</span>
+      </Base.Trigger>
       <Base.Portal>
         <Base.Positioner className={popup.positioner} align="start" collisionPadding={0}>
           <Base.Popup className={popup.popup}>{children}</Base.Popup>

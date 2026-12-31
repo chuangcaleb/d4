@@ -27,7 +27,7 @@ html:has(.app) {
   margin: 0 var(--d4-space-xl) 0 var(--d4-space-m);
   overflow: hidden;
   font-size: var(--d4-font-size-ui);
-  font-weight: 400;
+  font-weight: 700;
   text-overflow: ellipsis;
   white-space: nowrap;
 }

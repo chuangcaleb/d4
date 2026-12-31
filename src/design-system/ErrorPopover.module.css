@@ -3,7 +3,7 @@
 }
 
 .popup {
-  max-inline-size: var(--d4-error-popover-max);
+  max-inline-size: min(var(--d4-error-popover-max), var(--available-width));
   padding: var(--d4-space-m) var(--d4-space-l);
   background: var(--d4-color-page);
   color: var(--d4-color-error);

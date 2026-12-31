@@ -97,18 +97,22 @@ const width = async (locator: Locator) => {
   return right - left;
 };
 
-test("panes stay equally wide with long source lines, with or without a gap", async ({ page }) => {
+test("panes stay equally wide with long source lines, whatever the gap", async ({ page }) => {
   test.skip(isNarrow(page), "one pane at a time");
   await source(page).fill(`# ${"long ".repeat(200)}`);
 
-  expect(await width(sourcePane(page))).toBe(640);
-  expect(await width(diagramPane(page))).toBe(640);
+  const expectGap = async (gap: number) => {
+    const left = await roundedBox(sourcePane(page));
+    const right = await roundedBox(diagramPane(page));
+    expect(right.left - left.right).toBe(gap);
+    expect(right.right - right.left).toBe(left.right - left.left);
+  };
 
-  await page.addStyleTag({ content: ":root { --d4-pane-gap: 20px; }" });
-  const left = await roundedBox(sourcePane(page));
-  const right = await roundedBox(diagramPane(page));
-  expect(right.left - left.right).toBe(20);
-  expect(right.right - right.left).toBe(left.right - left.left);
+  await expectGap(4);
+  for (const gap of [0, 20]) {
+    await page.addStyleTag({ content: `:root { --d4-pane-gap: ${gap}px; }` });
+    await expectGap(gap);
+  }
 });
 
 test("a phone has no pane gap, even when one is set", async ({ page }) => {

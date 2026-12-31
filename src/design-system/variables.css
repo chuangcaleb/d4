@@ -29,7 +29,7 @@
   --d4-line-size-strong: 2px;
   --d4-focus-size: 2px; /* the outline around the focused control */
   --d4-control-size: 2rem;
-  --d4-pane-gap: 0px; /* ignored below 768px, where one pane shows at a time */
+  --d4-pane-gap: 0.25rem; /* ignored below 768px, where one pane shows at a time */
   --d4-lane-min: 26ch;
   --d4-lane-max: 52ch;
   --d4-dot-size: 0.625rem;

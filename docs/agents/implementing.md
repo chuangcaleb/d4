@@ -3,8 +3,8 @@
 ## Build
 
 Build in a worktree, on a branch from `origin/main`. The maintainer switches
-branches in the main checkout while you work. Before you create it, run
-`pnpm clean:worktrees` to clear those merged since the last session.
+branches in the main checkout while you work. Before you create the
+worktree, run `pnpm clean:worktrees` to remove merged ones.
 
 While iterating, run browser tests in one browser:
 `pnpm test:browser --project=chromium-wide`. Run the full suite once, before review.
@@ -32,6 +32,7 @@ End the PR body with one closing line per issue it finishes:
 
 ## After the merge
 
-Run `pnpm clean:worktrees` from the main checkout. If it keeps your worktree, tell the
+From the main checkout's folder, run your worktree's `scripts/clean-worktrees.sh` by its
+full path: that checkout may be on a branch without the script. If it keeps your worktree, tell the
 maintainer the reason it prints. If the work replaces a prototype branch, ask
 before deleting that one: its commits are not on `main`.

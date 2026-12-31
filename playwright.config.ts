@@ -1,11 +1,11 @@
 import { createHash } from "node:crypto";
 import { defineConfig, devices } from "@playwright/test";
 
-// Each checkout gets its own port, so worktrees can run tests at the same time.
 const checkoutHash = createHash("sha256")
   .update(import.meta.dirname)
   .digest();
-const PORT = 20000 + (checkoutHash.readUInt16BE() % 10000);
+const checkoutPort = 20000 + (checkoutHash.readUInt16BE() % 10000);
+const PORT = Number(process.env.TEST_PORT ?? checkoutPort);
 const BASE_URL = `http://localhost:${PORT}`;
 
 const browsers = {

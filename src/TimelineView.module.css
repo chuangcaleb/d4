@@ -16,9 +16,14 @@
   overflow-wrap: anywhere;
 }
 
-/* At least as wide as its Lanes, so the pane's padding stays beside the last one. */
+/*
+ * When the Lanes don't fit, they spill past the pane's own padding. This grid carries space of its
+ * own past the last Lane, and lays it over that padding when they do fit.
+ */
 .timeline {
   display: grid;
+  margin-inline-end: calc(-1 * var(--d4-space-xl));
+  padding-inline-end: var(--d4-space-xl);
   min-inline-size: min-content;
   line-height: var(--line-height);
 }

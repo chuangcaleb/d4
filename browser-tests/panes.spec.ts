@@ -7,7 +7,10 @@ import {
   headerTitle,
   isNarrow,
   lane,
+  laneHeadings,
+  less,
   loadTemplate,
+  more,
   offeredViews,
   roundedBox,
   showDiagram,
@@ -117,7 +120,7 @@ test("a phone has no pane gap, even when one is set", async ({ page }) => {
 
 /** Lane widths in characters of the diagram's font. */
 async function laneWidths(page: Page) {
-  return page.getByRole("heading", { level: 3 }).evaluateAll((headings) =>
+  return laneHeadings(page).evaluateAll((headings) =>
     headings.map((heading) => {
       const ruler = document.createElement("div");
       ruler.style.cssText = "position: absolute; inline-size: 100ch";
@@ -140,6 +143,9 @@ test("Lanes are 26 to 52 characters wide, and scroll sideways when they don't fi
   if (isNarrow(page)) {
     expect(await laneWidths(page)).toEqual([26, 26, 26]);
     expect(await hidden()).toBeGreaterThan(100);
+    await pane.evaluate((element) => element.scrollTo({ left: element.scrollWidth }));
+    const lastLane = await roundedBox(laneHeadings(page).last());
+    expect((await roundedBox(pane)).right - lastLane.right).toBe(16);
   } else {
     expect(await hidden()).toBe(0);
     await page.setViewportSize({ width: 2400, height: 720 });
@@ -151,12 +157,17 @@ test("only panes scroll, never the page", async ({ page }) => {
   for (const view of offeredViews(page)) {
     await chooseView(page, view);
     const pane = view === "Diagram" ? diagramPane(page) : source(page);
+    // The source scrolls inside a container of its own.
+    const scrolled = () =>
+      pane.evaluate((element) => {
+        let top = 0;
+        for (let box: Element | null = element; box; box = box.parentElement) top += box.scrollTop;
+        return top;
+      });
     await pane.hover({ position: { x: 100, y: 100 } });
     await page.mouse.wheel(300, 5000);
     await page.mouse.wheel(300, 5000);
-    if (view === "Diagram") {
-      await expect.poll(() => pane.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
-    }
+    await expect.poll(scrolled, view).toBeGreaterThan(0);
 
     expect(
       await page.evaluate(() => {
@@ -186,6 +197,8 @@ const misfits = (page: Page) =>
         }
         const last = texts.at(-1)?.getBoundingClientRect().bottom ?? 0;
         const isInterval = item.closest("section")?.dataset["type"] === "interval";
+        const next = item.nextElementSibling?.querySelector("h4")?.getBoundingClientRect().top;
+        if (next !== undefined && last > next + 1) problems.push(`overlaps: ${item.textContent}`);
         if (isInterval && last > item.getBoundingClientRect().bottom + 1) {
           problems.push(`spills over: ${item.textContent}`);
         }
@@ -233,17 +246,15 @@ test("text still fits when the font arrives late", async ({ page }) => {
 test("More shows an Entry's whole text, and Less cuts it again", async ({ page }) => {
   await source(page).fill(CROWDED);
   await chooseView(page, "Diagram");
-  const more = page.getByRole("button", { name: "More: Tight" });
-  const less = page.getByRole("button", { name: "Less: Tight" });
-  await expect(more).toBeVisible();
+  await expect(more(page, "Tight")).toBeVisible();
   const text = entry(page, "Tight").locator("xpath=../following-sibling::p");
   const cutBy = () => text.evaluate((element) => element.scrollHeight - element.clientHeight);
   expect(await cutBy()).toBeGreaterThan(1);
 
-  await more.click();
-  await expect(less).toHaveAttribute("aria-expanded", "true");
+  await more(page, "Tight").click();
+  await expect(less(page, "Tight")).toHaveAttribute("aria-expanded", "true");
   expect(await cutBy()).toBeLessThanOrEqual(1);
 
-  await less.click();
+  await less(page, "Tight").click();
   expect(await cutBy()).toBeGreaterThan(1);
 });

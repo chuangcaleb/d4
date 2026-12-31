@@ -1,6 +1,7 @@
 import { fileURLToPath } from "node:url";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import {
+  breakSource,
   chooseView,
   entry,
   error,
@@ -16,16 +17,12 @@ import {
   warning,
 } from "./web-editor";
 
+const FULL_ERROR = "line 1, column 1: version: must be 1\nline 3, column 1: shape: must be object";
 const brokenFile = fileURLToPath(new URL("./fixtures/broken.yaml", import.meta.url));
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/");
 });
-
-async function breakSource(page: Page) {
-  await source(page).fill("version: 1\nkind: timeline\nshape: nonsense");
-  await expect(error(page)).toBeVisible();
-}
 
 test("the full error shows with the source, and only a warning without it", async ({ page }) => {
   await breakSource(page);
@@ -36,7 +33,7 @@ test("the full error shows with the source, and only a warning without it", asyn
       await expect(warning(page)).toBeVisible();
       await expect(error(page)).toBeHidden();
     } else {
-      await expect(error(page)).toContainText("shape");
+      await expect(error(page)).toHaveText(FULL_ERROR, { useInnerText: true });
       await expect(warning(page)).toHaveCount(0);
     }
   }

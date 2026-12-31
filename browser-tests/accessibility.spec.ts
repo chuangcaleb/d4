@@ -1,11 +1,13 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import {
+  breakSource,
   chooseView,
   CROWDED,
-  error,
   fileButton,
+  less,
   menu,
+  more,
   offeredViews,
   source,
   viewList,
@@ -16,14 +18,23 @@ import {
 const WCAG_AA = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
 async function expectAccessible(page: Page, state: string) {
-  const { violations, passes } = await new AxeBuilder({ page })
+  const hasPopup = await menu(page).or(viewList(page)).isVisible();
+  const { violations, incomplete, passes } = await new AxeBuilder({ page })
     .withTags(WCAG_AA)
     // Base UI's own: unnamed on purpose, and buttons only in Safari, so VoiceOver can reach them.
     .exclude("[data-base-ui-focus-guard]")
     .analyze();
 
   expect(passes.map(({ id }) => id)).toContain("color-contrast");
-  const problems = violations.flatMap(({ id, nodes }) =>
+  // Contrast that axe can't decide counts too, except on icons, which aren't text, and while a popup
+  // is open: it covers the page, whose text is checked once it closes.
+  const undecided = incomplete
+    .filter(({ id }) => id === "color-contrast" && !hasPopup)
+    .map((rule) => ({
+      ...rule,
+      nodes: rule.nodes.filter(({ html }) => !html.includes('aria-hidden="true"')),
+    }));
+  const problems = [...violations, ...undecided].flatMap(({ id, nodes }) =>
     nodes.map(({ target, failureSummary }) => `${id}: ${target.join(" ")}\n${failureSummary}`),
   );
   expect(problems, state).toEqual([]);
@@ -57,8 +68,7 @@ for (const colorScheme of ["light", "dark"] as const) {
     });
 
     test("an error and its warning are accessible", async ({ page }) => {
-      await source(page).fill("version: 1\nkind: timeline\nshape: nonsense");
-      await expect(error(page)).toBeVisible();
+      await breakSource(page);
       await expectAccessible(page, "error");
 
       await chooseView(page, "Diagram");
@@ -69,8 +79,8 @@ for (const colorScheme of ["light", "dark"] as const) {
     test("an open Entry is accessible", async ({ page }) => {
       await source(page).fill(CROWDED);
       await chooseView(page, "Diagram");
-      await page.getByRole("button", { name: "More: Tight" }).click();
-      await expect(page.getByRole("button", { name: "Less: Tight" })).toBeVisible();
+      await more(page, "Tight").click();
+      await expect(less(page, "Tight")).toBeVisible();
       await expectAccessible(page, "open Entry");
     });
   });

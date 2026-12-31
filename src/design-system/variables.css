@@ -9,6 +9,9 @@
   --d4-color-muted: light-dark(#4f5d5c, #9fb0b0);
   --d4-color-line: light-dark(#93a8b5, #5a6e74);
   --d4-color-accent: light-dark(#1f4fa3, #9cc4ff);
+  --d4-color-hover: color-mix(in srgb, var(--d4-color-ink) 14%, transparent);
+  --d4-color-current-line: color-mix(in srgb, var(--d4-color-ink) 4%, transparent);
+  --d4-color-selection: color-mix(in srgb, var(--d4-color-accent) 35%, transparent);
   --d4-color-error: light-dark(#a3112b, #ff9ca8);
   --d4-color-dim: rgb(0 0 0 / 0.45); /* over the page behind a full-width popup */
   --d4-font-ui: "Courier Prime", Courier, monospace;

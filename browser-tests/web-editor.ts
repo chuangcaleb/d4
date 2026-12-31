@@ -24,6 +24,14 @@ export const diagramPane = (page: Page) =>
   page.getByRole("region", { name: "Diagram", exact: true });
 
 /** The full message, shown with the source. */
+export const laneHeadings = (page: Page) => page.getByRole("heading", { level: 3 });
+
+export const more = (page: Page, name: string) =>
+  page.getByRole("button", { name: `More: ${name}`, exact: true });
+
+export const less = (page: Page, name: string) =>
+  page.getByRole("button", { name: `Less: ${name}`, exact: true });
+
 export const error = (page: Page) => sourcePane(page).getByRole("alert");
 
 /** The short warning, shown where the source is not. */
@@ -102,6 +110,12 @@ export async function showDiagram(page: Page) {
 
 export async function showEditor(page: Page) {
   if (isNarrow(page)) await chooseView(page, "Editor");
+}
+
+/** Gives the source two errors. */
+export async function breakSource(page: Page) {
+  await source(page).fill("version: 2\nkind: timeline\nshape: nonsense");
+  await expect(error(page)).toBeVisible();
 }
 
 /** "Tight" has no room for its text; "Roomy" has much more than it needs. */

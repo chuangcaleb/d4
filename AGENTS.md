@@ -3,6 +3,9 @@ or reasons. Justify every suggestion from the current repo or the user's words.
 
 Keep the repo AI-vendor-agnostic: no lock-in to one provider or model.
 
+Before implementing a ticket or spec, read `docs/agents/implementing.md`: how to
+test, review, open the PR and close the issues.
+
 Before changing the web editor's look, layout or labels, read `DESIGN.md`.
 
 ## Agent skills

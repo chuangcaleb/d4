@@ -1,22 +1,46 @@
+/* The page colour, so that every surface stands out from it. */
+html:has(.gallery) {
+  background: var(--d4-color-page);
+}
+
 .gallery {
-  display: flex;
-  flex-direction: column;
-  align-items: start;
-  gap: var(--d4-space-l);
   max-inline-size: var(--d4-gallery-max-size);
   margin: var(--d4-space-xl);
   color: var(--d4-color-ink);
   font-family: var(--d4-font-ui);
 }
 
+.gallery :is(h1, h2, p) {
+  margin: 0;
+}
+
+.component {
+  margin-block-start: calc(2 * var(--d4-space-xl));
+  padding-block-start: var(--d4-space-l);
+  border-block-start: var(--d4-line-size-strong) solid var(--d4-color-ink);
+}
+
+/* Side by side when there is room, so an open popup has space below it and doesn't flip up. */
+.examples {
+  display: grid;
+  gap: var(--d4-space-xl);
+  margin-block-start: var(--d4-space-l);
+}
+
+@media (width >= 768px) {
+  .examples {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.example > p {
+  margin-block-end: var(--d4-space-m);
+  font-size: var(--d4-font-size-small);
+}
+
 /* Room for the popup that is open from the start. */
 .openPopup {
   min-block-size: var(--d4-gallery-open-popup-size);
-}
-
-.source,
-.diagram {
-  align-self: stretch;
 }
 
 .source {

@@ -2,7 +2,7 @@
 .warning {
   flex: none;
   color: var(--d4-color-error);
-  font-family: var(--d4-font-ui);
+  font-family: var(--d4-font-source);
   font-size: var(--d4-font-size-small);
   line-height: 1.4;
 }

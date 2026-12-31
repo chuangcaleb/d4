@@ -1,5 +1,5 @@
 import { fileURLToPath } from "node:url";
-import { expect, test } from "@playwright/test";
+import { expect, test, type Locator } from "@playwright/test";
 import {
   breakSource,
   chooseView,
@@ -37,6 +37,17 @@ test("the full error shows with the source, and only a warning without it", asyn
       await expect(warning(page)).toHaveCount(0);
     }
   }
+});
+
+test("errors use the source's font", async ({ page }) => {
+  await breakSource(page);
+  const font = (locator: Locator) =>
+    locator.evaluate((element) => getComputedStyle(element).fontFamily);
+  const sourceFont = await font(source(page));
+
+  expect(await font(error(page))).toBe(sourceFont);
+  await chooseView(page, "Diagram");
+  expect(await font(warning(page))).toBe(sourceFont);
 });
 
 test("the warning leads to Editor, with focus on the full error", async ({ page }) => {

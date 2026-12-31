@@ -1,5 +1,5 @@
 // Every design system component in its states. Served by `pnpm dev` only: not part of the build.
-import { StrictMode, useState } from "react";
+import { StrictMode, useState, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import { Button } from "../design-system/Button";
 import { ErrorMessage, ErrorWarning } from "../design-system/ErrorMessage";
@@ -37,53 +37,83 @@ function ExampleSelect({ label, startsOpen = false }: { label: string; startsOpe
   );
 }
 
+function Component({ name, children }: { name: string; children: ReactNode }) {
+  return (
+    <section className={styles.component}>
+      <h2>{name}</h2>
+      <div className={styles.examples}>{children}</div>
+    </section>
+  );
+}
+
+function Example({ state, children }: { state: string; children: ReactNode }) {
+  return (
+    <div className={styles.example}>
+      <p>{state}</p>
+      {children}
+    </div>
+  );
+}
+
 function Gallery() {
   return (
     <div className={styles.gallery}>
       <h1>Component gallery</h1>
 
-      <h2>Menu</h2>
-      {/* The open one comes first: lower down the window it would flip up over other examples. */}
-      <p>Open.</p>
-      <div className={styles.openPopup}>
-        <Menu label="Open menu" defaultOpen modal={false}>
-          <ExampleItems />
-        </Menu>
-      </div>
-      <p>Closed. Arrow keys or the pointer highlight an item.</p>
-      <Menu label="Menu">
-        <ExampleItems />
-      </Menu>
+      <Component name="Menu">
+        <Example state="Open.">
+          <div className={styles.openPopup}>
+            <Menu label="Open menu" defaultOpen modal={false}>
+              <ExampleItems />
+            </Menu>
+          </div>
+        </Example>
+        <Example state="Closed. Arrow keys or the pointer highlight an item.">
+          <Menu label="Menu">
+            <ExampleItems />
+          </Menu>
+        </Example>
+      </Component>
 
-      <h2>Select</h2>
-      <p>Open. The current option is checked.</p>
-      <div className={styles.openPopup}>
-        <ExampleSelect label="Open select" startsOpen />
-      </div>
-      <p>Closed. Arrow keys or the pointer highlight an option.</p>
-      <ExampleSelect label="Select" />
+      <Component name="Select">
+        <Example state="Open. The current option is checked.">
+          <div className={styles.openPopup}>
+            <ExampleSelect label="Open select" startsOpen />
+          </div>
+        </Example>
+        <Example state="Closed. Arrow keys or the pointer highlight an option.">
+          <ExampleSelect label="Select" />
+        </Example>
+      </Component>
 
-      <h2>Button</h2>
-      <p>At rest. Point at it for hover, and Tab to it for focus.</p>
-      <Button>Button</Button>
-      <p>Its popup is open.</p>
-      <Button data-popup-open>Button</Button>
+      <Component name="Button">
+        <Example state="At rest. Point at it for hover, and Tab to it for focus.">
+          <Button>Button</Button>
+        </Example>
+        <Example state="Its popup is open.">
+          <Button data-popup-open>Button</Button>
+        </Example>
+      </Component>
 
-      <h2>Error message</h2>
-      <p>In full, on the source surface. Tab to it for focus.</p>
-      <div className={styles.source}>
-        <ErrorMessage>A short error.</ErrorMessage>
-      </div>
-      <p>Too long to show at once, so it scrolls.</p>
-      <div className={styles.source}>
-        <ErrorMessage>{longError.join("\n")}</ErrorMessage>
-      </div>
-      <p>The warning that leads to it, on the diagram surface.</p>
-      <div className={styles.diagram}>
-        <ErrorWarning actionLabel="Go to Editor" onAction={nothing}>
-          The source has an error.
-        </ErrorWarning>
-      </div>
+      <Component name="Error message">
+        <Example state="In full, on the source surface. Tab to it for focus.">
+          <div className={styles.source}>
+            <ErrorMessage>A short error.</ErrorMessage>
+          </div>
+        </Example>
+        <Example state="Too long to show at once, so it scrolls.">
+          <div className={styles.source}>
+            <ErrorMessage>{longError.join("\n")}</ErrorMessage>
+          </div>
+        </Example>
+        <Example state="The warning that leads to it, on the diagram surface.">
+          <div className={styles.diagram}>
+            <ErrorWarning actionLabel="Go to Editor" onAction={nothing}>
+              The source has an error.
+            </ErrorWarning>
+          </div>
+        </Example>
+      </Component>
     </div>
   );
 }

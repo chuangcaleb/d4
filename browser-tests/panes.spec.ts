@@ -106,13 +106,13 @@ test("panes stay equally wide with long source lines, whatever the gap", async (
     const right = await roundedBox(diagramPane(page));
     expect(right.left - left.right).toBe(gap);
     expect(right.right - right.left).toBe(left.right - left.left);
+    // The gap is only between panes: they still reach the window's edges.
+    expect([left.left, right.right, left.bottom, right.bottom]).toEqual([0, 1280, 720, 720]);
   };
 
-  await expectGap(4);
-  for (const gap of [0, 20]) {
-    await page.addStyleTag({ content: `:root { --d4-pane-gap: ${gap}px; }` });
-    await expectGap(gap);
-  }
+  await expectGap(0);
+  await page.addStyleTag({ content: ":root { --d4-pane-gap: 20px; }" });
+  await expectGap(20);
 });
 
 test("a phone has no pane gap, even when one is set", async ({ page }) => {
@@ -149,7 +149,7 @@ test("Lanes are 26 to 52 characters wide, and scroll sideways when they don't fi
     expect(await hidden()).toBeGreaterThan(100);
     await pane.evaluate((element) => element.scrollTo({ left: element.scrollWidth }));
     const lastLane = await roundedBox(laneHeadings(page).last());
-    expect((await roundedBox(pane)).right - lastLane.right).toBe(16);
+    expect((await roundedBox(pane)).right - lastLane.right).toBe(24);
   } else {
     expect(await hidden()).toBe(0);
     await page.setViewportSize({ width: 2400, height: 720 });

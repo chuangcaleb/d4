@@ -22,8 +22,8 @@
  */
 .timeline {
   display: grid;
-  margin-inline-end: calc(-1 * var(--d4-space-xl));
-  padding-inline-end: var(--d4-space-xl);
+  margin-inline-end: calc(-1 * var(--d4-diagram-padding));
+  padding-inline-end: var(--d4-diagram-padding);
   min-inline-size: min-content;
   line-height: var(--line-height);
 }

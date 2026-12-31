@@ -16,7 +16,6 @@ html:has(.app) {
 @media (width >= 768px) {
   .app {
     column-gap: var(--d4-pane-gap);
-    padding: 0 var(--d4-pane-gap) var(--d4-pane-gap);
   }
 }
 
@@ -64,7 +63,7 @@ html:has(.app) {
 
 .scroller {
   flex: 1;
-  padding: var(--d4-space-xl);
+  padding: var(--d4-diagram-padding);
   overflow: auto;
   overscroll-behavior: contain;
 }

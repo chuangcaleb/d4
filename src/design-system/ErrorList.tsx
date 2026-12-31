@@ -12,8 +12,8 @@ export function ErrorList({ errors, hint }: ErrorListProps) {
         {errors.map(({ line, text, onSelect }, index) => (
           <li key={index}>
             <button type="button" className={styles.row} onClick={onSelect}>
-              {line !== undefined && <span className={styles.line}>Line {line} ·</span>}
-              <span>{text}</span>
+              {line !== undefined && <span className={styles.line}>Line {line} · </span>}
+              {text}
             </button>
           </li>
         ))}

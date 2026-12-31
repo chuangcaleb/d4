@@ -38,8 +38,8 @@ test("errors are underlined, counted and announced, until they are fixed", async
 
   await errorCount(page).click();
   await expect(errorRows(page)).toHaveText([
-    "Line 1 ·version: must be 1",
-    "Line 3 ·shape: must be object",
+    "Line 1 · version: must be 1",
+    "Line 3 · shape: must be object",
   ]);
   await errorCount(page).click();
 

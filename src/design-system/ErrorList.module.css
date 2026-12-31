@@ -7,17 +7,14 @@
 
 .list {
   margin: 0;
-  padding: 0;
+  padding: var(--d4-space-s) 0;
   list-style: none;
 }
 
 .row {
-  display: flex;
-  gap: var(--d4-space-m);
-  align-items: baseline;
+  display: block;
   inline-size: 100%;
-  min-block-size: var(--d4-control-size);
-  padding: var(--d4-space-m) var(--d4-space-xl);
+  padding: var(--d4-space-xs) var(--d4-space-xl);
   border: 0;
   background: none;
   color: var(--d4-color-error);
@@ -27,8 +24,13 @@
   cursor: pointer;
 }
 
+@media (pointer: coarse) {
+  .row {
+    min-block-size: var(--d4-control-size);
+  }
+}
+
 .line {
-  flex: none;
   color: var(--d4-color-ink);
   font-weight: 700;
 }
@@ -48,5 +50,5 @@
 
 .hint {
   margin: 0;
-  padding: var(--d4-space-l) var(--d4-space-xl);
+  padding: var(--d4-space-xs) var(--d4-space-xl);
 }

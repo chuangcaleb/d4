@@ -14,7 +14,6 @@ html:has(.app) {
 }
 
 .header {
-  gap: var(--d4-space-xl);
   grid-column: 1 / -1;
   display: flex;
   align-items: center;
@@ -26,6 +25,7 @@ html:has(.app) {
   flex: 0 1 auto;
   max-inline-size: var(--d4-title-max);
   margin: 0;
+  margin-inline-end: var(--d4-space-xl);
   overflow: hidden;
   font-size: var(--d4-font-size-ui);
   font-weight: 400;

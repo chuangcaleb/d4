@@ -17,8 +17,8 @@
 }
 
 /*
- * When the Lanes don't fit, they spill past the pane's own padding. This grid carries space of its
- * own past the last Lane, and lays it over that padding when they do fit.
+ * The padding keeps space after the last Lane when Lanes overflow. The negative margin cancels it
+ * when they fit.
  */
 .timeline {
   display: grid;

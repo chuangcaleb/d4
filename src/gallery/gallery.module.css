@@ -1,4 +1,3 @@
-/* The page colour, so that every surface stands out from it. */
 html:has(.gallery) {
   background: var(--d4-color-page);
 }
@@ -20,7 +19,7 @@ html:has(.gallery) {
   border-block-start: var(--d4-line-size-strong) solid var(--d4-color-ink);
 }
 
-/* Side by side when there is room, so an open popup has space below it and doesn't flip up. */
+/* Side by side, so an open popup has space below and doesn't flip up. */
 .examples {
   display: grid;
   gap: var(--d4-space-xl);
@@ -38,7 +37,6 @@ html:has(.gallery) {
   font-size: var(--d4-font-size-small);
 }
 
-/* Room for the popup that is open from the start. */
 .openPopup {
   min-block-size: var(--d4-gallery-open-popup-size);
 }

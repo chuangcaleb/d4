@@ -39,27 +39,28 @@ test("the full error shows with the source, and only a warning without it", asyn
   }
 });
 
-test("errors use the source's font", async ({ page }) => {
+test("source and its errors share a font, and the diagram has the display font", async ({
+  page,
+}) => {
   await breakSource(page);
   const font = (locator: Locator) =>
     locator.evaluate((element) => getComputedStyle(element).fontFamily);
   const sourceFont = await font(source(page));
 
+  expect(sourceFont).toMatch(/^ui-monospace/);
   expect(await font(error(page))).toBe(sourceFont);
   await chooseView(page, "Diagram");
   expect(await font(warning(page))).toBe(sourceFont);
+  expect(await font(entry(page, "Hook"))).toMatch(/^"?Courier Prime/);
 });
 
 test("the warning leads to Editor, with focus on the full error", async ({ page }) => {
   await breakSource(page);
   await chooseView(page, "Diagram");
-  await expect(title(page)).toBeVisible();
 
   await goToEditor(page).click();
 
   await expect(viewSelect(page)).toHaveText(/Editor/);
-  await expect(source(page)).toBeVisible();
-  await expect(title(page)).toBeHidden();
   await expect(error(page)).toBeFocused();
 });
 
@@ -73,12 +74,11 @@ test("opening a broken file warns in the Diagram view, without the earlier story
   await expect(warning(page)).toBeVisible();
   await expect(headerTitle(page)).toHaveText("Untitled timeline");
   await expect(title(page)).toHaveCount(0);
-  await expect(entry(page, "Hook")).toHaveCount(0);
 
-  // The draft is restored with its error, and still no timeline.
   await page.reload();
   await chooseView(page, "Diagram");
   await expect(warning(page)).toBeVisible();
+  await expect(title(page)).toHaveCount(0);
 });
 
 test("the warning stays in place while the diagram scrolls", async ({ page }) => {

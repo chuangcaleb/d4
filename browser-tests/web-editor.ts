@@ -14,7 +14,6 @@ export const title = (page: Page) => page.getByRole("heading", { level: 2 });
 export const lane = (page: Page, name: string) =>
   page.getByRole("heading", { level: 3, name, exact: true });
 
-/** An entry's heading in the diagram. */
 export const entry = (page: Page, name: string) =>
   page.getByRole("heading", { level: 4, name, exact: true });
 
@@ -23,7 +22,6 @@ export const sourcePane = (page: Page) => page.getByRole("region", { name: "Sour
 export const diagramPane = (page: Page) =>
   page.getByRole("region", { name: "Diagram", exact: true });
 
-/** The full message, shown with the source. */
 export const laneHeadings = (page: Page) => page.getByRole("heading", { level: 3 });
 
 export const more = (page: Page, name: string) =>
@@ -32,6 +30,7 @@ export const more = (page: Page, name: string) =>
 export const less = (page: Page, name: string) =>
   page.getByRole("button", { name: `Less: ${name}`, exact: true });
 
+/** The full message, shown with the source. */
 export const error = (page: Page) => sourcePane(page).getByRole("alert");
 
 /** The short warning, shown where the source is not. */

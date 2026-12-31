@@ -25,7 +25,6 @@
   outline-offset: calc(-1 * var(--d4-focus-size));
 }
 
-/* A button whose popup is open takes the popup's colour. */
 .button[data-popup-open] {
   background: var(--d4-color-surface-popup);
 }

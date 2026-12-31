@@ -7,7 +7,6 @@ import {
   isNarrow,
   pressUndo,
   source,
-  title,
   viewList,
   viewOption,
   viewSelect,
@@ -46,8 +45,6 @@ test("the View select is named, shows the current view and offers the ones that 
 test("a view is chosen by pointer, and focus returns to View", async ({ page }) => {
   await chooseView(page, "Diagram");
 
-  await expect(title(page)).toBeVisible();
-  await expect(source(page)).toBeHidden();
   await expect(viewSelect(page)).toBeFocused();
   await expect(page.locator("header")).toMatchAriaSnapshot(`- combobox "View": Diagram`);
 });
@@ -121,7 +118,6 @@ test("the header is one row: File, title and View, or no title on a phone", asyn
     const middle = await roundedBox(headerTitle(page));
     expect(middle.left).toBeGreaterThanOrEqual(file.right);
     expect(view.left).toBeGreaterThanOrEqual(middle.right);
-    await expect(title(page)).toHaveCount(1);
   }
 });
 

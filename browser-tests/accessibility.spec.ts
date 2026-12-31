@@ -26,8 +26,8 @@ async function expectAccessible(page: Page, state: string) {
     .analyze();
 
   expect(passes.map(({ id }) => id)).toContain("color-contrast");
-  // Contrast that axe can't decide counts too, except on icons, which aren't text, and while a popup
-  // is open: it covers the page, whose text is checked once it closes.
+  // Contrast axe can't decide counts too, except on icons, and behind a popup, where text is
+  // checked once it closes.
   const undecided = incomplete
     .filter(({ id }) => id === "color-contrast" && !hasPopup)
     .map((rule) => ({

@@ -7,7 +7,6 @@ interface ErrorMessageProps {
   ref?: Ref<HTMLPreElement>;
 }
 
-/** An error in full. */
 export function ErrorMessage({ children, ref }: ErrorMessageProps) {
   return (
     // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- The keyboard can only scroll it once focused.
@@ -24,7 +23,6 @@ interface ErrorWarningProps {
   onAction: () => void;
 }
 
-/** A short stand-in for an error that shows in full elsewhere. */
 export function ErrorWarning({ children, actionLabel, onAction }: ErrorWarningProps) {
   return (
     <div role="alert" className={styles.warning}>

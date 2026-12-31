@@ -88,7 +88,7 @@
 }
 
 .point .block {
-  --center-first-label-on-dot: calc(var(--line-height) / -2);
+  --center-first-label-on-dot: calc(var(--line-height) / -2 + var(--d4-font-ui-drop));
   translate: 0 var(--center-first-label-on-dot);
 }
 

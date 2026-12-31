@@ -15,8 +15,6 @@ const allowedValues = {
 
 /** @type {import("stylelint").Config} */
 export default {
-  // The only file skipped entirely: the old stylesheet. Remove this line with issue #41, which deletes the file.
-  ignoreFiles: ["src/style.css"],
   // A stylelint-disable comment must name its rule, say why after "--", and still be needed.
   reportUnscopedDisables: true,
   reportDescriptionlessDisables: true,

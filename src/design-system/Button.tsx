@@ -1,4 +1,5 @@
 import type { ComponentProps } from "react";
+import "./base.css";
 import "./font.css";
 import "./variables.css";
 import styles from "./Button.module.css";

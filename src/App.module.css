@@ -1,13 +1,33 @@
+html:has(.app) {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+.app {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-columns: repeat(var(--pane-count), minmax(0, 1fr));
+  column-gap: var(--d4-pane-gap);
+  background: var(--d4-color-page);
+}
+
 .header {
+  grid-column: 1 / -1;
   display: flex;
   align-items: center;
   color: var(--d4-color-ink);
   font-family: var(--d4-font-ui);
+  line-height: normal;
 }
 
 .title {
   flex: 1;
+  margin: 0;
   overflow: hidden;
+  font-size: var(--d4-font-size-ui);
+  font-weight: 400;
   text-align: center;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -18,8 +38,41 @@
   margin-inline-start: auto;
 }
 
+.pane {
+  display: flex;
+  flex-direction: column;
+}
+
+.pane[hidden] {
+  display: none;
+}
+
+.source {
+  background: var(--d4-color-surface-source);
+}
+
+.diagram {
+  background: var(--d4-color-surface-diagram);
+}
+
+.scroller {
+  flex: 1;
+  padding: var(--d4-diagram-padding);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.scroller:focus-visible {
+  outline: var(--d4-focus-size) solid var(--d4-color-accent);
+  outline-offset: calc(-1 * var(--d4-focus-size));
+}
+
 @media (width < 768px) {
+  /* Hidden visually, kept for screen readers. */
   .title {
-    display: none;
+    position: absolute;
+    inline-size: var(--d4-line-size);
+    block-size: var(--d4-line-size);
+    clip-path: inset(50%);
   }
 }

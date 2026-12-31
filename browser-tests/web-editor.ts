@@ -6,13 +6,39 @@ export type View = "Editor" | "Side by side" | "Diagram";
 
 export const source = (page: Page) => page.getByRole("textbox", { name: "Timeline YAML" });
 
-export const title = (page: Page) => page.getByRole("heading", { level: 1 });
+export const headerTitle = (page: Page) => page.getByRole("heading", { level: 1 });
 
-/** An entry's heading in the diagram. */
-export const entry = (page: Page, name: string) =>
+/** The timeline's title in the diagram. */
+export const title = (page: Page) => page.getByRole("heading", { level: 2 });
+
+export const lane = (page: Page, name: string) =>
   page.getByRole("heading", { level: 3, name, exact: true });
 
-export const error = (page: Page) => page.getByRole("alert");
+export const entry = (page: Page, name: string) =>
+  page.getByRole("heading", { level: 4, name, exact: true });
+
+export const sourcePane = (page: Page) => page.getByRole("region", { name: "Source", exact: true });
+
+export const diagramPane = (page: Page) =>
+  page.getByRole("region", { name: "Diagram", exact: true });
+
+export const laneHeadings = (page: Page) => page.getByRole("heading", { level: 3 });
+
+export const more = (page: Page, name: string) =>
+  page.getByRole("button", { name: `More: ${name}`, exact: true });
+
+export const less = (page: Page, name: string) =>
+  page.getByRole("button", { name: `Less: ${name}`, exact: true });
+
+/** The full message, shown with the source. */
+export const error = (page: Page) => sourcePane(page).getByRole("alert");
+
+/** The short warning, shown where the source is not. */
+export const warning = (page: Page) =>
+  page.getByRole("alert").filter({ hasText: "The source has an error." });
+
+export const goToEditor = (page: Page) =>
+  warning(page).getByRole("button", { name: "Go to Editor" });
 
 export const fileButton = (page: Page) => page.getByRole("button", { name: "File", exact: true });
 
@@ -73,6 +99,9 @@ export async function roundedBox(locator: Locator) {
 
 export const isNarrow = (page: Page) => (page.viewportSize()?.width ?? 0) < 768;
 
+export const offeredViews = (page: Page): View[] =>
+  isNarrow(page) ? ["Editor", "Diagram"] : ["Editor", "Side by side", "Diagram"];
+
 /** A narrow screen shows one pane at a time. */
 export async function showDiagram(page: Page) {
   if (isNarrow(page)) await chooseView(page, "Diagram");
@@ -81,3 +110,24 @@ export async function showDiagram(page: Page) {
 export async function showEditor(page: Page) {
   if (isNarrow(page)) await chooseView(page, "Editor");
 }
+
+/** Gives the source two errors. */
+export async function breakSource(page: Page) {
+  await source(page).fill("version: 2\nkind: timeline\nshape: nonsense");
+  await expect(error(page)).toBeVisible();
+}
+
+/** "Tight" has no room for its text; "Roomy" has much more than it needs. */
+export const CROWDED = `
+version: 1
+kind: timeline
+shape:
+  acts:
+    type: interval
+    entries:
+      tight: { at: 0 }
+      roomy: { at: 0.1 }
+data:
+  acts.tight: ${"A long story in a short act. ".repeat(20)}
+  acts.roomy: ${"A long story in a long act. ".repeat(12)}
+`;

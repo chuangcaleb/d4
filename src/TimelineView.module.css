@@ -1,0 +1,172 @@
+.diagram {
+  color: var(--d4-color-ink-soft);
+  font-family: var(--d4-font-ui);
+  font-size: var(--d4-font-size-small);
+}
+
+.diagram :is(h2, h3, h4, p, ol) {
+  margin: 0;
+  padding: 0;
+}
+
+.diagram :is(h2, h3, h4) {
+  color: var(--d4-color-ink-strong);
+}
+
+.diagram .title {
+  margin-block-end: var(--d4-space-xl);
+  font-size: var(--d4-font-size-title);
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+/* Without this padding, Lanes that overflow end flush with the edge. */
+.timeline {
+  display: grid;
+  margin-inline-end: calc(-1 * var(--d4-diagram-padding));
+  padding-inline-end: var(--d4-diagram-padding);
+  min-inline-size: min-content;
+  line-height: var(--line-height);
+}
+
+.lane {
+  display: grid;
+  grid-row: 1 / -1;
+  grid-template-rows: subgrid;
+}
+
+.lane > * {
+  grid-column: 1;
+}
+
+.lane .laneLabel {
+  padding-block-end: calc(2 * var(--d4-space-l));
+  font-size: var(--d4-font-size-ui);
+}
+
+.lane ol {
+  display: grid;
+  grid-row: 2 / -1;
+  grid-template-rows: subgrid;
+  list-style: none;
+}
+
+.lane li {
+  position: relative;
+}
+
+.dots {
+  position: relative;
+  pointer-events: none;
+}
+
+.dots div {
+  position: absolute;
+  inline-size: var(--d4-dot-size);
+  block-size: var(--d4-dot-size);
+  border-radius: 50%;
+  translate: 0 -50%;
+  background: var(--d4-color-ink);
+}
+
+.interval {
+  border: solid var(--d4-color-line);
+  border-width: var(--d4-line-size) 0;
+}
+
+.interval + .interval:not(.reserved) {
+  border-block-start: 0;
+}
+
+.interval .entry {
+  padding: var(--interval-padding);
+}
+
+.point .entry {
+  padding-block-end: var(--d4-space-s);
+  padding-inline-start: calc(2 * var(--d4-dot-size));
+}
+
+.point .block {
+  --center-first-label-on-dot: calc(var(--line-height) / -2 + var(--d4-font-ui-drop));
+  translate: 0 var(--center-first-label-on-dot);
+}
+
+.reserved {
+  visibility: hidden;
+}
+
+.entry {
+  overflow-wrap: anywhere;
+}
+
+.heading {
+  display: flex;
+  gap: var(--d4-space-m);
+}
+
+.heading h4 {
+  font-size: inherit;
+}
+
+.toggle {
+  position: relative;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--d4-color-accent);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* Extends the touch target without taking space from the text. */
+.toggle::after {
+  content: "";
+  position: absolute;
+  inset: calc((100% - var(--d4-control-size)) / 2) calc(-1 * var(--d4-space-m));
+}
+
+.toggle:focus-visible {
+  outline: var(--d4-focus-size) solid var(--d4-color-accent);
+}
+
+@media (hover: hover) {
+  .toggle:hover {
+    background: var(--d4-color-accent);
+    color: var(--d4-color-surface-diagram);
+    text-decoration: none;
+  }
+}
+
+.text {
+  white-space: pre-line;
+}
+
+.noText {
+  color: var(--d4-color-muted);
+  font-style: italic;
+}
+
+.cut {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: var(--max-lines);
+  max-block-size: calc(var(--max-lines) * var(--line-height));
+}
+
+.block {
+  position: absolute;
+  inset: 0;
+}
+
+.open {
+  z-index: 1;
+  inset-block-end: auto;
+  min-block-size: 100%;
+  background: var(--d4-color-surface-diagram);
+  box-shadow:
+    0 0 0 var(--d4-line-size) var(--d4-color-ink),
+    var(--d4-popup-shadow);
+}

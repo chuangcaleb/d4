@@ -9,10 +9,11 @@ import {
   type Block,
   type Layout,
 } from "./layout";
+import styles from "./TimelineView.module.css";
 import { SAME_POSITION, type Entry, type Lane, type Timeline } from "./timeline";
 
 const ROUNDING_TOLERANCE_LINES = 0.05;
-const LANE_GAP = "1rem";
+const LANE_GAP = "var(--d4-space-xl)";
 const HIDDEN_KEEPING_SPACE: CSSProperties = { visibility: "hidden" };
 
 const percent = (position: number) => `${position * 100}%`;
@@ -27,22 +28,20 @@ export function TimelineView({ timeline }: { timeline: Timeline }) {
     gridTemplateRows: grid.template,
   } satisfies CSSProperties;
   return (
-    <>
-      {timeline.title && <h1>{timeline.title}</h1>}
-      <section aria-label="Timeline">
-        <div className="timeline" style={style}>
-          {layout.lanes.map(({ lane, blocks }, index) => (
-            <LaneView
-              key={lane.key}
-              lane={lane}
-              blocks={blocks}
-              grid={grid}
-              column={`lane${index}`}
-            />
-          ))}
-        </div>
-      </section>
-    </>
+    <div className={styles.diagram}>
+      {timeline.title && <h2 className={styles.title}>{timeline.title}</h2>}
+      <div className={styles.timeline} style={style}>
+        {layout.lanes.map(({ lane, blocks }, index) => (
+          <LaneView
+            key={lane.key}
+            lane={lane}
+            blocks={blocks}
+            grid={grid}
+            column={`lane${index}`}
+          />
+        ))}
+      </div>
+    </div>
   );
 }
 
@@ -50,7 +49,7 @@ function columnTemplate(lanes: Lane[]) {
   const columns = lanes.map((lane, index) => {
     const previous = lanes[index - 1];
     const flush = !previous || (previous.type === "interval" && lane.type === "interval");
-    return `${flush ? "" : `${LANE_GAP} `}[lane${index}] minmax(14rem, 1fr)`;
+    return `${flush ? "" : `${LANE_GAP} `}[lane${index}] minmax(var(--d4-lane-min), var(--d4-lane-max))`;
   });
   return columns.join(" ");
 }
@@ -86,8 +85,8 @@ function LaneView({
   column: string;
 }) {
   return (
-    <section className="lane" data-type={lane.type} style={{ gridColumn: column }}>
-      <h2>{lane.label}</h2>
+    <section className={styles.lane} data-type={lane.type} style={{ gridColumn: column }}>
+      <h3 className={styles.laneLabel}>{lane.label}</h3>
       {blocks.map((block) => (
         <InvisibleSizer key={block.start} type={lane.type} block={block} grid={grid} />
       ))}
@@ -103,7 +102,7 @@ function LaneView({
       </ol>
       {lane.type === "point" && (
         <div
-          className="dots"
+          className={styles.dots}
           aria-hidden="true"
           style={{ gridRow: grid.scale, minBlockSize: `${MIN_ENTRY_HEIGHT_REM}rem` }}
         >
@@ -122,7 +121,7 @@ function InvisibleSizer({ type, block, grid }: { type: Lane["type"]; block: Bloc
   const maxLines = block.reserves === "labels" ? 0 : isPastEnd ? undefined : MIN_TEXT_LINES;
   return (
     <div
-      className={`reserved ${type}`}
+      className={`${styles.reserved} ${styles[type]}`}
       style={{ gridRow: isPastEnd ? grid.pastEnd : grid.area(block) }}
     >
       {block.entries.map((entry) => (
@@ -152,14 +151,16 @@ function VisibleBlock({
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(space);
+    // A late font can rewrap text without resizing the space, but it always resizes these.
+    for (const text of space.querySelectorAll("h4, button")) observer.observe(text);
     return () => observer.disconnect();
   }, [entries]);
 
   if (openKey !== undefined && !entries.some(({ key }) => key === openKey)) setOpenKey(undefined);
 
   return (
-    <li ref={availableSpace} className={type} style={{ gridRow }}>
-      <div className={openKey === undefined ? "block" : "block open"}>
+    <li ref={availableSpace} className={styles[type]} style={{ gridRow }}>
+      <div className={openKey === undefined ? styles.block : `${styles.block} ${styles.open}`}>
         {entries.map((entry, index) => {
           const isOpen = entry.key === openKey;
           return (
@@ -185,7 +186,7 @@ function VisibleBlock({
 function fitText(space: HTMLElement): { lines: number; isCut: boolean }[] {
   let room = space.clientHeight;
   let lineHeight = 1;
-  const needed = [...space.querySelectorAll<HTMLElement>(".entry")].map((entry) => {
+  const needed = [...space.querySelectorAll<HTMLElement>(`.${styles.entry}`)].map((entry) => {
     const text = entry.querySelector("p");
     if (!text) return 0;
     lineHeight = parseFloat(getComputedStyle(text).lineHeight);
@@ -216,11 +217,12 @@ function EntryText({
 }) {
   const action = toggle && toggle.isOpen ? "Less" : "More";
   return (
-    <div className="entry">
-      <div className="heading">
-        <h3>{entry.label}</h3>
+    <div className={styles.entry}>
+      <div className={styles.heading}>
+        <h4>{entry.label}</h4>
         <button
           type="button"
+          className={styles.toggle}
           style={toggle ? {} : HIDDEN_KEEPING_SPACE}
           aria-label={`${action}: ${entry.label}`}
           aria-expanded={toggle ? toggle.isOpen : false}
@@ -233,7 +235,11 @@ function EntryText({
         </button>
       </div>
       <p
-        className={[entry.text ? "" : "no-text", maxLines === undefined ? "" : "cut"].join(" ")}
+        className={[
+          styles.text,
+          entry.text ? "" : styles.noText,
+          maxLines === undefined ? "" : styles.cut,
+        ].join(" ")}
         style={{ "--max-lines": maxLines }}
       >
         {entry.text || "No text yet"}

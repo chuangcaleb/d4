@@ -1,2 +1,66 @@
-@import "prism-react-editor/themes/github-light.css" (prefers-color-scheme: light);
-@import "prism-react-editor/themes/github-dark.css" (prefers-color-scheme: dark);
+/* Replaces a prism-react-editor theme: every --pce- variable its layout and extensions read. */
+.prism-code-editor {
+  --pce-bg: var(--d4-color-surface-source);
+  --pce-cursor: var(--d4-color-ink);
+  --pce-selection: var(--d4-color-selection);
+  --pce-selection-match: transparent;
+  --pce-search-match: transparent;
+  --pce-bg-highlight: var(--d4-color-current-line);
+  --pce-line-number: var(--d4-color-muted);
+  --pce-guide-indent: var(--d4-color-line);
+  --pce-invisibles: var(--d4-color-line);
+  --pce-widget-bg: var(--d4-color-surface-source);
+  --pce-widget-bg-input: var(--d4-color-surface-source);
+  --pce-widget-bg-hover: var(--d4-color-hover);
+  --pce-widget-bg-active: var(--d4-color-selection);
+  --pce-widget-bg-error: var(--d4-color-surface-source);
+  --pce-widget-border: var(--d4-color-muted);
+  --pce-widget-color: var(--d4-color-ink);
+  --pce-widget-color-active: var(--d4-color-ink);
+  --pce-widget-color-options: var(--d4-color-muted);
+  --pce-widget-error: var(--d4-color-error);
+  --pce-widget-focus: var(--d4-color-accent);
+  flex: 1;
+  min-block-size: 0;
+  overscroll-behavior: contain;
+  color: var(--d4-color-ink);
+  font-family: var(--d4-font-source);
+  font-size: var(--d4-font-size-source);
+  line-height: 1.55;
+}
+
+.prism-code-editor .active-line {
+  --pce-line-number: var(--d4-color-ink);
+}
+
+.token:is(.atrule, .key, .number, .boolean) {
+  color: var(--d4-color-accent);
+}
+
+.token:is(.comment, .punctuation) {
+  color: var(--d4-color-muted);
+}
+
+/* Matches are outlined, because a tint strong enough to notice makes their text hard to read. */
+.selection-matches span,
+.pce-matches span {
+  box-shadow: inset 0 0 0 var(--d4-line-size) var(--d4-color-accent);
+}
+
+.pce-matches .pce-match {
+  box-shadow: inset 0 0 0 var(--d4-line-size-strong) var(--d4-color-accent);
+}
+
+.active-bracket {
+  box-shadow: inset 0 0 0 var(--d4-line-size) var(--d4-color-muted);
+}
+
+.prism-code-editor .prism-search,
+.prism-search :is(.pce-input, .pce-match-count) {
+  font-family: var(--d4-font-system);
+}
+
+.prism-code-editor .prism-search,
+.prism-code-editor .prism-search * {
+  border-radius: 0;
+}

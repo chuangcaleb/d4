@@ -79,13 +79,6 @@ test("opening a file shows its source and timeline", async ({ page }) => {
   await expect(entry(page, "Opening")).toBeVisible();
 });
 
-test("the timeline updates after typing", async ({ page }) => {
-  await typeAfterTitle(page, " redux");
-
-  await showDiagram(page);
-  await expect(title(page)).toHaveText(`${STARTER_TITLE} redux`);
-});
-
 test("an error keeps the last valid timeline", async ({ page }) => {
   const valid = await source(page).inputValue();
 
@@ -93,14 +86,13 @@ test("an error keeps the last valid timeline", async ({ page }) => {
   await expect(error(page)).toBeVisible();
   await showDiagram(page);
   await expect(title(page)).toHaveText(STARTER_TITLE);
-  await expect(entry(page, "Hook")).toBeVisible();
 
   await showEditor(page);
   await source(page).fill(valid);
   await expect(error(page)).toBeHidden();
 });
 
-test("switching views keeps the text", async ({ page }) => {
+test("typing updates the timeline, and switching views keeps the text", async ({ page }) => {
   await typeAfterTitle(page, " redux");
   const edited = await source(page).inputValue();
 

@@ -1,0 +1,37 @@
+.message,
+.warning {
+  flex: none;
+  color: var(--d4-color-error);
+  font-family: var(--d4-font-source);
+  font-size: var(--d4-font-size-small);
+  line-height: 1.4;
+}
+
+.message {
+  box-sizing: border-box;
+  max-block-size: var(--d4-error-max-size);
+  margin: 0;
+  padding: var(--d4-space-l);
+  overflow: auto;
+  overscroll-behavior: contain;
+  border-block-start: var(--d4-line-size-strong) solid var(--d4-color-error);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.message:focus-visible {
+  outline: var(--d4-focus-size) solid var(--d4-color-accent);
+  outline-offset: calc(-1 * var(--d4-focus-size));
+}
+
+.warning {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  padding-inline-start: var(--d4-space-xl);
+  border-block-end: var(--d4-line-size-strong) solid var(--d4-color-error);
+}
+
+.warning button {
+  text-decoration: underline;
+}

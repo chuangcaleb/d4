@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { fileButton, isNarrow, menu, menuItem, source } from "./web-editor";
+import { fileButton, isNarrow, menu, menuItem, roundedBox, source } from "./web-editor";
 
 const SAVE_THE_CAT_SOURCE = /\(Save the Cat\)/;
 
@@ -105,20 +105,13 @@ test.describe("by touch", () => {
 
 test("on a phone the menu is full width under the header", async ({ page }) => {
   await fileButton(page).click();
-  const header = await page.locator("header").boundingBox();
-  if (!header) throw new Error("the header is not on screen");
-  // Rounded, and polled until the opening transition is over.
-  const placed = async () => {
-    const box = await menu(page).boundingBox();
-    return box && { x: Math.round(box.x), y: Math.round(box.y), width: Math.round(box.width) };
-  };
+  const header = await roundedBox(page.locator("header"));
+  const placed = () => roundedBox(menu(page));
 
   if (isNarrow(page)) {
-    await expect
-      .poll(placed)
-      .toEqual({ x: 0, y: Math.round(header.y + header.height), width: 360 });
+    await expect.poll(placed).toMatchObject({ left: 0, right: 360, top: header.bottom });
   } else {
-    await expect.poll(async () => (await placed())?.width).toBeLessThan(400);
+    await expect.poll(async () => (await placed()).right).toBeLessThan(400);
   }
 });
 

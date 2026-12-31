@@ -24,8 +24,7 @@ html:has(.app) {
 .title {
   flex: 0 1 auto;
   max-inline-size: var(--d4-title-max);
-  margin: 0;
-  margin-inline-end: var(--d4-space-xl);
+  margin: 0 var(--d4-space-xl) 0 var(--d4-space-m);
   overflow: hidden;
   font-size: var(--d4-font-size-ui);
   font-weight: 400;
@@ -53,7 +52,6 @@ html:has(.app) {
   color: var(--d4-color-error);
 }
 
-/* Red is too faint on the hover colour. */
 @media (hover: hover) {
   .errorCount:not([aria-pressed="true"]):hover {
     color: var(--d4-color-ink);
@@ -72,10 +70,9 @@ html:has(.app) {
   padding: var(--d4-diagram-padding);
 }
 
-/* Floats, so the diagram stays in place when an error comes and goes while typing. */
 .notice {
   position: absolute;
-  z-index: 2;
+  z-index: var(--d4-layer-notice);
   inset-block-end: var(--d4-diagram-padding);
   inset-inline-start: var(--d4-diagram-padding);
   margin-inline-end: var(--d4-diagram-padding);
@@ -115,7 +112,7 @@ html:has(.app) {
 .scroller {
   flex: 1;
   padding: var(--d4-diagram-padding);
-  /* Always leaves room to scroll clear of the notice, so the diagram stays put when it goes. */
+  /* Room to scroll clear of the notice, even without one, so the diagram never jumps. */
   padding-block-end: calc(2 * var(--d4-diagram-padding) + var(--d4-control-size));
   overflow: auto;
   overscroll-behavior: contain;

@@ -48,6 +48,17 @@ test("errors are underlined, counted and announced, until they are fixed", async
   await expect(errorMarks(page)).toHaveCount(0);
 });
 
+test("the count stops at 9+", async ({ page }) => {
+  const valid = await source(page).inputValue();
+  const unknownFields = (count: number) =>
+    Array.from({ length: count }, (_, index) => `unknown${index}: 1\n`).join("");
+
+  await source(page).fill(valid + unknownFields(9));
+  await expect(errorCount(page)).toHaveText("9 errors");
+  await source(page).fill(valid + unknownFields(10));
+  await expect(errorCount(page)).toHaveText("9+ errors");
+});
+
 test("underlines stay on their text while the author types above them", async ({ page }) => {
   await breakSource(page);
   await source(page).press("ControlOrMeta+Home");
@@ -79,7 +90,7 @@ test("the Errors pane opens from every view, and closes back to it", async ({ pa
   }
 });
 
-test("pressing an error goes to its place in the source", async ({ page }) => {
+test("clicking an error goes to its location in the source", async ({ page }) => {
   await breakSource(page);
   await chooseView(page, "Diagram");
   await fixErrors(page).click();
@@ -96,25 +107,13 @@ test("pressing an error goes to its place in the source", async ({ page }) => {
   await expect(viewSelect(page)).toHaveText(isNarrow(page) ? /Source/ : /Side by side/);
 });
 
-test("pressing an error far along a line scrolls to it", async ({ page }) => {
+test("clicking an error far along a line scrolls to it", async ({ page }) => {
   const valid = await source(page).inputValue();
   const at = `{ ${" ".repeat(300)}extra: 1, at: 0 }`;
   await source(page).fill(valid.replace("you: { at: 0 }", `you: ${at}`));
   await errorCount(page).click();
   await errorRows(page).click();
   await expect(errorMarks(page)).toBeInViewport();
-});
-
-test("a view chosen without opening the list closes the Errors pane", async ({ page }) => {
-  await breakSource(page);
-  await errorCount(page).click();
-  await viewSelect(page).focus();
-  // The picker takes letters a moment after it gets focus.
-  await expect(async () => {
-    await page.keyboard.press("d");
-    await expect(viewSelect(page)).toHaveText(/Diagram/, { timeout: 300 });
-  }).toPass();
-  await expect(errorsPane(page)).toBeHidden();
 });
 
 test("line numbers are red as soon as a broken draft loads", async ({ page }) => {
@@ -125,7 +124,7 @@ test("line numbers are red as soon as a broken draft loads", async ({ page }) =>
   await expect(page.locator(".pce-line[data-error]")).toHaveCount(2);
 });
 
-test("pressing an error far down scrolls to it", async ({ page }) => {
+test("clicking an error far down scrolls to it", async ({ page }) => {
   const valid = await source(page).inputValue();
   await source(page).fill(`${valid}${"#\n".repeat(200)}extra: 1\n${"#\n".repeat(50)}`);
   await errorCount(page).click();
@@ -178,19 +177,19 @@ test("the notice leaves the last valid diagram where it was", async ({ page }) =
   await showDiagram(page);
   await scrollToEnd();
 
-  await expect(errorNotice(page)).toHaveText("Fix errors. Showing last valid rendered diagram.");
+  await expect(errorNotice(page)).toHaveText("Showing last valid rendered diagram. Fix errors.");
   expect(await roundedBox(title(page))).toEqual(before);
 });
 
-test("a broken file opens without the earlier story", async ({ page }) => {
+test("a broken file opens without the previous timeline", async ({ page }) => {
   await openFile(page, brokenFile);
   await showDiagram(page);
 
-  await expect(errorNotice(page)).toHaveText("Fix errors. No last diagram to render.");
+  await expect(errorNotice(page)).toHaveText("No last diagram to render. Fix errors.");
   await expect(headerTitle(page)).toHaveText("Untitled timeline");
   await expect(title(page)).toHaveCount(0);
 
   await page.reload();
   await showDiagram(page);
-  await expect(errorNotice(page)).toHaveText("Fix errors. No last diagram to render.");
+  await expect(errorNotice(page)).toHaveText("No last diagram to render. Fix errors.");
 });

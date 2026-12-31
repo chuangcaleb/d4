@@ -17,6 +17,7 @@ import type { SourceError } from "./timeline";
 import { TimelineDiagram } from "./TimelineDiagram";
 
 const PARSE_DELAY_MS = 300;
+const MAX_ERROR_COUNT = 9;
 
 const views = [
   { name: "Source", panes: ["source"] },
@@ -58,7 +59,8 @@ export function App() {
   const errorsPanes: Pane[] = isNarrow ? ["errors"] : ["source", "errors"];
   const panes: readonly Pane[] = isErrorsOpen ? errorsPanes : view.panes;
   const shows = (pane: Pane) => panes.includes(pane);
-  const errorCountText = `${errors.length} ${errors.length === 1 ? "error" : "errors"}`;
+  const cappedCount = errors.length > MAX_ERROR_COUNT ? `${MAX_ERROR_COUNT}+` : errors.length;
+  const errorCountText = `${cappedCount} ${errors.length === 1 ? "error" : "errors"}`;
 
   const edit = (source: string) => {
     draft.edit(source);
@@ -123,7 +125,6 @@ export function App() {
               setChosenView(name);
               setIsErrorsOpen(false);
             }}
-            onPick={() => setIsErrorsOpen(false)}
           />
         </div>
       </header>
@@ -145,10 +146,10 @@ export function App() {
       <div className={`${styles.pane} ${styles.diagram}`} hidden={!shows("diagram")}>
         {errors.length > 0 && (
           <p className={parsed.timeline ? styles.notice : styles.emptyNotice}>
-            <LinkButton onClick={openErrors}>Fix errors.</LinkButton>{" "}
             {parsed.timeline
               ? "Showing last valid rendered diagram."
-              : "No last diagram to render."}
+              : "No last diagram to render."}{" "}
+            <LinkButton onClick={openErrors}>Fix errors.</LinkButton>
           </p>
         )}
         {parsed.timeline && (

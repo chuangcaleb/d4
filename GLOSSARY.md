@@ -59,7 +59,7 @@ The text of a timeline file, as the author writes it.
 _Avoid_: Editor, code, input
 
 **Error**:
-A reason the **Source** is not a valid **Timeline**, with its place in the source when known.
+A reason the **Source** is not a valid **Timeline**, with its location in the source when known.
 _Avoid_: Problem, warning, issue
 
 **Pane**:

@@ -40,7 +40,6 @@
   outline-offset: calc(-1 * var(--d4-focus-size));
 }
 
-/* Red is too faint on the hover colour. */
 @media (hover: hover) {
   .row:hover {
     background: var(--d4-color-hover);

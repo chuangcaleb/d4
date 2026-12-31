@@ -127,7 +127,11 @@ function Gallery() {
           <ErrorList
             errors={[
               { text: 'missing "version"', onSelect: nothing },
-              { line: 12, text: "An error long enough to wrap. ".repeat(4), onSelect: nothing },
+              {
+                line: 12,
+                text: "An error with a message that is long enough to wrap onto a second line.",
+                onSelect: nothing,
+              },
             ]}
             hint="A hint about all of them."
           />

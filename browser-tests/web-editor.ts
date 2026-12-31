@@ -32,14 +32,13 @@ export const more = (page: Page, name: string) =>
 export const less = (page: Page, name: string) =>
   page.getByRole("button", { name: `Less: ${name}`, exact: true });
 
-/** Shows how many errors there are, and toggles the pane that lists them. */
-export const errorCount = (page: Page) => page.getByRole("button", { name: /^\d+ errors?$/ });
+export const errorCount = (page: Page) => page.getByRole("button", { name: /^\d+\+? errors?$/ });
 
 export const errorsPane = (page: Page) => page.getByRole("region", { name: "Errors", exact: true });
 
 export const errorRows = (page: Page) => errorsPane(page).getByRole("button");
 
-/** Text the source editor underlines. Hidden from screen readers, so it has no role. */
+/** Hidden from screen readers, so it has no role to find it by. */
 export const errorMarks = (page: Page) => page.locator(".error-marks span");
 
 export const errorPopover = (page: Page) =>
@@ -51,7 +50,6 @@ export const errorPopover = (page: Page) =>
 export const fixErrors = (page: Page) =>
   page.getByRole("button", { name: "Fix errors.", exact: true });
 
-/** Shown with the diagram, or in place of it. */
 export const errorNotice = (page: Page) =>
   page.getByRole("paragraph").filter({ has: fixErrors(page) });
 
@@ -126,7 +124,6 @@ export async function showEditor(page: Page) {
   if (isNarrow(page)) await chooseView(page, "Source");
 }
 
-/** Gives the source two errors. */
 export async function breakSource(page: Page) {
   await source(page).fill("version: 2\nkind: timeline\nshape: nonsense");
   await expect(errorCount(page)).toHaveText("2 errors");

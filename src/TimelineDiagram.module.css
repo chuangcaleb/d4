@@ -140,7 +140,7 @@
 }
 
 .open {
-  z-index: 1;
+  z-index: var(--d4-layer-open-entry);
   inset-block-end: auto;
   min-block-size: 100%;
   background: var(--d4-color-surface-diagram);

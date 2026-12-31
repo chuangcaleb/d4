@@ -266,7 +266,7 @@ line 2, column 7: Plain value cannot start with reserved character @
 ${HINT}`);
   });
 
-  test("the same YAML error in two places is reported twice", () => {
+  test("the same YAML error on two lines is reported twice", () => {
     expect(errorFrom("a: 1\na: 1\na: 1\n").errors).toEqual([
       { text: "Map keys must be unique", line: 2, column: 1 },
       { text: "Map keys must be unique", line: 3, column: 1 },

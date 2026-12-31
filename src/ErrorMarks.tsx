@@ -7,7 +7,6 @@ import type { ParseState } from "./parseState";
 
 const CLOSE_DELAY_MS = 150;
 
-/** Underlines each error in the source, and explains it on hover. */
 export function ErrorMarks({ parsed }: { parsed: ParseState }) {
   const [editor] = usePrismEditor();
   const [{ source, marks }, setMarked] = useState(() => markErrors(parsed.source, parsed.errors));

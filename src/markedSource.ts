@@ -1,6 +1,5 @@
 import type { SourceError } from "./timeline";
 
-/** Part of the source with errors, from `start` up to `end`. */
 export interface Mark {
   start: number;
   end: number;
@@ -12,13 +11,12 @@ export interface MarkedSource {
   marks: Mark[];
 }
 
-/** An error without a place is at the start. */
 export function offsetOf(source: string, { line = 1, column = 1 }: SourceError): number {
   const linesBefore = source.split("\n").slice(0, line - 1);
   return linesBefore.reduce((length, text) => length + text.length + 1, column - 1);
 }
 
-/** Marks the word at each error that has a place. Errors on the same word share a mark. */
+/** Errors on the same word share a mark. */
 export function markErrors(source: string, errors: SourceError[]): MarkedSource {
   const marks: Mark[] = [];
   const located = errors
@@ -37,7 +35,7 @@ export function markErrors(source: string, errors: SourceError[]): MarkedSource 
   return { source, marks };
 }
 
-/** Moves marks with their text after an edit, and drops those whose text was edited. */
+/** Moves marks with their text, and drops those whose text changed. */
 export function followEdit({ source, marks }: MarkedSource, edited: string): MarkedSource {
   const shorter = Math.min(source.length, edited.length);
   let start = 0;

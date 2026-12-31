@@ -11,6 +11,7 @@
   --d4-color-muted: light-dark(#4f5d5c, #9fb0b0);
   --d4-color-line: light-dark(#93a8b5, #5a6e74);
   --d4-color-accent: light-dark(#1f4fa3, #9cc4ff);
+  /* Over the page, too dark for red text: use ink. */
   --d4-color-hover: color-mix(in srgb, var(--d4-color-ink) 14%, transparent);
   --d4-color-current-line: color-mix(in srgb, var(--d4-color-ink) 4%, transparent);
   --d4-color-selection: color-mix(in srgb, var(--d4-color-accent) 35%, transparent);
@@ -34,7 +35,7 @@
   --d4-line-size-strong: 2px;
   --d4-focus-size: 2px;
   --d4-control-size: 2rem;
-  --d4-icon-size: 1.125em; /* beside text, at its size */
+  --d4-icon-size: 1.125em;
   --d4-pane-gap: 0px; /* between panes only */
   --d4-diagram-padding: 1.5rem;
   --d4-lane-min: 32ch;
@@ -44,6 +45,9 @@
   --d4-popup-shadow: 0 0.375rem 1rem rgb(0 0 0 / 0.3);
   --d4-title-max: 32ch;
   --d4-error-popover-max: 24rem;
+  --d4-layer-open-entry: 1;
+  --d4-layer-notice: 2;
+  --d4-layer-popup: 10;
   --d4-gallery-max-size: 60rem;
   --d4-gallery-open-popup-size: 12rem;
 }

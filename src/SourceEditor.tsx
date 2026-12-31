@@ -38,16 +38,15 @@ export function SourceEditor({ initialSource, onChange, onSave, parsed, ref }: S
   );
 }
 
-/** Focuses the editor with the cursor on an error in `checked`, which may be older than its text. */
 export function goToError(
   { container, lines, textarea, value }: PrismEditor,
-  checked: string,
+  parsedSource: string,
   error: SourceError,
 ) {
   if (!container || !textarea) return;
-  const start = offsetOf(checked, error);
+  const start = offsetOf(parsedSource, error);
   const { marks } = followEdit(
-    { source: checked, marks: [{ start, end: start, texts: [] }] },
+    { source: parsedSource, marks: [{ start, end: start, texts: [] }] },
     value,
   );
   const offset = marks[0]?.start ?? Math.min(start, value.length);

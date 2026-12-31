@@ -136,7 +136,7 @@ Points too close together to fit even this way, instead share one block of text,
 
 ## Errors
 
-Each error says what is wrong and where. It gives the line and column, unless the error is with the whole file, such as a missing `version`. The web editor underlines errors in the source and lists them by line; press one to go to it.
+Each error says what is wrong and where. It gives the line and column, unless the error is with the whole file, such as a missing `version`. The web editor underlines errors in the source and lists them by line; click one to go to it.
 
 A misspelled field. You see what is missing and what you wrote instead:
 

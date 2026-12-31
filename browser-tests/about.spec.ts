@@ -91,7 +91,10 @@ for (const pointer of ["mouse", "touch"]) {
       if ((page.viewportSize()?.width ?? 0) >= 1280) {
         for (const name of ["Cinderella", "Star Wars"]) {
           await page.getByRole("button", { name }).click();
-          expect(await example(page, name).evaluate(scrollsSideways), name).toBe(false);
+          for (const pane of ["source", "diagram"]) {
+            const region = page.getByRole("region", { name: `${name} ${pane}`, exact: true });
+            expect(await region.evaluate(scrollsSideways), `${name} ${pane}`).toBe(false);
+          }
         }
       }
     });

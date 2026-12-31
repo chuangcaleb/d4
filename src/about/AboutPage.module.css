@@ -39,43 +39,52 @@ body:has(.about) {
 }
 
 .examples {
-  max-inline-size: var(--d4-about-max-size);
+  inline-size: fit-content;
+  max-inline-size: 100%;
   margin-inline: auto;
 }
 
 /* Every example takes the same space, so choosing one doesn't move the text below. */
 .stack {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .example {
-  display: grid;
+  display: flex;
+  flex-wrap: wrap;
   grid-area: 1 / 1;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--d4-about-example-min-size)), 1fr));
-  min-inline-size: 0;
 }
 
 .example[hidden] {
   visibility: hidden;
 }
 
+/* Each is as wide as its content needs, in its own font. They stack when both don't fit. */
 .source,
 .diagram {
+  --padding: calc(2 * var(--d4-diagram-padding));
+  flex: 1 1 auto;
+  max-inline-size: 100%;
   padding: var(--d4-diagram-padding);
 }
 
 .source {
+  inline-size: calc(var(--d4-about-source-line) + var(--padding));
   background: var(--d4-color-surface-source);
+  font-family: var(--d4-font-source);
+  font-size: var(--d4-font-size-source);
 }
 
 .diagram {
+  inline-size: calc(2 * var(--d4-about-lane-size) + var(--d4-space-xl) + var(--padding));
   background: var(--d4-color-surface-diagram);
+  font-size: var(--d4-font-size-diagram);
 }
 
 .source pre {
   margin: 0;
-  font-family: var(--d4-font-source);
-  font-size: var(--d4-font-size-source);
+  font: inherit;
 }
 
 .picker {

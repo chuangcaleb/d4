@@ -72,9 +72,11 @@ test("a Template is chosen by keyboard, and focus returns to File", async ({ pag
 });
 
 test("a file is picked by keyboard", async ({ page }) => {
+  // Playwright doesn't wait for picker interception to turn on, so listen before opening the menu,
+  // or Enter can beat it.
+  const chooser = page.waitForEvent("filechooser");
   await openFileMenuByKeyboard(page);
 
-  const chooser = page.waitForEvent("filechooser");
   await page.keyboard.press("Enter");
   await chooser;
 });

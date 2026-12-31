@@ -23,6 +23,7 @@
   --d4-font-size-ui: 1rem;
   --d4-font-size-title: 1.5rem;
   --d4-font-size-small: 0.875rem;
+  --d4-font-size-diagram: 0.875rem;
   --d4-font-size-source: 0.8125rem;
   --d4-space-xs: 0.25rem;
   --d4-space-s: 0.375rem;
@@ -48,5 +49,6 @@
 @media (pointer: coarse) {
   :root {
     --d4-control-size: 2.75rem;
+    --d4-font-size-diagram: 1rem; /* Courier Prime runs small on a handheld screen */
   }
 }

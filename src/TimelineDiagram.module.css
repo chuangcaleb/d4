@@ -1,7 +1,7 @@
 .diagram {
   color: var(--d4-color-ink-soft);
   font-family: var(--d4-font-ui);
-  font-size: var(--d4-font-size-small);
+  font-size: var(--d4-font-size-diagram);
 }
 
 .diagram :is(h2, h3, h4, p, ol) {

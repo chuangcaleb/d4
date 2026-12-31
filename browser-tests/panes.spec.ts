@@ -245,3 +245,20 @@ test("More shows an Entry's whole text, and Less cuts it again", async ({ page }
   await less(page, "Tight").click();
   expect(await cutBy()).toBeGreaterThan(1);
 });
+
+const entryTextSize = (page: Page) =>
+  entry(page, "Hook").evaluate((element) => getComputedStyle(element).fontSize);
+
+test("diagram text is 14px with a mouse", async ({ page }) => {
+  await showDiagram(page);
+  expect(await entryTextSize(page)).toBe("14px");
+});
+
+test.describe("on a touch screen", () => {
+  test.use({ hasTouch: true });
+
+  test("diagram text is 16px", async ({ page }) => {
+    await showDiagram(page);
+    expect(await entryTextSize(page)).toBe("16px");
+  });
+});

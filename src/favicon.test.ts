@@ -6,7 +6,7 @@ import favicon from "../public/favicon.svg?raw";
 const variables = readFileSync("src/design-system/variables.css", "utf8");
 
 // A favicon cannot read the page's CSS variables, so it repeats their values.
-// If this fails, update public/favicon.svg, then redraw favicon.ico and apple-touch-icon.png.
+// If this fails, follow docs/favicon.md.
 function token(name: string) {
   const [, light, dark] = variables.match(
     new RegExp(`--d4-color-${name}: light-dark\\((#\\w+), (#\\w+)\\)`),

@@ -40,6 +40,7 @@ export function TimelineDiagram({ timeline }: { timeline: Timeline }) {
             column={`lane${index}`}
           />
         ))}
+        <p className={styles.credit}>Made with d4.chuangcaleb.com</p>
       </div>
     </div>
   );

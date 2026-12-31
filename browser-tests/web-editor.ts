@@ -22,6 +22,8 @@ export const sourcePane = (page: Page) => page.getByRole("region", { name: "Sour
 export const diagramPane = (page: Page) =>
   page.getByRole("region", { name: "Diagram", exact: true });
 
+export const credit = (page: Page) => diagramPane(page).getByText("Made with d4.chuangcaleb.com");
+
 export const laneHeadings = (page: Page) => page.getByRole("heading", { level: 3 });
 
 export const more = (page: Page, name: string) =>

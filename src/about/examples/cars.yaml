@@ -1,0 +1,22 @@
+version: 1
+kind: timeline
+meta:
+  title: Cars
+shape:
+  halves:
+    type: interval
+    entries:
+      h1: { at: 0, label: "H1 - Reaction" }
+      h2: { at: 0.5, label: "H2 - Proaction" }
+  points:
+    type: point
+    entries:
+      inciting_incident: { at: 0.125 }
+      midpoint: { at: { end: halves.h1 } }
+      climax: { at: 0.875 }
+data:
+  halves.h1: McQueen's pride is revealed to be punishing
+  points.inciting_incident: McQueen disregards pile-up to tie the race
+  points.midpoint: 'Doc Hudson: "Trophies are just a bunch of empty cups"'
+  halves.h2: McQueen's humility is revealed to be rewarding
+  points.climax: McQueen pushes The King, throws

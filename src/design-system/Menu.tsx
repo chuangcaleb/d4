@@ -36,7 +36,7 @@ export function MenuItem({ onSelect, children }: { onSelect: () => void; childre
 
 export function MenuLink({ href, children }: { href: string; children: ReactNode }) {
   return (
-    <Base.LinkItem className={popup.item} href={href}>
+    <Base.LinkItem className={popup.item} href={href} closeOnClick>
       {children}
     </Base.LinkItem>
   );

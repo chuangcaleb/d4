@@ -1,6 +1,7 @@
 // Rendered to HTML by the build, so effects and event handlers here never run. See main.ts.
 import { highlightText } from "prism-react-editor/prism";
 import "prism-react-editor/prism/languages/yaml";
+import type { ReactNode } from "react";
 import { Button, PrimaryLink } from "../design-system/Button";
 import { readTimeline } from "../timeline";
 import { TimelineDiagram } from "../TimelineDiagram";
@@ -22,7 +23,7 @@ export function AboutPage() {
           <h1>
             <TitleWithBoldDs>{readme.title}</TitleWithBoldDs>
           </h1>
-          <p>{readme.subtitle}</p>
+          <p dangerouslySetInnerHTML={{ __html: readme.subtitle }} />
           <Actions />
         </header>
         <Examples />
@@ -61,14 +62,12 @@ function Examples() {
       <div className={styles.stack}>
         {examples.map(({ name, source }, index) => (
           <div key={name} id={exampleId(index)} className={styles.example} hidden={index > 0}>
-            {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- Safari's keyboard can't scroll it without focus. */}
-            <section aria-label={`${name} source`} tabIndex={0} className={styles.source}>
+            <ScrollRegion label={`${name} source`} className={styles.source}>
               <pre dangerouslySetInnerHTML={{ __html: highlightText(source.trimEnd(), "yaml") }} />
-            </section>
-            {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- Safari's keyboard can't scroll it without focus. */}
-            <section aria-label={`${name} diagram`} tabIndex={0} className={styles.diagram}>
+            </ScrollRegion>
+            <ScrollRegion label={`${name} diagram`} className={styles.diagram}>
               <TimelineDiagram timeline={readTimeline(source)} hasCredit={false} />
-            </section>
+            </ScrollRegion>
           </div>
         ))}
       </div>
@@ -79,6 +78,21 @@ function Examples() {
           </Button>
         ))}
       </div>
+    </section>
+  );
+}
+
+interface ScrollRegionProps {
+  label: string;
+  className: string | undefined;
+  children: ReactNode;
+}
+
+function ScrollRegion({ label, className, children }: ScrollRegionProps) {
+  return (
+    // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- Safari's keyboard can't scroll it without focus.
+    <section aria-label={label} tabIndex={0} className={className}>
+      {children}
     </section>
   );
 }

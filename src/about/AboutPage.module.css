@@ -56,7 +56,7 @@ body:has(.about) {
 .example {
   display: grid;
   grid-area: 1 / 1;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--d4-about-pane-min-size)), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--d4-about-example-min-size)), 1fr));
   min-inline-size: 0;
 }
 

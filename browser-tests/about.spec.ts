@@ -63,25 +63,32 @@ test("choosing an example swaps it without moving the page", async ({ page }) =>
   expect(await choice.boundingBox()).toEqual(before);
 });
 
-test("the examples and the page fit", async ({ page }) => {
-  await page.goto("/about");
-  await page.evaluate(() => document.fonts.ready);
+for (const pointer of ["mouse", "touch"]) {
+  test.describe(`with ${pointer}`, () => {
+    // Text in the diagram is larger on a touch screen.
+    test.use({ hasTouch: pointer === "touch" });
 
-  // The page has no "More" button, so text that doesn't fit would overlap what is below it.
-  const overflowing = await page
-    .locator("li > div")
-    .evaluateAll((blocks) =>
-      blocks
-        .filter(({ clientHeight, scrollHeight }) => scrollHeight > clientHeight)
-        .map(({ textContent }) => textContent),
-    );
-  expect(overflowing).toEqual([]);
-  const scrollsSideways = ({ scrollWidth, clientWidth }: Element) => scrollWidth > clientWidth;
-  expect(await page.locator("html").evaluate(scrollsSideways)).toBe(false);
-  if ((page.viewportSize()?.width ?? 0) >= 1280) {
-    for (const name of ["Cinderella", "Star Wars"]) {
-      await page.getByRole("button", { name }).click();
-      expect(await example(page, name).evaluate(scrollsSideways), name).toBe(false);
-    }
-  }
-});
+    test("the examples and the page fit", async ({ page }) => {
+      await page.goto("/about");
+      await page.evaluate(() => document.fonts.ready);
+
+      // The page has no "More" button, so text that doesn't fit would overlap what is below it.
+      const blocks = page.locator("li > div");
+      await expect(blocks).not.toHaveCount(0);
+      const overflowing = await blocks.evaluateAll((all) =>
+        all
+          .filter(({ clientHeight, scrollHeight }) => scrollHeight > clientHeight)
+          .map(({ textContent }) => textContent),
+      );
+      expect(overflowing).toEqual([]);
+      const scrollsSideways = ({ scrollWidth, clientWidth }: Element) => scrollWidth > clientWidth;
+      expect(await page.locator("html").evaluate(scrollsSideways)).toBe(false);
+      if ((page.viewportSize()?.width ?? 0) >= 1280) {
+        for (const name of ["Cinderella", "Star Wars"]) {
+          await page.getByRole("button", { name }).click();
+          expect(await example(page, name).evaluate(scrollsSideways), name).toBe(false);
+        }
+      }
+    });
+  });
+}

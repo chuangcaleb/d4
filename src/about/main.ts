@@ -1,3 +1,4 @@
+// The build renders AboutPage.tsx without its styles, so list those of every component it uses.
 import "../design-system/base.css";
 import "../design-system/font.css";
 import "../design-system/variables.css";

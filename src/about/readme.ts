@@ -1,4 +1,4 @@
-import { marked } from "marked";
+import { marked, Parser } from "marked";
 import source from "../../README.md?raw";
 
 export const REPOSITORY = "https://github.com/chuangcaleb/d4";
@@ -10,8 +10,13 @@ if (!title || subtitleText?.type !== "paragraph") {
 }
 
 // The README links to files in the repository, which the site doesn't serve.
-marked.walkTokens(rest, (token) => {
-  if (token.type === "link") token.href = new URL(token.href, `${REPOSITORY}/blob/main/`).href;
+marked.walkTokens([subtitleText, ...rest], (token) => {
+  if (token.type === "link")
+    token.href = new URL(token.href, `${REPOSITORY}/blob/main/README.md`).href;
 });
 
-export const readme = { title, subtitle: subtitleText.text, body: marked.parser(rest) };
+export const readme = {
+  title,
+  subtitle: Parser.parseInline(subtitleText.tokens ?? []),
+  body: marked.parser(rest),
+};

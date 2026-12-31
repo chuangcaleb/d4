@@ -2,8 +2,9 @@
 
 The web editor looks like a shooting script: typewriter type on flat sheets of
 coloured paper. Source is the white sheet, the diagram is the blue sheet, and
-popups are yellow sheets laid on top. The About Page uses the same sheets. When nothing below decides, choose what
-fits that picture and gives the source and diagram the most space.
+popups are yellow sheets laid on top. The About Page uses the same sheets. When
+nothing below decides, choose what fits that picture and gives the source and
+diagram the most space.
 
 To see the components, run `pnpm dev` and open `/gallery.html`.
 

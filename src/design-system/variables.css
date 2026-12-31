@@ -45,7 +45,7 @@
   --d4-popup-min-size: 13rem;
   --d4-popup-shadow: 0 0.375rem 1rem rgb(0 0 0 / 0.3);
   --d4-about-max-size: 84rem;
-  --d4-about-pane-min-size: 39rem; /* fits a diagram of two lanes */
+  --d4-about-example-min-size: 39rem; /* fits a diagram of two lanes */
   --d4-text-max-size: 62ch;
   --d4-gallery-max-size: 60rem;
   --d4-gallery-open-popup-size: 12rem;
@@ -55,6 +55,8 @@
   :root {
     --d4-control-size: 2.75rem;
     --d4-font-size-diagram: 1rem; /* Courier Prime runs small on a handheld screen */
+    --d4-about-max-size: 88rem;
+    --d4-about-example-min-size: 43rem; /* the diagram's larger text makes it wider */
   }
 }
 

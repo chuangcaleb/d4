@@ -1,6 +1,6 @@
 import { defineConfig, devices } from "@playwright/test";
 
-const PORT = 4817;
+const PORT = Number(process.env.TEST_PORT ?? 4817);
 const BASE_URL = `http://localhost:${PORT}`;
 
 const browsers = {
@@ -17,6 +17,7 @@ export default defineConfig({
   testDir: "browser-tests",
   fullyParallel: true,
   forbidOnly: Boolean(process.env.CI),
+  workers: process.env.CI ? "100%" : "50%",
   use: { baseURL: BASE_URL },
   projects: Object.entries(browsers).flatMap(([browser, device]) =>
     Object.entries(viewports).map(([width, viewport]) => ({

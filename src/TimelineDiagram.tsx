@@ -159,7 +159,7 @@ function VisibleBlock({
     const observer = new ResizeObserver(measure);
     observer.observe(space);
     // A late font can rewrap text without resizing the space, but it always resizes these.
-    for (const text of space.querySelectorAll("h4, button")) observer.observe(text);
+    for (const text of space.querySelectorAll(`.${styles.heading}, button`)) observer.observe(text);
     return () => observer.disconnect();
   }, [entries]);
 
@@ -226,7 +226,7 @@ function EntryText({
   return (
     <div className={styles.entry}>
       <div className={styles.heading}>
-        <h4>{entry.label}</h4>
+        <h4>{entry.label}</h4>{" "}
         <LinkButton
           style={toggle ? {} : HIDDEN_KEEPING_SPACE}
           aria-label={`${action}: ${entry.label}`}

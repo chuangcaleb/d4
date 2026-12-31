@@ -109,12 +109,8 @@
   overflow-wrap: anywhere;
 }
 
-.heading {
-  display: flex;
-  gap: var(--d4-space-m);
-}
-
 .heading h4 {
+  display: inline;
   font-size: inherit;
 }
 

@@ -1,12 +1,12 @@
 import { readTimeline, TimelineError, type Timeline } from "./timeline";
 
-export interface Preview {
+export interface ParseState {
   timeline?: Timeline | undefined;
   error?: string;
 }
 
 /** Keeps the last valid timeline while the text has an error. */
-export function updatePreview(previous: Preview | undefined, source: string): Preview {
+export function updateParseState(previous: ParseState | undefined, source: string): ParseState {
   try {
     return { timeline: readTimeline(source) };
   } catch (error) {

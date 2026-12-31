@@ -5,13 +5,13 @@ import { ErrorMessage, GoToErrorBanner } from "./design-system/ErrorMessage";
 import { Select } from "./design-system/Select";
 import { Draft } from "./draft";
 import { FileMenu } from "./FileMenu";
-import { updatePreview } from "./preview";
+import { updateParseState } from "./parseState";
 import { saveAs } from "./saveAs";
 import { SourceEditor } from "./SourceEditor";
 import { storyCircle } from "./templates";
-import { TimelineView } from "./TimelineView";
+import { TimelineDiagram } from "./TimelineDiagram";
 
-const PREVIEW_DELAY_MS = 300;
+const PARSE_DELAY_MS = 300;
 
 const views = [
   { name: "Source", panes: ["source"] },
@@ -35,9 +35,9 @@ function useIsNarrowScreen() {
 export function App() {
   const [draft] = useState(() => new Draft(localStorage, storyCircle.source));
   const [loaded, setLoaded] = useState({ id: 0, source: draft.source });
-  const [preview, setPreview] = useState(() => updatePreview(undefined, draft.source));
+  const [parsed, setParsed] = useState(() => updateParseState(undefined, draft.source));
   const errorMessage = useRef<HTMLPreElement>(null);
-  const previewTimer = useRef<number>(undefined);
+  const parseTimer = useRef<number>(undefined);
 
   const [chosenView, setChosenView] = useState<View["name"]>("Side by side");
   const isNarrow = useIsNarrowScreen();
@@ -48,18 +48,18 @@ export function App() {
 
   const edit = (source: string) => {
     draft.edit(source);
-    clearTimeout(previewTimer.current);
-    previewTimer.current = window.setTimeout(
-      () => setPreview((previous) => updatePreview(previous, source)),
-      PREVIEW_DELAY_MS,
+    clearTimeout(parseTimer.current);
+    parseTimer.current = window.setTimeout(
+      () => setParsed((previous) => updateParseState(previous, source)),
+      PARSE_DELAY_MS,
     );
   };
 
   const load = (source: string) => {
     if (draft.hasUnsavedChanges && !confirm("Replace your unsaved changes?")) return;
-    clearTimeout(previewTimer.current);
+    clearTimeout(parseTimer.current);
     draft.load(source);
-    setPreview(updatePreview(undefined, draft.source));
+    setParsed(updateParseState(undefined, draft.source));
     setLoaded(({ id }) => ({ id: id + 1, source: draft.source }));
   };
 
@@ -77,7 +77,7 @@ export function App() {
     <div className={styles.app} style={{ "--pane-count": view.panes.length }}>
       <header className={styles.header}>
         <FileMenu onLoad={load} onSaveAs={() => void save()} />
-        <h1 className={styles.title}>{preview.timeline?.title || "Untitled timeline"}</h1>
+        <h1 className={styles.title}>{parsed.timeline?.title || "Untitled timeline"}</h1>
         <div className={styles.view}>
           <Select
             label="View"
@@ -98,18 +98,18 @@ export function App() {
           onChange={edit}
           onSave={() => void save()}
         />
-        {preview.error && <ErrorMessage ref={errorMessage}>{preview.error}</ErrorMessage>}
+        {parsed.error && <ErrorMessage ref={errorMessage}>{parsed.error}</ErrorMessage>}
       </section>
       <div className={`${styles.pane} ${styles.diagram}`} hidden={!shows("diagram")}>
-        {preview.error && !shows("source") && (
+        {parsed.error && !shows("source") && (
           <GoToErrorBanner actionLabel="Go to Source" onAction={showError}>
             The source has an error.
           </GoToErrorBanner>
         )}
-        {preview.timeline && (
+        {parsed.timeline && (
           // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- Safari's keyboard can't scroll it without focus.
           <section aria-label="Diagram" tabIndex={0} className={styles.scroller}>
-            <TimelineView timeline={preview.timeline} />
+            <TimelineDiagram timeline={parsed.timeline} />
           </section>
         )}
       </div>

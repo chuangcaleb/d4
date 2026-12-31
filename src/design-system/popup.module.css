@@ -1,6 +1,6 @@
 /* Shared by everything that opens a popup, so a change to the phone layout happens once. */
 .positioner {
-  z-index: 10;
+  z-index: var(--d4-layer-popup);
   outline: 0;
 }
 
@@ -33,6 +33,8 @@
 
 .item {
   outline: 0;
+  color: inherit;
+  text-decoration: none;
   cursor: pointer;
   user-select: none;
 }

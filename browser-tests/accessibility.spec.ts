@@ -4,15 +4,19 @@ import {
   breakSource,
   chooseView,
   CROWDED,
+  errorCount,
+  errorNotice,
+  errorRows,
+  errorsPane,
   fileButton,
   less,
   menu,
   more,
   offeredViews,
+  showDiagram,
   source,
   viewList,
   viewSelect,
-  warning,
 } from "./web-editor";
 
 const WCAG_AA = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
@@ -67,13 +71,28 @@ for (const colorScheme of ["light", "dark"] as const) {
       }
     });
 
-    test("an error and its warning are accessible", async ({ page }) => {
-      await breakSource(page);
-      await expectAccessible(page, "error");
+    test("the About Page is accessible", async ({ page }) => {
+      await page.goto("/about");
+      // Axe can't judge text cut off by the edge of a scrolling pane, so show all of it.
+      await page.addStyleTag({ content: "section { min-inline-size: max-content; }" });
+      await expectAccessible(page, "About Page");
+    });
 
-      await chooseView(page, "Diagram");
-      await expect(warning(page)).toBeVisible();
-      await expectAccessible(page, "warning");
+    test("errors are accessible", async ({ page }) => {
+      await breakSource(page);
+      await showDiagram(page);
+      await expect(errorNotice(page)).toBeVisible();
+      await expectAccessible(page, "error notice");
+
+      await errorCount(page).hover();
+      await expectAccessible(page, "pointing at the error count");
+
+      await errorCount(page).click();
+      await expect(errorsPane(page)).toBeVisible();
+      await expectAccessible(page, "Errors pane");
+
+      await errorRows(page).first().hover();
+      await expectAccessible(page, "pointing at an error");
     });
 
     test("an open Entry is accessible", async ({ page }) => {

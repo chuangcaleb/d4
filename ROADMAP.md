@@ -17,7 +17,7 @@ Ideas, not commitments. Don't design for them early.
 - Obsidian/Markdown renderer
 - Custom appearance options in YAML
 - Themes
-- Icons on entries
+- Icons on entries, from several icon sets, with licences that allow it
 - Horizontal Timeline
 - Warn about intervals too short to show their label
 - Allow blank text in `data`, shown the same way as an entry with no text

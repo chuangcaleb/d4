@@ -7,7 +7,9 @@ test.beforeEach(async ({ page }) => {
   await page.goto("/");
 });
 
-test("the File menu holds the file actions, then the Templates", async ({ page }) => {
+test("the File menu holds the file actions, the Templates, then the About Page", async ({
+  page,
+}) => {
   await fileButton(page).click();
 
   await expect(menu(page).getByRole("menuitem")).toHaveText([
@@ -15,6 +17,7 @@ test("the File menu holds the file actions, then the Templates", async ({ page }
     "Save as…",
     "Story Circle",
     "Save the Cat",
+    "About d4",
   ]);
   await expect(menu(page).getByRole("group", { name: "New from template" })).toContainText(
     "Story Circle",

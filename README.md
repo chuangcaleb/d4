@@ -2,7 +2,7 @@
 
 Plaintext syntax and web editor for authoring and rendering narrative structure diagrams.
 
-> **Status:** restarting from scratch. The previous codebase is archived in the [`archive/v0`](https://github.com/chuangcaleb/d4/tree/archive/v0) branch.
+> **Status:** minimum viable product (MVP). See the [roadmap](ROADMAP.md) for what comes next.
 
 ## Problem
 

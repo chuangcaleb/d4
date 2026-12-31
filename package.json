@@ -21,6 +21,7 @@
   "dependencies": {
     "@base-ui/react": "^1.10.0",
     "ajv": "^8.21.0",
+    "lucide-react": "^1.97.0",
     "prism-react-editor": "^3.4.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
@@ -33,6 +34,7 @@
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.4.0",
+    "marked": "^18.4.5",
     "oxlint": "^1.100.0",
     "prettier": "^3.10.3",
     "stylelint": "^18.3.0",

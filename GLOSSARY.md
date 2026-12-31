@@ -58,6 +58,10 @@ _Avoid_: Web app, web interface
 The text of a timeline file, as the author writes it.
 _Avoid_: Editor, code, input
 
+**Error**:
+A reason the **Source** is not a valid **Timeline**, with its location in the source when known.
+_Avoid_: Problem, warning, issue
+
 **Pane**:
 An area of the **Web Editor** that shows one thing, such as the **Source** or the **Diagram**.
 _Avoid_: Panel, section
@@ -65,3 +69,7 @@ _Avoid_: Panel, section
 **View**:
 A named choice of which **Panes** show, such as Side by side. A view of one **Pane** takes that pane's name.
 _Avoid_: Mode, layout, tab
+
+**About Page**:
+The page that introduces d4 to visitors. A first visit opens it before the **Web Editor**, and authors can return to it.
+_Avoid_: Landing page, home page, splash screen

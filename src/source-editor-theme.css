@@ -51,6 +51,24 @@
   box-shadow: inset 0 0 0 var(--d4-line-size-strong) var(--d4-color-accent);
 }
 
+.error-marks {
+  padding: 0 var(--_pse) 0 var(--padding-left);
+  color: transparent;
+}
+
+.error-marks span {
+  text-decoration: underline wavy var(--d4-color-error);
+  text-decoration-skip-ink: none;
+}
+
+.prism-code-editor .pce-line[data-error] {
+  --pce-line-number: var(--d4-color-error);
+}
+
+.prism-code-editor .pce-line[data-error]::before {
+  font-weight: 700;
+}
+
 .active-bracket {
   box-shadow: inset 0 0 0 var(--d4-line-size) var(--d4-color-muted);
 }

@@ -1,0 +1,45 @@
+# Design
+
+The web editor looks like a shooting script: typewriter type on flat sheets of
+coloured paper. Source is the white sheet, the diagram is the blue sheet, and
+popups are yellow sheets laid on top. When nothing below decides, choose what
+fits that picture and gives the source and diagram the most space.
+
+To see the components, run `pnpm dev` and open `/gallery.html`.
+
+## Rules
+
+Breaking one blocks merge. Changing one needs the maintainer's agreement first.
+
+- Accessibility: meet WCAG 2.2 AA.
+- Each colour has one job. Each surface colour belongs to one part of the
+  editor: source, diagram or popups. Red is only for errors.
+- Take design values from the variables in `src/design-system/variables.css`,
+  in inline styles too. If none fits, add one there.
+- Every control has words. An icon may join them, never replace them.
+- Panes scroll; the page stays still.
+- Hover styles apply only where the device can hover, because touch screens
+  keep them after a tap.
+- Motion is only for popups opening and closing: brief, and off with reduced
+  motion.
+
+Banned, as clichés:
+
+- cream with serif and terracotta
+- near-black with one neon accent
+- gradients, glass blur and glow
+- rounded corners with a soft shadow
+- all-caps mini labels
+- emoji or sparkle icons
+
+## Guidelines
+
+The default. Deviate when a screen needs it, and say why in the PR.
+
+- Extend before adding. Put a new control in an existing menu before the
+  header. Reuse a component; if none fits, change one; add one only when a real
+  screen needs it.
+- Responsive: CSS first. Use code only for what CSS can't do.
+- Square corners. Soft shadow only on what floats above other content.
+- Labels: sentence case, `GLOSSARY.md` terms, and "…" when the action needs
+  more input.

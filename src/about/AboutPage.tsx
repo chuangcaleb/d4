@@ -7,6 +7,7 @@ import "../source-editor-theme.css";
 import { readTimeline } from "../timeline";
 import { TimelineDiagram } from "../TimelineDiagram";
 import styles from "./AboutPage.module.css";
+import httyd from "./examples/httyd.yaml?raw";
 import cars from "./examples/cars.yaml?raw";
 import starWars from "./examples/star-wars.yaml?raw";
 import { readme, REPOSITORY } from "./readme";
@@ -15,6 +16,7 @@ import "./variables.css";
 const examples = [
   { name: "Star Wars", source: starWars },
   { name: "Cars", source: cars },
+  { name: "HTTYD", source: httyd },
 ];
 
 export function AboutPage() {

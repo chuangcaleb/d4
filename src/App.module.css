@@ -19,7 +19,6 @@ html:has(.app) {
   align-items: center;
   color: var(--d4-color-ink);
   font-family: var(--d4-font-ui);
-  line-height: normal;
 }
 
 .title {

@@ -46,18 +46,22 @@ _Avoid_: Content, body
 A ready-made timeline file that an author copies as a starting point.
 _Avoid_: Example, preset
 
+**Diagram**:
+The picture that the **Web Editor** draws from a **Source**.
+_Avoid_: Render, preview, output
+
 **Web Editor**:
-The browser application where an author writes a **Timeline**'s **Source** and sees its diagram.
+The browser application where an author writes a **Timeline**'s **Source** and sees its **Diagram**.
 _Avoid_: Web app, web interface
 
 **Source**:
 The text of a timeline file, as the author writes it.
-_Avoid_: Code, input
+_Avoid_: Editor, code, input
 
 **Pane**:
-An area of the **Web Editor** that shows one thing, such as the **Source** or the diagram.
+An area of the **Web Editor** that shows one thing, such as the **Source** or the **Diagram**.
 _Avoid_: Panel, section
 
 **View**:
-A named choice of which **Panes** show, such as Side by side.
+A named choice of which **Panes** show, such as Side by side. A view of one **Pane** takes that pane's name.
 _Avoid_: Mode, layout, tab

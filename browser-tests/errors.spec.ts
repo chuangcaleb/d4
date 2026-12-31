@@ -54,13 +54,13 @@ test("source and its errors share a font, and the diagram has the display font",
   expect(await font(entry(page, "Hook"))).toMatch(/^"?Courier Prime/);
 });
 
-test("the warning leads to Editor, with focus on the full error", async ({ page }) => {
+test("the warning leads to Source, with focus on the full error", async ({ page }) => {
   await breakSource(page);
   await chooseView(page, "Diagram");
 
   await goToEditor(page).click();
 
-  await expect(viewSelect(page)).toHaveText(/Editor/);
+  await expect(viewSelect(page)).toHaveText(/Source/);
   await expect(error(page)).toBeFocused();
 });
 

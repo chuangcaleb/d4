@@ -9,7 +9,7 @@ import {
   type Block,
   type Layout,
 } from "./layout";
-import styles from "./TimelineView.module.css";
+import styles from "./TimelineDiagram.module.css";
 import { SAME_POSITION, type Entry, type Lane, type Timeline } from "./timeline";
 
 const ROUNDING_TOLERANCE_LINES = 0.05;
@@ -18,7 +18,7 @@ const HIDDEN_KEEPING_SPACE: CSSProperties = { visibility: "hidden" };
 
 const percent = (position: number) => `${position * 100}%`;
 
-export function TimelineView({ timeline }: { timeline: Timeline }) {
+export function TimelineDiagram({ timeline }: { timeline: Timeline }) {
   const layout = computeLayout(timeline);
   const grid = gridRows(layout.positions);
   const style = {
@@ -32,7 +32,7 @@ export function TimelineView({ timeline }: { timeline: Timeline }) {
       {timeline.title && <h2 className={styles.title}>{timeline.title}</h2>}
       <div className={styles.timeline} style={style}>
         {layout.lanes.map(({ lane, blocks }, index) => (
-          <LaneView
+          <LaneDiagram
             key={lane.key}
             lane={lane}
             blocks={blocks}
@@ -73,7 +73,7 @@ function gridRows(positions: Layout["positions"]) {
   };
 }
 
-function LaneView({
+function LaneDiagram({
   lane,
   blocks,
   grid,

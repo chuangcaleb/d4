@@ -2,7 +2,7 @@ import { expect, type Locator, type Page } from "@playwright/test";
 
 // How tests reach the web editor's controls, so a redesign changes only this file.
 
-export type View = "Editor" | "Side by side" | "Diagram";
+export type View = "Source" | "Side by side" | "Diagram";
 
 export const source = (page: Page) => page.getByRole("textbox", { name: "Timeline YAML" });
 
@@ -38,7 +38,7 @@ export const warning = (page: Page) =>
   page.getByRole("alert").filter({ hasText: "The source has an error." });
 
 export const goToEditor = (page: Page) =>
-  warning(page).getByRole("button", { name: "Go to Editor" });
+  warning(page).getByRole("button", { name: "Go to Source" });
 
 export const fileButton = (page: Page) => page.getByRole("button", { name: "File", exact: true });
 
@@ -100,7 +100,7 @@ export async function roundedBox(locator: Locator) {
 export const isNarrow = (page: Page) => (page.viewportSize()?.width ?? 0) < 768;
 
 export const offeredViews = (page: Page): View[] =>
-  isNarrow(page) ? ["Editor", "Diagram"] : ["Editor", "Side by side", "Diagram"];
+  isNarrow(page) ? ["Source", "Diagram"] : ["Source", "Side by side", "Diagram"];
 
 /** A narrow screen shows one pane at a time. */
 export async function showDiagram(page: Page) {
@@ -108,7 +108,7 @@ export async function showDiagram(page: Page) {
 }
 
 export async function showEditor(page: Page) {
-  if (isNarrow(page)) await chooseView(page, "Editor");
+  if (isNarrow(page)) await chooseView(page, "Source");
 }
 
 /** Gives the source two errors. */

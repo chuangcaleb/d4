@@ -100,7 +100,7 @@ test("typing updates the timeline, and switching views keeps the text", async ({
   await expect(source(page)).toBeHidden();
   await expect(title(page)).toHaveText(`${STARTER_TITLE} redux`);
 
-  await chooseView(page, "Editor");
+  await chooseView(page, "Source");
   await expect(title(page)).toBeHidden();
   await expect(source(page)).toHaveValue(edited);
 

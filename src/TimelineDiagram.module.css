@@ -29,6 +29,14 @@
   line-height: var(--line-height);
 }
 
+.timeline .credit {
+  grid-column: 1 / -1;
+  grid-row: past-end;
+  padding-block-start: calc(2.5 * var(--d4-space-xl));
+  color: var(--d4-color-muted);
+  text-align: center;
+}
+
 .lane {
   display: grid;
   grid-row: 1 / -1;

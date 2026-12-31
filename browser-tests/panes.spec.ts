@@ -1,6 +1,7 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import {
   chooseView,
+  credit,
   CROWDED,
   diagramPane,
   entry,
@@ -138,6 +139,23 @@ test("Lanes are 32 to 42 characters wide, and scroll sideways when they don't fi
     await page.setViewportSize({ width: 2400, height: 720 });
     expect(await laneWidths(page)).toEqual([42, 42, 42]);
   }
+});
+
+test("the credit is centred on the Lanes, not the pane", async ({ page }) => {
+  await loadTemplate(page, "Save the Cat");
+  await chooseView(page, "Diagram");
+  // A narrow screen is already narrower than the Lanes; this leaves space beside them.
+  if (!isNarrow(page)) await page.setViewportSize({ width: 2400, height: 720 });
+
+  const first = await roundedBox(laneHeadings(page).first());
+  const last = await roundedBox(laneHeadings(page).last());
+  const textCentre = await credit(page).evaluate((element) => {
+    const range = document.createRange();
+    range.selectNodeContents(element);
+    const { left, width } = range.getBoundingClientRect();
+    return left + width / 2;
+  });
+  expect(Math.abs(textCentre - (first.left + last.right) / 2)).toBeLessThanOrEqual(1);
 });
 
 test("only panes scroll, never the page", async ({ page }) => {

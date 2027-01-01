@@ -1,5 +1,5 @@
-import { useLayoutEffect, useRef, useState, type CSSProperties } from "react";
-import { LinkButton } from "./design-system/LinkButton";
+import { useId, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
+import { LinkSummary } from "./design-system/LinkButton";
 import {
   MIN_ENTRY_HEIGHT_REM,
   INTERVAL_PADDING_REM,
@@ -15,7 +15,6 @@ import { SAME_POSITION, type Entry, type Lane, type Timeline } from "./timeline"
 
 const ROUNDING_TOLERANCE_LINES = 0.05;
 const LANE_GAP = "var(--d4-space-xl)";
-const HIDDEN_KEEPING_SPACE: CSSProperties = { visibility: "hidden" };
 
 const percent = (position: number) => `${position * 100}%`;
 
@@ -149,7 +148,7 @@ function VisibleBlock({
 }) {
   const availableSpace = useRef<HTMLLIElement>(null);
   const [fit, setFit] = useState<{ lines: number; isCut: boolean }[]>([]);
-  const [openKey, setOpenKey] = useState<string>();
+  const openOneAtATime = useId();
 
   useLayoutEffect(() => {
     const space = availableSpace.current;
@@ -159,32 +158,23 @@ function VisibleBlock({
     const observer = new ResizeObserver(measure);
     observer.observe(space);
     // A late font can rewrap text without resizing the space, but it always resizes these.
-    for (const text of space.querySelectorAll(`.${styles.heading}, button`)) observer.observe(text);
+    for (const text of space.querySelectorAll(`.${styles.heading}, summary`))
+      observer.observe(text);
     return () => observer.disconnect();
   }, [entries]);
 
-  if (openKey !== undefined && !entries.some(({ key }) => key === openKey)) setOpenKey(undefined);
-
   return (
     <li ref={availableSpace} className={styles[type]} style={{ gridRow }}>
-      <div className={openKey === undefined ? styles.block : `${styles.block} ${styles.open}`}>
-        {entries.map((entry, index) => {
-          const isOpen = entry.key === openKey;
-          return (
-            <EntryText
-              key={entry.key}
-              entry={entry}
-              maxLines={isOpen ? undefined : fit[index]?.lines}
-              toggle={
-                (isOpen || (Boolean(entry.text) && fit[index]?.isCut)) && {
-                  isOpen,
-                  onToggle: () => setOpenKey(isOpen ? undefined : entry.key),
-                  onClose: () => setOpenKey(undefined),
-                }
-              }
-            />
-          );
-        })}
+      <div className={styles.block}>
+        {entries.map((entry, index) => (
+          <EntryText
+            key={entry.key}
+            entry={entry}
+            maxLines={fit[index]?.lines}
+            isCut={Boolean(entry.text) && fit[index]?.isCut}
+            detailsName={openOneAtATime}
+          />
+        ))}
       </div>
     </li>
   );
@@ -207,37 +197,39 @@ function fitText(space: HTMLElement): { lines: number; isCut: boolean }[] {
   }));
 }
 
-interface Toggle {
-  isOpen: boolean;
-  onToggle: () => void;
-  onClose: () => void;
-}
-
 function EntryText({
   entry,
   maxLines,
-  toggle,
+  isCut = false,
+  detailsName,
 }: {
   entry: Entry;
   maxLines: number | undefined;
-  toggle?: Toggle | false | undefined;
+  isCut?: boolean | undefined;
+  detailsName?: string;
 }) {
-  const action = toggle && toggle.isOpen ? "Less" : "More";
   return (
     <div className={styles.entry}>
       <div className={styles.heading}>
         <h4>{entry.label}</h4>{" "}
-        <LinkButton
-          style={toggle ? {} : HIDDEN_KEEPING_SPACE}
-          aria-label={`${action}: ${entry.label}`}
-          aria-expanded={toggle ? toggle.isOpen : false}
-          onClick={toggle ? toggle.onToggle : undefined}
-          onKeyDown={(event) => {
-            if (toggle && event.key === "Escape") toggle.onClose();
-          }}
+        <details
+          name={detailsName}
+          className={isCut ? styles.more : `${styles.more} ${styles.unneeded}`}
         >
-          {action}
-        </LinkButton>
+          <LinkSummary
+            onKeyDown={(event) => {
+              if (event.key === "Escape")
+                event.currentTarget.closest("details")?.removeAttribute("open");
+            }}
+          >
+            <span className={styles.whenClosed}>
+              <ActionName action="More" label={entry.label} />
+            </span>
+            <span className={styles.whenOpen}>
+              <ActionName action="Less" label={entry.label} />
+            </span>
+          </LinkSummary>
+        </details>
       </div>
       <p
         className={[
@@ -250,5 +242,14 @@ function EntryText({
         {entry.text || "No text yet"}
       </p>
     </div>
+  );
+}
+
+function ActionName({ action, label }: { action: string; label: string }) {
+  return (
+    <>
+      <span aria-hidden="true">{action}</span>
+      <span className={styles.spoken}>{`${action}: ${label}`}</span>
+    </>
   );
 }

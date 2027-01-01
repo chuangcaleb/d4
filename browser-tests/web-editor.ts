@@ -26,11 +26,17 @@ export const credit = (page: Page) => diagramPane(page).getByText("Made with d4.
 
 export const laneHeadings = (page: Page) => page.getByRole("heading", { level: 3 });
 
-export const more = (page: Page, name: string) =>
-  page.getByRole("button", { name: `More: ${name}`, exact: true });
+/** Playwright gives `<summary>` no role to find it by. */
+const summary = (page: Page, details: string, name: string) =>
+  page.locator(`${details} > summary`).filter({
+    has: page.getByText(name, { exact: true }).filter({ visible: true }),
+    visible: true,
+  });
 
-export const less = (page: Page, name: string) =>
-  page.getByRole("button", { name: `Less: ${name}`, exact: true });
+export const more = (page: Page, name: string) =>
+  summary(page, "details:not([open])", `More: ${name}`);
+
+export const less = (page: Page, name: string) => summary(page, "details[open]", `Less: ${name}`);
 
 export const errorCount = (page: Page) => page.getByRole("button", { name: /^\d+\+? errors?$/ });
 

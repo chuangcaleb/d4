@@ -16,7 +16,7 @@
       }
     },
     "shape": {
-      "description": "Pattern outline of your story structure",
+      "description": "Pattern structure of story",
       "type": "object",
       "minProperties": 1,
       "propertyNames": { "$ref": "#/$defs/key" },

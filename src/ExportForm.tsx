@@ -16,7 +16,7 @@ const FILE_TYPES: Record<ExportOptions["format"], FileType> = {
 interface ExportFormProps {
   form: UseFormReturn<ExportOptions>;
   options: ExportOptions;
-  /** In CSS pixels. Unknown until the preview is on the page. */
+  /** In CSS pixels. */
   sheetSize: { width: number; height: number } | undefined;
   collapsedCount: number;
   draw: (mimeType: string, scale: number) => Promise<Blob>;
@@ -47,43 +47,46 @@ export function ExportForm({ form, options, sheetSize, collapsedCount, draw }: E
     }
   };
 
-  const select = { control: form.control };
+  const shared = { control: form.control };
+  const shownScale = scale ?? SCALES[options.size];
+  const remedies = [
+    options.text === "Expanded" && "Collapsed text",
+    options.margin !== "Narrow" && "a narrower Margin",
+  ].filter(Boolean);
   return (
     <form className={styles.form} onSubmit={(event) => void form.handleSubmit(save)(event)}>
-      <Option
-        {...select}
+      <ChoiceSelect
+        {...shared}
         name="format"
         label="Format"
         onChange={(format) => format === "JPEG" && form.resetField("background")}
       />
-      <Option {...select} name="text" label="Text" />
-      {collapsedCount > 0 && (
-        <p className={styles.note}>
-          {collapsedCount === 1 ? "1 entry is" : `${collapsedCount} entries are`} collapsed. Choose
-          Expanded to show all text.
-        </p>
+      <ChoiceSelect {...shared} name="text" label="Text" />
+      <output className={styles.note}>
+        {collapsedCount > 0 &&
+          `${collapsedCount === 1 ? "1 entry is" : `${collapsedCount} entries are`} collapsed. Choose Expanded to show all text.`}
+      </output>
+      <ChoiceSelect {...shared} name="colours" label="Colours" />
+      {options.format === "PNG" && (
+        <ChoiceSelect {...shared} name="background" label="Background" />
       )}
-      <Option {...select} name="colours" label="Colours" />
-      {options.format === "PNG" && <Option {...select} name="background" label="Background" />}
-      <Option {...select} name="margin" label="Margin" />
-      <Option
-        {...select}
+      <ChoiceSelect {...shared} name="margin" label="Margin" />
+      <ChoiceSelect
+        {...shared}
         name="size"
         label="Size"
-        shown={size ?? options.size}
+        value={size ?? options.size}
         disabled={CHOICES.size.filter((each) => !drawable.includes(each))}
       />
-      <Option {...select} name="title" label="Title" />
-      {sheetSize && scale && (
-        <p className={styles.note}>
-          Image size: {sheetSize.width * scale} × {sheetSize.height * scale} pixels
-        </p>
-      )}
-      {!scale && (
-        <p className={styles.error}>
-          This Diagram is too large for this browser. Choose Collapsed text or a narrower Margin.
-        </p>
-      )}
+      <ChoiceSelect {...shared} name="title" label="Title" />
+      <output className={styles.note}>
+        {sheetSize &&
+          `Image size: ${sheetSize.width * shownScale} × ${sheetSize.height * shownScale} pixels`}
+      </output>
+      <output className={styles.error}>
+        {!scale &&
+          `This Diagram is too large for this browser.${remedies.length ? ` Choose ${remedies.join(" or ")}.` : ""}`}
+      </output>
       {!hasNativeSaveDialog() && (
         <TextField
           label="File name"
@@ -104,24 +107,24 @@ export function ExportForm({ form, options, sheetSize, collapsedCount, draw }: E
   );
 }
 
-interface OptionProps<Name extends Choice> {
+interface ChoiceSelectProps<Name extends Choice> {
   control: Control<ExportOptions>;
   name: Name;
   label: string;
   /** Shows this choice when the chosen one can't be used. */
-  shown?: ExportOptions[Name];
+  value?: ExportOptions[Name];
   disabled?: readonly ExportOptions[Name][];
   onChange?: (choice: ExportOptions[Name]) => void;
 }
 
-function Option<Name extends Choice>({
+function ChoiceSelect<Name extends Choice>({
   control,
   name,
   label,
-  shown,
+  value,
   disabled,
   onChange,
-}: OptionProps<Name>) {
+}: ChoiceSelectProps<Name>) {
   const { field } = useController({ control, name });
   return (
     <Select<ExportOptions[Name]>
@@ -129,7 +132,7 @@ function Option<Name extends Choice>({
       hasVisibleLabel
       options={CHOICES[name]}
       disabledOptions={disabled}
-      value={shown ?? field.value}
+      value={value ?? field.value}
       onChange={(choice) => {
         field.onChange(choice);
         onChange?.(choice);

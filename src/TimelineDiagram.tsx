@@ -30,7 +30,6 @@ interface TimelineDiagramProps {
   timeline: Timeline;
   hasCredit?: boolean;
   hasMore?: boolean;
-  /** Shows every Entry's whole text, however tall that makes the Diagram. */
   isExpanded?: boolean;
   hasTitle?: boolean;
   onCollapsedCount?: ((count: number) => void) | undefined;

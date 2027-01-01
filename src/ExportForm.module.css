@@ -19,3 +19,8 @@
 .error {
   color: var(--d4-color-error);
 }
+
+/* Stays on the page while empty, so that screen readers announce what appears in it. */
+.form > output:empty {
+  position: absolute;
+}

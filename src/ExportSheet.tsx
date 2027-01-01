@@ -33,7 +33,7 @@ export function ExportSheet({ ref, timeline, options, onCollapsedCount }: Export
     >
       <div
         ref={ref}
-        className={isTransparent ? styles.sheet : `${styles.sheet} ${styles.blue}`}
+        className={isTransparent ? styles.sheet : `${styles.sheet} ${styles.blueSheet}`}
         style={{ ...SAME_ON_EVERY_DEVICE, "--d4-diagram-padding": MARGINS[options.margin] }}
         data-color-scheme={colorScheme}
         data-sheet

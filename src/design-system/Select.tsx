@@ -11,7 +11,6 @@ interface SelectProps<Option extends string> {
   onChange: (option: Option) => void;
   defaultOpen?: boolean;
   modal?: boolean;
-  /** Shows the label beside a bordered button, as a form field. */
   hasVisibleLabel?: boolean;
 }
 

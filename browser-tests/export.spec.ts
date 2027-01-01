@@ -41,11 +41,11 @@ const PNG_SCALE = 2;
 const STORY_CIRCLE = { width: 1540, lines: 9 };
 
 /** Chromium's own dialog can't be driven, so most tests take the download other browsers get. */
-/** The sheet has no role to find it by. */
-const preview = (page: Page) => diagramPane(page).locator("[data-sheet]");
-
 const withoutNativeDialog = (page: Page) =>
   page.addInitScript(() => Reflect.deleteProperty(window, "showSaveFilePicker"));
+
+/** The sheet has no role to find it by. */
+const preview = (page: Page) => diagramPane(page).locator("[data-sheet]");
 
 async function downloadExport(page: Page) {
   const download = page.waitForEvent("download");
@@ -53,7 +53,6 @@ async function downloadExport(page: Page) {
   const file = await download;
   const png = await readFile(await file.path());
   const name = file.suggestedFilename();
-  // A PNG says its size in its header. A JPEG has to be decoded.
   const size = name.endsWith(".png")
     ? { width: png.readUInt32BE(16), height: png.readUInt32BE(20) }
     : await (await decode(page, png)).evaluate(({ width, height }) => ({ width, height }));
@@ -304,7 +303,10 @@ test("sizes the browser can't draw are disabled, and the next largest is used", 
 test("a Diagram too large at every size says so and can't be exported", async ({ page }) => {
   await limitCanvasHeight(page, 100);
   await startExport(page);
-  await expect(exportPane(page)).toContainText("too large for this browser");
+  await expect(exportPane(page)).toContainText(
+    "too large for this browser. Choose a narrower Margin.",
+  );
+  await expect(exportPane(page)).toContainText(/Image size: \d+ × \d+ pixels/);
   await expect(exportButton(page)).toBeDisabled();
 });
 

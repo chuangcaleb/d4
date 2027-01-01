@@ -65,10 +65,14 @@ export function Autosuggest() {
     const openSoon = (explicit = false) =>
       setTimeout(() => extensions.autoComplete?.startQuery(explicit));
 
+    let previousLength = editor.value.length;
     const stopListening = editor.on("update", (value) => {
+      const before = value.slice(0, textarea.selectionStart);
+      const startedLine = value.length > previousLength && /\n +$/.test(before);
+      previousLength = value.length;
       const isOpen = textarea.hasAttribute("aria-controls");
-      const accepted = isOpen && /:( |\n +)$/.test(value.slice(0, textarea.selectionStart));
-      if (accepted) openSoon(true);
+      const accepted = isOpen && /:( |\n +)$/.test(before);
+      if (accepted || startedLine) openSoon(accepted);
     });
     // Phone keyboards compose each word, which the widget doesn't count as typing.
     const openWhileComposing = (event: Event) => {

@@ -55,9 +55,6 @@ export function suggest(source: string, cursor: number, explicit = false): Sugge
   const from = lineStart + leading.length;
   if (source[from] === "#") return undefined;
   const to = cursor + (/^[\w.]*/.exec(source.slice(cursor))?.[0].length ?? 0);
-  // An empty line is usually on its way to being indented, which Tab must still do.
-  if (!explicit && !delimiter && from === cursor) return undefined;
-
   const isKey = delimiter !== ":";
   const hasColon = /^ *:/.test(source.slice(to));
   const needsColon = isKey && !hasColon;
@@ -65,6 +62,11 @@ export function suggest(source: string, cursor: number, explicit = false): Sugge
     source.slice(0, from) + PLACEHOLDER + (needsColon ? ":" : "") + source.slice(to),
   );
   if (!place || (place.role === "key") !== isKey) return undefined;
+
+  // Elsewhere an empty line is usually on its way to being indented, which Tab must still do.
+  const isEmptyLine = !delimiter && from === cursor;
+  const isInData = place.mapPath.length === 1 && place.mapPath[0] === "data";
+  if (isEmptyLine && !isInData && !explicit) return undefined;
 
   const options =
     place.role === "key" ? keySuggestions(place, needsColon, !delimiter) : valueSuggestions(place);

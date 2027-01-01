@@ -8,6 +8,15 @@
   overscroll-behavior: contain;
 }
 
+/* The widget fills the space up to the pane's edge, so this keeps the list off it. */
+.pce-ac-wrapper[class*="pce-ac-bottom"] {
+  padding-block-end: var(--d4-space-l);
+}
+
+.pce-ac-wrapper[class*="pce-ac-top"] {
+  padding-block-start: var(--d4-space-l);
+}
+
 /* The widget assumes rows are 1.4 times the list's font size when it first opens. */
 .pce-ac-tooltip > ul {
   margin: 0;
@@ -27,9 +36,11 @@
   font-size: var(--d4-font-size-source);
 }
 
+/* The bar marks the row for anyone who can't see the faint background. */
 .pce-ac-row[aria-selected] {
-  background: var(--d4-color-ink);
-  color: var(--d4-color-surface-popup);
+  background: var(--d4-color-hover);
+  color: inherit;
+  box-shadow: inset var(--d4-space-xs) 0 0 var(--d4-color-accent);
 }
 
 .pce-ac-label span {
@@ -39,7 +50,12 @@
 .pce-ac-details {
   flex-shrink: 999; /* its label is cut before the reference is */
   min-inline-size: 0;
+  color: var(--d4-color-muted);
   opacity: 1;
+}
+
+.pce-ac-row[aria-selected] .pce-ac-details {
+  color: var(--d4-color-ink-soft);
 }
 
 .pce-ac-icon {
@@ -68,6 +84,6 @@
 
 @media (hover: hover) {
   .pce-ac-row:not([aria-selected]):hover {
-    background: var(--d4-color-hover);
+    background: var(--d4-color-current-line);
   }
 }

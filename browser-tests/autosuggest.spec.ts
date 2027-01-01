@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { showEditor, source, suggestion, suggestions, typeAfter } from "./web-editor";
+import { showEditor, source, sourcePane, suggestion, suggestions, typeAfter } from "./web-editor";
 
 const LANE = "shape:\n  acts:\n    ";
 const SHAPE = `${LANE}type: interval
@@ -104,4 +104,23 @@ test("a long list wraps to its last row, which is announced as the last", async 
   await expect(last).toBeInViewport({ ratio: 0.99 });
   await expect(last).toHaveAttribute("aria-posinset", "18");
   await expect(last).toHaveAttribute("aria-selected", "true");
+});
+
+test("a new line in data lists the entries without text", async ({ page }) => {
+  await typeAfter(page, `${SHAPE}data:\n  acts.one: Hi`, "");
+  await page.keyboard.press("Enter");
+
+  await expect(suggestion(page, "acts.two")).toBeVisible();
+  await expect(suggestion(page, "acts.one")).toBeHidden();
+});
+
+test("a list with little room stays clear of the pane's edge", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 300 });
+  await source(page).fill("");
+  await source(page).press("Control+Space");
+
+  const list = await suggestions(page).locator("..").boundingBox();
+  const pane = await sourcePane(page).boundingBox();
+  if (!list || !pane) throw new Error("The list or its pane is not shown");
+  expect(pane.y + pane.height - (list.y + list.height)).toBeGreaterThanOrEqual(4);
 });

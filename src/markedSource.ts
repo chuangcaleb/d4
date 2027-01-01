@@ -16,6 +16,8 @@ export function offsetOf(source: string, { line = 1, column = 1 }: SourceError):
   return linesBefore.reduce((length, text) => length + text.length + 1, column - 1);
 }
 
+const KEY_PART_OR_VALUE = /^([^\s=\]][^\s.=\]]*|.?)/;
+
 /** Errors on the same word share a mark. */
 export function markErrors(source: string, errors: SourceError[]): MarkedSource {
   const marks: Mark[] = [];
@@ -29,7 +31,7 @@ export function markErrors(source: string, errors: SourceError[]): MarkedSource 
       if (!previous.texts.includes(text)) previous.texts.push(text);
       continue;
     }
-    const word = /^([^\s=\]][^\s.=\]]*|.?)/.exec(source.slice(start))?.[0] ?? "";
+    const word = KEY_PART_OR_VALUE.exec(source.slice(start))?.[0] ?? "";
     marks.push({ start, end: start + word.length, texts: [text] });
   }
   return { source, marks };

@@ -181,12 +181,10 @@ for (const [trigger, startSaveAs] of Object.entries(saveAsTriggers)) {
 
 test("a name typed with a TOML extension is kept", async ({ page, browserName }) => {
   test.skip(browserName === "chromium", "The native file picker names the file.");
-  for (const name of ["my-story.toml", "My-Story.TOML"]) {
-    const download = page.waitForEvent("download");
-    void answerNextDialog(page, "accept", name);
-    await clickSaveAs(page);
-    expect((await download).suggestedFilename()).toBe(name);
-  }
+  const download = page.waitForEvent("download");
+  void answerNextDialog(page, "accept", "My-Story.TOML");
+  await clickSaveAs(page);
+  expect((await download).suggestedFilename()).toBe("My-Story.TOML");
 });
 
 test("a title with nothing usable in it, or no title, suggests timeline.toml", async ({

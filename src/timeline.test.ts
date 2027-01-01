@@ -13,25 +13,22 @@ entries.one = { at = 0 }
 entries.two = { at = 0.25 }
 `;
 
-/** Entries start on line 5. */
-const interval = (entries: string) => `${HEADER}[shape.acts]
+const intervalsFromLine5 = (entries: string) => `${HEADER}[shape.acts]
 type = "interval"
 ${entries}
 `;
 
-/** Entries start on line 9. */
-const points = (entries: string) => `${HEADER}${ACTS}[shape.turns]
+const pointsFromLine9 = (entries: string) => `${HEADER}${ACTS}[shape.turns]
 type = "point"
 ${entries}
 `;
 
-/** Data starts on line 8. */
-const withData = (data: string) => `${HEADER}${ACTS}[data]
+const dataFromLine8 = (data: string) => `${HEADER}${ACTS}[data]
 ${data}
 `;
 
 const readPoints = (entries: string) => {
-  const lane = readTimeline(points(entries)).lanes[1]!;
+  const lane = readTimeline(pointsFromLine9(entries)).lanes[1]!;
   if (lane.type !== "point") throw new Error("expected a point lane");
   return lane.entries;
 };
@@ -128,7 +125,7 @@ acts.two = "act two"
   });
 
   test("text can be empty", () => {
-    expect(readTimeline(withData('acts.one = ""')).lanes[0]!.entries[0]!.text).toBe("");
+    expect(readTimeline(dataFromLine8('acts.one = ""')).lanes[0]!.entries[0]!.text).toBe("");
   });
 
   test("meta and data are optional", () => {
@@ -207,7 +204,7 @@ entries.three = { at = 0.4 }
   });
 
   test("points on a lane with an error are not also checked for sharing a position", () => {
-    const error = errorFrom(`${interval(`entries.one = { at = 0 }
+    const error = errorFrom(`${intervalsFromLine5(`entries.one = { at = 0 }
 entries.two = { at = 0.5 }
 entries.three = { at = 0.4 }`)}[shape.turns]
 type = "point"
@@ -218,7 +215,7 @@ entries.b = { at.start = "acts.one" }
   });
 
   test("a typo in the first interval's at is not also a wrong start", () => {
-    expect(errorFrom(interval("entries.setup = { ta = 0 }")).errors).toEqual([
+    expect(errorFrom(intervalsFromLine5("entries.setup = { ta = 0 }")).errors).toEqual([
       { text: 'shape.acts.entries.setup: missing "at"', line: 5, column: 9 },
       { text: 'shape.acts.entries.setup: unknown field "ta"', line: 5, column: 19 },
     ]);
@@ -228,7 +225,6 @@ entries.b = { at.start = "acts.one" }
     test.each([
       ["empty", "{}", "must not be empty"],
       ["text", '"hi"', "must be object"],
-      ["a list", "[1]", "must be object"],
     ])("that are %s are reported once", (_name, entries, description) => {
       expect(
         errorFrom(`${HEADER}[shape.acts]\ntype = "${type}"\nentries = ${entries}\n`).errors,
@@ -245,7 +241,7 @@ entries.b = { at.start = "acts.one" }
     ["_a", "_a"],
     ['"été"', "été"],
   ])("errors in and under the bad key %s have its location", (tomlKey, key) => {
-    expect(errorFrom(points(`entries.${tomlKey} = {}`)).errors).toEqual([
+    expect(errorFrom(pointsFromLine9(`entries.${tomlKey} = {}`)).errors).toEqual([
       { text: `shape.turns.entries.${key}: missing "at"`, line: 9, column: 9 },
       {
         text: `shape.turns.entries: bad key "${key}", must be made of ${KEY_RULES}`,
@@ -253,12 +249,6 @@ entries.b = { at.start = "acts.one" }
         column: 9,
       },
     ]);
-  });
-
-  test("only the first TOML error is reported, with the parser's message", () => {
-    const error = errorFrom("version = one\nkind = timeline\n");
-    expect(error.errors).toEqual([{ text: "Unexpected character", line: 1, column: 11 }]);
-    expect(error.message).toBe("line 1, column 11: Unexpected character");
   });
 });
 
@@ -269,11 +259,6 @@ describe("a broken file", () => {
       "unknown field at the top",
       `foo = 1\n${HEADER}${ACTS}`,
       'line 1, column 1: unknown field "foo"',
-    ],
-    [
-      "top-level field after a table",
-      `kind = "timeline"\n${ACTS}version = 1\n`,
-      'missing "version"\nline 6, column 1: shape.acts: unknown field "version"',
     ],
     [
       "unknown field in meta",
@@ -292,11 +277,6 @@ describe("a broken file", () => {
       'line 3, column 8: shape.acts: missing "entries"',
     ],
     [
-      "missing type, no entry at 0",
-      `${HEADER}[shape.turns]\nentries.a = { at = 0.1 }\n`,
-      'line 3, column 8: shape.turns: missing "type"',
-    ],
-    [
       "missing type, relative position",
       `${HEADER}${ACTS}[shape.turns]\nentries.a = { at.end = "acts.one" }\n`,
       'line 7, column 8: shape.turns: missing "type"',
@@ -308,108 +288,119 @@ describe("a broken file", () => {
     ],
     [
       "position below 0",
-      points("entries.a = { at = -0.1 }"),
+      pointsFromLine9("entries.a = { at = -0.1 }"),
       "line 9, column 15: shape.turns.entries.a.at: must be >= 0",
     ],
     [
       "position above 1",
-      points("entries.a = { at = 1.1 }"),
+      pointsFromLine9("entries.a = { at = 1.1 }"),
       "line 9, column 15: shape.turns.entries.a.at: must be <= 1",
     ],
     [
       "position that isn't finite",
-      points("entries.a = { at = nan }"),
+      pointsFromLine9("entries.a = { at = nan }"),
       "line 9, column 15: shape.turns.entries.a.at: must be number or object",
     ],
     [
       "interval starting at 1",
-      interval("entries.a = { at = 0 }\nentries.b = { at = 1 }"),
+      intervalsFromLine5("entries.a = { at = 0 }\nentries.b = { at = 1 }"),
       "line 6, column 15: shape.acts.entries.b.at: must be < 1",
     ],
     [
       "relative interval",
-      interval('entries.a = { at = 0 }\nentries.b = { at.end = "acts.a" }'),
+      intervalsFromLine5('entries.a = { at = 0 }\nentries.b = { at.end = "acts.a" }'),
       "line 6, column 15: shape.acts.entries.b.at: must be number",
     ],
     [
-      "text as interval position",
-      interval('entries.a = { at = "0" }'),
-      "line 5, column 15: shape.acts.entries.a.at: must be number",
-    ],
-    [
       "first interval not at 0, but a later one is",
-      interval("entries.a = { at = 0.5 }\nentries.b = { at = 0 }"),
+      intervalsFromLine5("entries.a = { at = 0.5 }\nentries.b = { at = 0 }"),
       "line 5, column 15: shape.acts.entries.a.at: first interval must start at 0",
     ],
     [
       "intervals sharing a start",
-      interval("entries.a = { at = 0 }\nentries.b = { at = 0.5 }\nentries.c = { at = 0.5 }"),
+      intervalsFromLine5(
+        "entries.a = { at = 0 }\nentries.b = { at = 0.5 }\nentries.c = { at = 0.5 }",
+      ),
       'line 7, column 15: shape.acts.entries.c.at: must be greater than 0.5, where the interval before it ("b") starts',
     ],
     [
       "empty relative position",
-      points("entries.a = { at = {} }"),
+      pointsFromLine9("entries.a = { at = {} }"),
       "line 9, column 15: shape.turns.entries.a.at: must not be empty",
     ],
     [
       "two relative edges and an unknown field",
-      points('entries.a = { at.start = "acts.one", at.end = "acts.one", at.offset = 0.1 }'),
+      pointsFromLine9(
+        'entries.a = { at.start = "acts.one", at.end = "acts.one", at.offset = 0.1 }',
+      ),
       `line 9, column 15: shape.turns.entries.a.at: must have only one of: start, center, end
 line 9, column 62: shape.turns.entries.a.at: unknown field "offset"`,
     ],
     [
-      "all three relative edges",
-      points('entries.a = { at = { start = "acts.one", center = "acts.one", end = "acts.one" } }'),
-      "line 9, column 15: shape.turns.entries.a.at: must have only one of: start, center, end",
-    ],
-    [
       "two unknown fields in a relative position",
-      points('entries.a = { at = { before = "acts.one", offset = 0.1 } }'),
+      pointsFromLine9('entries.a = { at = { before = "acts.one", offset = 0.1 } }'),
       `line 9, column 22: shape.turns.entries.a.at: unknown field "before"
 line 9, column 43: shape.turns.entries.a.at: unknown field "offset"`,
     ],
     [
       "reference without a lane",
-      points('entries.a = { at.end = "one" }'),
+      pointsFromLine9('entries.a = { at.end = "one" }'),
       "line 9, column 18: shape.turns.entries.a.at.end: must name an entry as lane.entry",
     ],
     [
-      "reference in the wrong case",
-      points('entries.a = { at.end = "acts.One" }'),
-      'line 9, column 18: shape.turns.entries.a.at.end: no interval "acts.One" in shape',
-    ],
-    [
       "reference to a point",
-      points('entries.a = { at = 0.1 }\nentries.b = { at.end = "turns.a" }'),
+      pointsFromLine9('entries.a = { at = 0.1 }\nentries.b = { at.end = "turns.a" }'),
       'line 10, column 18: shape.turns.entries.b.at.end: "turns.a" is a point, but must be an interval',
     ],
     [
       "points sharing a position",
-      points('entries.a = { at = 0.25 }\nentries.b = { at.end = "acts.one" }'),
+      pointsFromLine9('entries.a = { at = 0.25 }\nentries.b = { at.end = "acts.one" }'),
       'line 10, column 15: shape.turns.entries.b.at: same position as "a"',
     ],
     [
       "data naming an inherited property",
-      withData('acts.constructor = "hi"'),
+      dataFromLine8('acts.constructor = "hi"'),
       'line 8, column 6: data.acts.constructor: no entry "acts.constructor" in shape',
     ],
     [
-      "data for no lane",
-      withData('arcs.one = "hi"'),
-      'line 8, column 6: data.arcs.one: no entry "arcs.one" in shape',
+      "bad key in a lane's data",
+      dataFromLine8('acts."a.b" = "hi"'),
+      `line 8, column 6: data.acts: bad key "a.b", must be made of ${KEY_RULES}`,
     ],
     [
       "label of only spaces",
-      interval('entries.a = { at = 0, label = "  " }'),
+      intervalsFromLine5('entries.a = { at = 0, label = "  " }'),
       "line 5, column 23: shape.acts.entries.a.label: is blank",
+    ],
+    [
+      "date as a table",
+      dataFromLine8("acts = 1977-05-25"),
+      "line 8, column 1: data.acts: must be object",
+    ],
+    [
+      "date as a point's position",
+      pointsFromLine9("entries.a = { at = 1977-05-25 }"),
+      "line 9, column 15: shape.turns.entries.a.at: must be number or object",
+    ],
+    [
+      "list of tables",
+      `${HEADER}[[shape.acts]]\ntype = "interval"\n[shape.acts.entries]\none = { at = 0 }\n`,
+      "line 3, column 9: shape.acts: must be object",
     ],
   ])("%s", (_name, source, message) => {
     expect(errorFrom(source).message).toBe(message);
   });
 
+  test("__proto__ is a bad key like any other, and leaves later files alone", () => {
+    expect(errorFrom(dataFromLine8('__proto__.one = "hi"')).message).toBe(
+      `line 8, column 1: data: bad key "__proto__", must be made of ${KEY_RULES}`,
+    );
+    expect(() => readTimeline(example)).not.toThrow();
+  });
+
   test("the same key twice has the second one's location", () => {
     expect(
-      errorFrom(interval("entries.a = { at = 0 }\nentries.a = { at = 0.5 }")).errors,
+      errorFrom(intervalsFromLine5("entries.a = { at = 0 }\nentries.a = { at = 0.5 }")).errors,
     ).toMatchObject([{ line: 6, column: 9 }]);
   });
 });

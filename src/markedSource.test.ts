@@ -28,7 +28,7 @@ test("an error past the last character has an empty mark at the end", () => {
 test.each([
   ["[shape.acts]", 8, "acts"],
   ["acts.one=1977", 6, "one"],
-  ["at = Act I", 6, "Act"],
+  ["acts.one=1977", 1, "acts"],
   ["at = .5", 6, ".5"],
 ])("the mark in %s at column %i is %s", (line, column, word) => {
   expect(markedText(markErrors(line, [{ text: "bad", line: 1, column }]))).toEqual([word]);

@@ -1,14 +1,11 @@
-.errors {
-  color: var(--d4-color-ink);
-  font-family: var(--d4-font-source);
-  font-size: var(--d4-font-size-small);
-  line-height: 1.4;
-}
-
 .list {
   margin: 0;
   padding: var(--d4-space-s) 0;
   list-style: none;
+  color: var(--d4-color-ink);
+  font-family: var(--d4-font-source);
+  font-size: var(--d4-font-size-small);
+  line-height: 1.4;
 }
 
 .row {

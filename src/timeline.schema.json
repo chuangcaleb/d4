@@ -46,7 +46,8 @@
           "type": "object",
           "minProperties": 1,
           "propertyNames": { "$ref": "#/$defs/key" },
-          "additionalProperties": true
+          "additionalProperties": true,
+          "$comment": "additionalProperties is explicit because Tombi, a TOML linter, otherwise warns about every entry."
         }
       },
       "allOf": [

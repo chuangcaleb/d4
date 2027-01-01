@@ -73,6 +73,7 @@ export function ExportForm({ form, options, sheetSize, collapsedCount, draw }: E
         shown={size ?? options.size}
         disabled={CHOICES.size.filter((each) => !drawable.includes(each))}
       />
+      <Option {...select} name="title" label="Title" />
       {sheetSize && scale && (
         <p className={styles.note}>
           Image size: {sheetSize.width * scale} × {sheetSize.height * scale} pixels
@@ -83,7 +84,6 @@ export function ExportForm({ form, options, sheetSize, collapsedCount, draw }: E
           This Diagram is too large for this browser. Choose Collapsed text or a narrower Margin.
         </p>
       )}
-      <Option {...select} name="title" label="Title" />
       {!hasNativeSaveDialog() && (
         <TextField
           label="File name"

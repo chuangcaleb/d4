@@ -14,7 +14,7 @@
 }
 
 .diagram .title {
-  margin-block-end: var(--d4-space-xl);
+  margin-block-end: calc(2 * var(--d4-space-xl));
   font-size: var(--d4-font-size-title);
   line-height: 1.2;
   overflow-wrap: anywhere;

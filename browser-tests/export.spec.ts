@@ -230,7 +230,7 @@ test("the note counts the collapsed Entries, and is absent when none are", async
 
 const shownSize = async (page: Page) => {
   const text = await exportPane(page)
-    .getByText(/^Image size:/)
+    .getByText(/× \d+ pixels$/)
     .textContent();
   const [, width, height] = text?.match(/(\d+) × (\d+) pixels/) ?? [];
   return { width: Number(width), height: Number(height) };
@@ -306,7 +306,7 @@ test("a Diagram too large at every size says so and can't be exported", async ({
   await expect(exportPane(page)).toContainText(
     "too large for this browser. Choose a narrower Margin.",
   );
-  await expect(exportPane(page)).toContainText(/Image size: \d+ × \d+ pixels/);
+  await expect(exportPane(page)).toContainText(/\d+ × \d+ pixels/);
   await expect(exportButton(page)).toBeDisabled();
 });
 

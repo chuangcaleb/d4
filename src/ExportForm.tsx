@@ -71,6 +71,7 @@ export function ExportForm({ form, options, sheetSize, collapsedCount, draw }: E
         <ChoiceSelect {...shared} name="background" label="Background" />
       )}
       <ChoiceSelect {...shared} name="margin" label="Margin" />
+      <ChoiceSelect {...shared} name="title" label="Title" />
       <ChoiceSelect
         {...shared}
         name="size"
@@ -78,15 +79,14 @@ export function ExportForm({ form, options, sheetSize, collapsedCount, draw }: E
         value={size ?? options.size}
         disabled={CHOICES.size.filter((each) => !drawable.includes(each))}
       />
-      <ChoiceSelect {...shared} name="title" label="Title" />
       <output className={styles.note}>
-        {sheetSize &&
-          `Image size: ${sheetSize.width * shownScale} × ${sheetSize.height * shownScale} pixels`}
+        {sheetSize && `${sheetSize.width * shownScale} × ${sheetSize.height * shownScale} pixels`}
       </output>
       <output className={styles.error}>
         {!scale &&
           `This Diagram is too large for this browser.${remedies.length ? ` Choose ${remedies.join(" or ")}.` : ""}`}
       </output>
+      <hr className={styles.rule} />
       {!hasNativeSaveDialog() && (
         <TextField
           label="File name"

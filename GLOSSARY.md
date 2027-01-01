@@ -50,6 +50,10 @@ _Avoid_: Example, preset
 The picture that the **Web Editor** draws from a **Source**.
 _Avoid_: Render, preview, output
 
+**Export**:
+A file of the **Diagram** for use outside the **Web Editor**.
+_Avoid_: Render, download, output
+
 **Web Editor**:
 The browser application where an author writes a **Timeline**'s **Source** and sees its **Diagram**.
 _Avoid_: Web app, web interface

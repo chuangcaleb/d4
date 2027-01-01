@@ -76,8 +76,9 @@ export function Autosuggest() {
     };
     textarea.addEventListener("input", openWhileComposing);
     // While composing, Enter and the arrows choose characters, not suggestions.
+    // Safari ends composing before the Enter that confirms a word, and marks that key 229.
     const leaveKeysToComposition = (event: KeyboardEvent) => {
-      if (event.isComposing) event.stopPropagation();
+      if (event.isComposing || event.keyCode === 229) event.stopPropagation();
     };
     container.addEventListener("keydown", leaveKeysToComposition, { capture: true });
     const stopRepairing = repairListbox(textarea);

@@ -81,10 +81,27 @@ test("a phone keyboard's composed words open the list", async ({ page, browserNa
   await expect(suggestion(page, "interval")).toBeVisible();
 });
 
-test("Enter while composing a word doesn't accept a suggestion", async ({ page }) => {
-  await typeAfter(page, LANE, "t");
-  await expect(suggestion(page, "type")).toBeVisible();
-  await source(page).dispatchEvent("keydown", { key: "Enter", isComposing: true });
+for (const [when, composing] of [
+  ["while composing a word", { isComposing: true }],
+  ["that confirms a composed word in Safari", { keyCode: 229 }],
+] as const) {
+  test(`Enter ${when} doesn't accept a suggestion`, async ({ page }) => {
+    await typeAfter(page, LANE, "t");
+    await expect(suggestion(page, "type")).toBeVisible();
+    await source(page).dispatchEvent("keydown", { key: "Enter", ...composing });
 
-  await expect(source(page)).toHaveValue(`${LANE}t`);
+    await expect(source(page)).toHaveValue(`${LANE}t`);
+  });
+}
+
+test("a long list wraps to its last row, which is announced as the last", async ({ page }) => {
+  const keys = Array.from({ length: 18 }, (_, index) => `beat_${index + 1}`);
+  const points = keys.map((key, index) => `      ${key}: { at: 0.${index + 10} }\n`).join("");
+  await typeAfter(page, `shape:\n  m:\n    type: point\n    entries:\n${points}data:\n  `, "m");
+  await page.keyboard.press("ArrowUp");
+
+  const last = suggestion(page, "m.beat_18");
+  await expect(last).toBeInViewport({ ratio: 0.99 });
+  await expect(last).toHaveAttribute("aria-posinset", "18");
+  await expect(last).toHaveAttribute("aria-selected", "true");
 });

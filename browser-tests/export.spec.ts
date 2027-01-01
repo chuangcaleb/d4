@@ -33,6 +33,7 @@ import {
   zoomButton,
 } from "./web-editor";
 
+const MARGIN = 24;
 const PNG_SCALE = 2;
 const STORY_CIRCLE = { width: 1540, lines: 9 };
 
@@ -60,6 +61,17 @@ const decode = (page: Page, png: Buffer) =>
     context.drawImage(image, 0, 0);
     return context.getImageData(0, 0, image.width, image.height);
   }, png.toString("base64"));
+
+async function shareDiffering(page: Page, one: Buffer, other: Buffer) {
+  const others = await decode(page, other);
+  return (await decode(page, one)).evaluate((one, other) => {
+    let count = 0;
+    for (let at = 0; at < one.data.length; at += 4) {
+      if (Math.abs((one.data[at] ?? 0) - (other.data[at] ?? 0)) > 64) count++;
+    }
+    return count / (one.data.length / 4);
+  }, others);
+}
 
 test.beforeEach(async ({ page }) => {
   await withoutNativeDialog(page);
@@ -111,45 +123,70 @@ const CROWDED_IN_TWO_ALPHABETS = `meta.title = "Łódź"\n${CROWDED.replace("A l
 test.describe("at two pixels per CSS pixel", () => {
   test.use({ deviceScaleFactor: PNG_SCALE });
 
-  for (const rootFontSize of [16, 20]) {
-    test(`the file is what the preview shows, when text is ${rootFontSize}px by default`, async ({
-      page,
-    }) => {
-      test.skip(isNarrow(page), "The whole preview only fits on a screen wider than a phone.");
-      await page.setViewportSize({ width: 1600, height: 1600 });
-      await page.addStyleTag({ content: `html { font-size: ${rootFontSize}px }` });
-      await source(page).fill(CROWDED_IN_TWO_ALPHABETS);
-      await expect(title(page)).toHaveText("Łódź");
-      await startExport(page);
-      await zoomButton(page, "Fit").click();
-      const { png, size } = await downloadExport(page);
+  test("the file is what the preview shows, with the same margin on every side", async ({
+    page,
+  }) => {
+    test.skip(isNarrow(page), "The whole preview only fits on a screen wider than a phone.");
+    await page.setViewportSize({ width: 1600, height: 1600 });
+    await source(page).fill(CROWDED_IN_TWO_ALPHABETS);
+    await expect(title(page)).toHaveText("Łódź");
+    await startExport(page);
+    await zoomButton(page, "Fit").click();
+    const { png, size } = await downloadExport(page);
 
-      const top = await title(page).boundingBox();
-      const bottom = await credit(page).boundingBox();
-      if (!top || !bottom) throw new Error("the preview is not on screen");
-      const margin = 1.5 * rootFontSize;
-      const clip = {
-        x: top.x - margin,
-        y: top.y - margin,
-        width: size.width / PNG_SCALE,
-        height: size.height / PNG_SCALE,
-      };
-      expect(Math.abs(top.width + 2 * margin - clip.width)).toBeLessThanOrEqual(1);
-      expect(Math.abs(bottom.y + bottom.height - top.y + 2 * margin - clip.height)).toBeLessThan(2);
+    const top = await title(page).boundingBox();
+    const bottom = await credit(page).boundingBox();
+    if (!top || !bottom) throw new Error("the preview is not on screen");
+    const clip = {
+      x: top.x - MARGIN,
+      y: top.y - MARGIN,
+      width: size.width / PNG_SCALE,
+      height: size.height / PNG_SCALE,
+    };
+    expect(Math.abs(top.width + 2 * MARGIN - clip.width)).toBeLessThanOrEqual(1);
+    expect(Math.abs(bottom.y + bottom.height - top.y + 2 * MARGIN - clip.height)).toBeLessThan(2);
 
-      const preview = await decode(page, await page.screenshot({ clip }));
-      const differing = await (
-        await decode(page, png)
-      ).evaluate((file, preview) => {
-        let count = 0;
-        for (let at = 0; at < file.data.length; at += 4) {
-          if (Math.abs((file.data[at] ?? 0) - (preview.data[at] ?? 0)) > 64) count++;
-        }
-        return count / (file.data.length / 4);
-      }, preview);
-      expect(differing).toBeLessThan(0.01);
-    });
+    const preview = await page.screenshot({ clip });
+    expect(await shareDiffering(page, png, preview)).toBeLessThan(0.01);
+  });
+});
+
+test("the author's default text size doesn't change the image", async ({ page }) => {
+  await source(page).fill(CROWDED);
+  await expect(headerTitle(page)).toHaveText("Untitled timeline");
+  const files = [];
+  for (const fontSize of [16, 20]) {
+    await page.addStyleTag({ content: `html { font-size: ${fontSize}px }` });
+    await startExport(page);
+    files.push(await downloadExport(page));
+    await closeExport(page).click();
   }
+  const [usual, large] = files;
+  if (!usual || !large) throw new Error("two files expected");
+  expect(large.size).toEqual(usual.size);
+  expect(await shareDiffering(page, usual.png, large.png)).toBeLessThan(0.01);
+});
+
+test("at Fit the preview is centred in its padding, and at Actual fills the pane", async ({
+  page,
+}) => {
+  await startExport(page);
+  if (isNarrow(page)) await chooseExportView(page, "Diagram");
+  for (const width of isNarrow(page) ? [360] : [1280, 800]) {
+    await page.setViewportSize({ width, height: 720 });
+    await expect
+      .poll(async () => {
+        const pane = await roundedBox(diagramPane(page));
+        const { left, right } = await roundedBox(title(page));
+        return Math.abs(left - pane.left - (pane.right - right));
+      })
+      .toBeLessThanOrEqual(2);
+  }
+  const top = async () =>
+    (await roundedBox(title(page))).top - (await roundedBox(diagramPane(page))).top;
+  expect(await top()).toBeGreaterThan(MARGIN);
+  await zoomButton(page, "Fit").click();
+  await expect.poll(top).toBe(MARGIN);
 });
 
 test("a phone and a desktop give the same image size", async ({ page, browser, browserName }) => {

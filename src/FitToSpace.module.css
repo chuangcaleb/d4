@@ -13,3 +13,10 @@
   position: absolute;
   inline-size: 100%;
 }
+
+.centered .content {
+  inset-inline-start: 50%;
+  inline-size: min-content;
+  translate: -50%;
+  transform-origin: 50% 0;
+}

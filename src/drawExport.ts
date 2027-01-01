@@ -1,5 +1,7 @@
 const SVG_NAMESPACE = "http://www.w3.org/2000/svg";
 const PNG_SCALE = 2;
+/** Not the author's own default text size, which would change the image's size. */
+const ROOT_FONT_SIZE = "16px";
 const FONT_URL = /url\(["']?([^"')]+\.woff2)["']?\)/g;
 
 export async function drawPng(sheet: HTMLElement): Promise<Blob> {
@@ -24,16 +26,13 @@ export async function drawPng(sheet: HTMLElement): Promise<Blob> {
 async function drawSvg(sheet: HTMLElement) {
   await document.fonts.ready;
 
-  // The layout size, which the zoom doesn't change.
-  const layout = getComputedStyle(sheet);
-  const width = Math.ceil(parseFloat(layout.width));
-  const height = Math.ceil(parseFloat(layout.height));
+  const { width, height } = measure(sheet);
   const copy = document.importNode(sheet, true);
   copy.style.width = `${width}px`;
   copy.style.height = `${height}px`;
 
   const svg = document.createElementNS(SVG_NAMESPACE, "svg");
-  svg.style.fontSize = getComputedStyle(document.documentElement).fontSize;
+  svg.style.fontSize = ROOT_FONT_SIZE;
   svg.setAttribute("width", String(width));
   svg.setAttribute("height", String(height));
   svg.dataset["colorScheme"] = matchMedia("(prefers-color-scheme: dark)").matches
@@ -47,6 +46,18 @@ async function drawSvg(sheet: HTMLElement) {
   html.append(copy);
   svg.append(style, html);
   return { svg: new XMLSerializer().serializeToString(svg), width, height };
+}
+
+function measure(sheet: HTMLElement) {
+  const root = document.documentElement;
+  const authorsFontSize = root.style.fontSize;
+  root.style.fontSize = ROOT_FONT_SIZE;
+  // The layout size, which the zoom doesn't change.
+  const layout = getComputedStyle(sheet);
+  const width = Math.ceil(parseFloat(layout.width));
+  const height = Math.ceil(parseFloat(layout.height));
+  root.style.fontSize = authorsFontSize;
+  return { width, height };
 }
 
 /** The stylesheets' own text: `cssText` loses a `border` that uses a variable. */

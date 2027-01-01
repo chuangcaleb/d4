@@ -70,6 +70,7 @@ export function App() {
   const [isExportFit, setIsExportFit] = useState(true);
   const isFit = isExporting ? isExportFit : isDiagramFit;
   const setIsFit = isExporting ? setIsExportFit : setIsDiagramFit;
+  const exportPadding = isFit ? styles.exportAtFit : styles.exportAtActual;
   const zoom = isFit ? "Fit" : "Actual";
 
   const { errors } = parsed;
@@ -234,7 +235,7 @@ export function App() {
         {parsed.timeline ? (
           <>
             <div
-              className={`${styles.corners} ${isFit ? styles.belowDiagram : styles.overDiagram}`}
+              className={`${styles.corners} ${isFit && !isExporting ? styles.belowDiagram : styles.overDiagram}`}
             >
               {!isExporting && lastValidNotice}
               <div className={styles.zoom}>
@@ -245,9 +246,9 @@ export function App() {
             </div>
             <ScrollRegion
               label="Diagram"
-              className={`${styles.scroller} ${isExporting ? styles.flush : ""}`}
+              className={`${styles.scroller} ${isExporting ? exportPadding : ""}`}
             >
-              <FitToSpace isFit={isFit}>
+              <FitToSpace isFit={isFit} isCentered={isExporting}>
                 {isExporting ? (
                   <ExportSheet ref={exportSheet} timeline={parsed.timeline} />
                 ) : (

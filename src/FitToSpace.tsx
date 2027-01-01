@@ -3,12 +3,13 @@ import styles from "./FitToSpace.module.css";
 
 interface FitToSpaceProps {
   isFit: boolean;
+  isCentered?: boolean;
   children: ReactNode;
 }
 
-export function FitToSpace({ isFit, children }: FitToSpaceProps) {
+export function FitToSpace({ isFit, isCentered = false, children }: FitToSpaceProps) {
   return (
-    <div className={isFit ? styles.fit : undefined}>
+    <div className={isFit ? `${styles.fit} ${isCentered ? styles.centered : ""}` : undefined}>
       <div ref={isFit ? keepFitting : null} className={styles.content}>
         {children}
       </div>

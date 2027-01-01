@@ -187,7 +187,11 @@ html:has(.app) {
   padding-block-end: 0;
 }
 
-.scroller.flush {
+.scroller.exportAtFit {
+  padding: var(--d4-diagram-padding);
+}
+
+.scroller.exportAtActual {
   padding: 0;
 }
 

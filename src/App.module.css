@@ -187,6 +187,10 @@ html:has(.app) {
   padding-block-end: 0;
 }
 
+.scroller.flush {
+  padding: 0;
+}
+
 .below + .scroller {
   padding-block-end: var(--d4-diagram-padding);
 }

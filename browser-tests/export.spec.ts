@@ -230,11 +230,18 @@ test("choosing any View on a wide screen leaves export", async ({ page }) => {
   test.skip(isNarrow(page), "A phone's View list stays in export.");
   for (const view of ["Side by side", "Diagram"] as const) {
     await startExport(page);
+    await expect(viewSelect(page)).toHaveText(/Export/);
     await chooseView(page, view);
     await expect(exportPane(page)).toBeHidden();
     await expect(viewSelect(page)).toHaveText(new RegExp(view));
     await expect(title(page)).toBeVisible();
   }
+  await viewSelect(page).click();
+  await expect(viewList(page).getByRole("option")).toHaveText([
+    "Source",
+    "Side by side",
+    /Diagram/,
+  ]);
 });
 
 test("the preview opens at Fit, and marks cut text without More", async ({ page }) => {
@@ -286,9 +293,9 @@ test("the File name field names the download, with one extension", async ({ page
   await expect(fileNameField(page)).toHaveValue("star-wars-a-new-hope");
   await expect(fileNameField(page)).toHaveAccessibleDescription(".png");
 
-  for (const typed of ["My story", "My story.PNG"]) {
+  for (const typed of ["My-story", "My-story.PNG"]) {
     await fileNameField(page).fill(typed);
-    expect((await downloadExport(page)).name).toMatch(/^My story\.png$/i);
+    expect((await downloadExport(page)).name).toMatch(/^My-story\.png$/i);
   }
 });
 

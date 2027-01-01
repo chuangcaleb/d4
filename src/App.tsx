@@ -76,7 +76,10 @@ export function App() {
   const [isErrorsOpen, setIsErrorsOpen] = useState(false);
   if (isErrorsOpen && errors.length === 0) setIsErrorsOpen(false);
   const errorsPanes: Pane[] = isNarrow ? ["errors"] : ["source", "errors"];
-  const phoneExportPane = exportView === "Export" ? "export" : "diagram";
+  const viewNames = offeredViews.map(({ name }) => name);
+  const shownExportView = isNarrow && exportView === "Diagram" ? "Diagram" : "Export";
+  const exportViewOptions = isNarrow ? exportViews : (["Export", ...viewNames] as const);
+  const phoneExportPane = shownExportView === "Export" ? "export" : "diagram";
   const exportPanes: Pane[] = isNarrow ? [phoneExportPane] : ["export", "diagram"];
   const panes: readonly Pane[] = isExporting
     ? exportPanes
@@ -109,6 +112,16 @@ export function App() {
     // `parsed` trails the typing.
     const { timeline } = updateParseState(parsed, source);
     if (await saveAs(source, timeline?.title)) draft.markSaved(source);
+  };
+
+  const chooseView = (name: View["name"] | ExportView) => {
+    if (name === "Export" || (isExporting && isNarrow && name === "Diagram")) {
+      setExportView(name);
+      return;
+    }
+    setChosenView(name);
+    setIsErrorsOpen(false);
+    setExportView(undefined);
   };
 
   const openExport = () => {
@@ -179,25 +192,12 @@ export function App() {
               {errorCountText}
             </Button>
           )}
-          {isExporting && isNarrow ? (
-            <Select
-              label="View"
-              options={exportViews}
-              value={exportView}
-              onChange={setExportView}
-            />
-          ) : (
-            <Select
-              label="View"
-              options={offeredViews.map(({ name }) => name)}
-              value={view.name}
-              onChange={(name) => {
-                setChosenView(name);
-                setIsErrorsOpen(false);
-                setExportView(undefined);
-              }}
-            />
-          )}
+          <Select
+            label="View"
+            options={isExporting ? exportViewOptions : viewNames}
+            value={isExporting ? shownExportView : view.name}
+            onChange={chooseView}
+          />
         </div>
       </header>
       <output className={styles.status}>{errors.length > 0 ? errorCountText : "No errors"}</output>
@@ -243,7 +243,10 @@ export function App() {
                 </Button>
               </div>
             </div>
-            <ScrollRegion label="Diagram" className={styles.scroller}>
+            <ScrollRegion
+              label="Diagram"
+              className={`${styles.scroller} ${isExporting ? styles.flush : ""}`}
+            >
               <FitToSpace isFit={isFit}>
                 {isExporting ? (
                   <ExportSheet ref={exportSheet} timeline={parsed.timeline} />

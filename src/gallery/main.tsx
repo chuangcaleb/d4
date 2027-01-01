@@ -1,12 +1,13 @@
 // Every design system component in its states. Served by `pnpm dev` only: not part of the build.
 import { StrictMode, useState, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
-import { Button, PrimaryLink } from "../design-system/Button";
+import { Button, PrimaryButton, PrimaryLink } from "../design-system/Button";
 import { ErrorList } from "../design-system/ErrorList";
 import { ErrorPopover } from "../design-system/ErrorPopover";
 import { LinkButton, LinkSummary } from "../design-system/LinkButton";
 import { Menu, MenuGroup, MenuItem, MenuLink, MenuSeparator } from "../design-system/Menu";
 import { Select } from "../design-system/Select";
+import { TextField } from "../design-system/TextField";
 import styles from "./gallery.module.css";
 import "./variables.css";
 
@@ -17,6 +18,9 @@ function ExampleItems() {
     <>
       <MenuItem onSelect={nothing}>Open…</MenuItem>
       <MenuItem onSelect={nothing}>Save as…</MenuItem>
+      <MenuItem onSelect={nothing} disabled>
+        Disabled item
+      </MenuItem>
       <MenuSeparator />
       <MenuGroup label="Group label">
         <MenuItem onSelect={nothing}>Grouped item</MenuItem>
@@ -115,8 +119,17 @@ function Gallery() {
         <Example state="A toggle that is on.">
           <Button aria-pressed>Button</Button>
         </Example>
+        <Example state="A pane's main action.">
+          <PrimaryButton>Primary button</PrimaryButton>
+        </Example>
         <Example state="The page's main action, a link.">
           <PrimaryLink href="#link">Primary link</PrimaryLink>
+        </Example>
+      </Component>
+
+      <Component name="Text field">
+        <Example state="With fixed text after it. Tab to it for focus.">
+          <TextField label="File name" suffix=".png" defaultValue="a-new-hope" />
         </Example>
       </Component>
 

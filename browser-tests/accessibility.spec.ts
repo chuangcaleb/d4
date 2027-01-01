@@ -3,11 +3,16 @@ import { expect, test, type Page } from "@playwright/test";
 import {
   breakSource,
   chooseView,
+  closeExport,
   CROWDED,
   errorCount,
   errorNotice,
   errorRows,
   errorsPane,
+  chooseExportView,
+  exportPane,
+  isNarrow,
+  startExport,
   fileButton,
   less,
   menu,
@@ -113,6 +118,23 @@ for (const colorScheme of ["light", "dark"] as const) {
       await zoomButton(page, "Actual").click();
       await expect(zoomButton(page, "Fit")).toBeVisible();
       await expectAccessible(page, "Fit");
+    });
+
+    test("exporting is accessible, with and without errors", async ({ page }) => {
+      await page.addInitScript(() => Reflect.deleteProperty(window, "showSaveFilePicker"));
+      await page.reload();
+      await startExport(page);
+      await expectAccessible(page, "Export pane");
+      if (isNarrow(page)) {
+        await chooseExportView(page, "Diagram");
+        await expectAccessible(page, "preview");
+      }
+      await closeExport(page).click();
+
+      await breakSource(page);
+      await startExport(page);
+      await expect(exportPane(page)).toContainText("Fix errors.");
+      await expectAccessible(page, "Export pane with errors");
     });
 
     test("an expanded Entry is accessible", async ({ page }) => {

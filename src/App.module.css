@@ -37,13 +37,25 @@ html:has(.app) {
   margin-inline-start: auto;
 }
 
-.errors {
+.errors,
+.export {
   overflow: auto;
   overscroll-behavior: contain;
+}
+
+.export {
+  align-items: start;
+  gap: var(--d4-space-xl);
+  padding: var(--d4-space-xl);
+  background: var(--d4-color-paper);
+}
+
+.errors {
   background: var(--d4-color-page);
 }
 
-.errors:focus-visible {
+.errors:focus-visible,
+.export:focus-visible {
   outline-offset: calc(-1 * var(--d4-focus-size));
 }
 
@@ -100,6 +112,10 @@ html:has(.app) {
     var(--d4-popup-shadow);
 }
 
+.export .notice {
+  box-shadow: 0 0 0 var(--d4-line-size) var(--d4-color-error);
+}
+
 .zoom > button {
   position: relative;
   min-block-size: calc(2 * var(--d4-space-xl));
@@ -146,6 +162,23 @@ html:has(.app) {
   background: var(--d4-color-surface-diagram);
 }
 
+.behindExport {
+  background: none;
+  background-image: repeating-linear-gradient(
+    135deg,
+    var(--d4-color-hatch) 0 var(--d4-line-size),
+    transparent var(--d4-line-size) var(--d4-hatch-spacing)
+  );
+}
+
+/* On a phone the Export pane hides the Diagram pane, but drawing the file measures it. */
+.behindExport[hidden] {
+  display: flex;
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+}
+
 .scroller {
   flex: 1;
   padding: var(--d4-diagram-padding);
@@ -157,6 +190,14 @@ html:has(.app) {
 
 .belowDiagram + .scroller {
   padding-block-end: 0;
+}
+
+.scroller.exportAtFit {
+  padding: var(--d4-diagram-padding);
+}
+
+.scroller.exportAtActual {
+  padding: 0;
 }
 
 .below + .scroller {

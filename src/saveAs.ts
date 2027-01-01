@@ -1,44 +1,17 @@
 import { fileStem } from "./fileStem";
+import { download, hasNativeSaveDialog, saveWithNativeDialog, type FileType } from "./saveFile";
 
-declare global {
-  interface Window {
-    showSaveFilePicker?: (options: {
-      suggestedName: string;
-      types: { description: string; accept: Record<string, string[]> }[];
-    }) => Promise<FileSystemFileHandle>;
-  }
-}
-
-const TOML_EXTENSION = /\.toml$/i;
-const MIME_TYPE = "application/toml";
-const REVOKE_DELAY_MS = 60_000;
+const TOML: FileType = {
+  description: "Timeline",
+  mimeType: "application/toml",
+  extension: ".toml",
+};
 
 export async function saveAs(source: string, title: string | undefined): Promise<boolean> {
-  const suggestedName = `${fileStem(title)}.toml`;
-  if (!window.showSaveFilePicker) return downloadAs(source, suggestedName);
-  try {
-    const handle = await window.showSaveFilePicker({
-      suggestedName,
-      types: [{ description: "Timeline", accept: { [MIME_TYPE]: [".toml"] } }],
-    });
-    const file = await handle.createWritable();
-    await file.write(source);
-    await file.close();
-    return true;
-  } catch (error) {
-    if (error instanceof DOMException && error.name === "AbortError") return false;
-    throw error;
-  }
-}
-
-function downloadAs(source: string, suggestedName: string): boolean {
-  const name = prompt("Save as", suggestedName);
+  const stem = fileStem(title);
+  if (hasNativeSaveDialog()) return saveWithNativeDialog(stem, TOML, () => source);
+  const name = prompt("Save as", stem + TOML.extension);
   if (!name) return false;
-  const link = document.createElement("a");
-  link.href = URL.createObjectURL(new Blob([source], { type: MIME_TYPE }));
-  link.download = TOML_EXTENSION.test(name) ? name : `${name}.toml`;
-  link.click();
-  // Safari can fail the download if the URL is revoked before it starts.
-  setTimeout(() => URL.revokeObjectURL(link.href), REVOKE_DELAY_MS);
+  download(name, TOML, source);
   return true;
 }

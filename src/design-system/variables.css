@@ -1,4 +1,4 @@
-/* The colours, fonts and sizes to restyle the editor with. Override them on :root. */
+/* Restyle the editor here. Overriding these on :root works too, except in exported files. */
 :root {
   color-scheme: light dark;
   --d4-color-page: light-dark(#bfcbcc, #1e2a2d);
@@ -15,6 +15,7 @@
   /* Over the page, too dark for red text: use ink. */
   --d4-color-hover: color-mix(in srgb, var(--d4-color-ink) 14%, transparent);
   --d4-color-current-line: color-mix(in srgb, var(--d4-color-ink) 4%, transparent);
+  --d4-color-hatch: color-mix(in srgb, var(--d4-color-ink) 16%, transparent);
   --d4-color-selection: color-mix(in srgb, var(--d4-color-accent) 35%, transparent);
   --d4-color-error: light-dark(#a3112b, #ff9ca8);
   --d4-color-dim: rgb(0 0 0 / 0.45); /* over the page behind a full-width popup */
@@ -26,7 +27,8 @@
   --d4-font-size-title: 1.5rem;
   --d4-font-size-display: clamp(2rem, 1rem + 4vw, 4rem);
   --d4-font-size-small: 0.875rem;
-  --d4-font-size-diagram: 0.875rem;
+  --d4-font-size-export: 0.875rem;
+  --d4-font-size-diagram: var(--d4-font-size-export);
   --d4-font-size-source: 0.8125rem;
   --d4-font-size-suggestion-row: calc(
     var(--d4-control-size) / var(--d4-suggestion-row-height-in-em)
@@ -38,6 +40,7 @@
   --d4-space-xl: 1rem;
   --d4-line-size: 1px;
   --d4-line-size-strong: 2px;
+  --d4-hatch-spacing: 7px;
   --d4-focus-size: 2px;
   --d4-control-size: 2rem;
   --d4-control-size-large: 3.25rem;
@@ -48,6 +51,7 @@
   --d4-lane-max: 42ch;
   --d4-dot-size: 0.625rem;
   --d4-popup-min-size: 13rem;
+  --d4-form-max: 20rem;
   --d4-suggestions-max: 17rem;
   --d4-suggestion-row-height-in-em: 1.4;
   --d4-popup-shadow: 0 0.375rem 1rem rgb(0 0 0 / 0.3);
@@ -56,6 +60,15 @@
   --d4-layer-expanded-entry: 1;
   --d4-layer-pinned: 2; /* always on a pane, such as the zoom button and errors notice */
   --d4-layer-popover: 10; /* shown on demand, then dismissed, such as menus and lists */
+}
+
+/* For an Export: Firefox draws images in light colours whatever the browser's theme. */
+:root[data-color-scheme="light"] {
+  color-scheme: light;
+}
+
+:root[data-color-scheme="dark"] {
+  color-scheme: dark;
 }
 
 @media (pointer: coarse) {

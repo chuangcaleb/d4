@@ -46,6 +46,15 @@
   color: var(--d4-color-surface-popup);
 }
 
+.item[data-disabled] {
+  color: var(--d4-color-muted);
+  cursor: default;
+}
+
+.item[data-disabled][data-highlighted] {
+  background: var(--d4-color-hover);
+}
+
 .separator {
   margin: var(--d4-space-s) var(--d4-space-l);
   border-block-start: var(--d4-line-size) solid currentColor;

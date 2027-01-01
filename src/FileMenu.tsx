@@ -1,4 +1,4 @@
-import { useRef, type ChangeEvent } from "react";
+import { useRef, type ChangeEvent, type RefObject } from "react";
 import { Menu, MenuGroup, MenuItem, MenuLink, MenuSeparator } from "./design-system/Menu";
 import { templates } from "./templates";
 
@@ -6,9 +6,11 @@ interface FileMenuProps {
   /** Receives the source of an opened file or a chosen Template. */
   onLoad: (source: string) => void;
   onSaveAs: () => void;
+  onExport: (() => void) | undefined;
+  buttonRef: RefObject<HTMLButtonElement | null>;
 }
 
-export function FileMenu({ onLoad, onSaveAs }: FileMenuProps) {
+export function FileMenu({ onLoad, onSaveAs, onExport, buttonRef }: FileMenuProps) {
   const fileInput = useRef<HTMLInputElement>(null);
   const openFile = async ({ target }: ChangeEvent<HTMLInputElement>) => {
     const file = target.files?.[0];
@@ -17,9 +19,12 @@ export function FileMenu({ onLoad, onSaveAs }: FileMenuProps) {
   };
   return (
     <>
-      <Menu label="File">
+      <Menu label="File" buttonRef={buttonRef}>
         <MenuItem onSelect={() => fileInput.current?.click()}>Open…</MenuItem>
         <MenuItem onSelect={onSaveAs}>Save as…</MenuItem>
+        <MenuItem onSelect={() => onExport?.()} disabled={!onExport}>
+          Export diagram…
+        </MenuItem>
         <MenuSeparator />
         <MenuGroup label="New from template">
           {templates.map(({ name, source }) => (

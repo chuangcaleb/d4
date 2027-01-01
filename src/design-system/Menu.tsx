@@ -1,11 +1,12 @@
 import { Menu as Base } from "@base-ui/react/menu";
-import type { ReactNode } from "react";
+import type { ReactNode, RefObject } from "react";
 import { Button } from "./Button";
 import popup from "./popup.module.css";
 
 interface MenuProps {
   /** The text of the button that opens the menu. */
   label: string;
+  buttonRef?: RefObject<HTMLButtonElement | null>;
   children: ReactNode;
   defaultOpen?: boolean;
   /** Set to false to leave the rest of the page usable while open. */
@@ -13,10 +14,10 @@ interface MenuProps {
 }
 
 /** A button that opens a list of actions. */
-export function Menu({ label, children, ...rootProps }: MenuProps) {
+export function Menu({ label, buttonRef, children, ...rootProps }: MenuProps) {
   return (
     <Base.Root {...rootProps}>
-      <Base.Trigger render={<Button />}>
+      <Base.Trigger ref={buttonRef} render={<Button />}>
         {label}
         <span aria-hidden="true">▾</span>
       </Base.Trigger>
@@ -29,9 +30,15 @@ export function Menu({ label, children, ...rootProps }: MenuProps) {
   );
 }
 
-export function MenuItem({ onSelect, children }: { onSelect: () => void; children: ReactNode }) {
+interface MenuItemProps {
+  onSelect: () => void;
+  disabled?: boolean;
+  children: ReactNode;
+}
+
+export function MenuItem({ onSelect, disabled = false, children }: MenuItemProps) {
   return (
-    <Base.Item className={popup.item} onClick={onSelect}>
+    <Base.Item className={popup.item} onClick={onSelect} disabled={disabled}>
       {children}
     </Base.Item>
   );

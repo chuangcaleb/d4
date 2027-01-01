@@ -86,11 +86,17 @@ export const viewList = (page: Page) => page.getByRole("listbox");
 export const viewOption = (page: Page, view: View) =>
   page.getByRole("option", { name: view, exact: true });
 
-export async function chooseView(page: Page, view: View) {
+async function chooseFromViewList(page: Page, name: string) {
   await viewSelect(page).click();
-  await viewOption(page, view).click();
+  await page.getByRole("option", { name, exact: true }).click();
   await expect(viewList(page)).toBeHidden();
 }
+
+export const chooseView = (page: Page, view: View) => chooseFromViewList(page, view);
+
+/** What a phone's View list offers while exporting. */
+export const chooseExportView = (page: Page, view: "Export" | "Diagram") =>
+  chooseFromViewList(page, view);
 
 export async function openFile(page: Page, path: string) {
   const chooser = page.waitForEvent("filechooser");
@@ -99,6 +105,19 @@ export async function openFile(page: Page, path: string) {
 }
 
 export const clickSaveAs = (page: Page) => chooseFromFileMenu(page, "Save as…");
+
+export const startExport = (page: Page) => chooseFromFileMenu(page, "Export diagram…");
+
+export const exportPane = (page: Page) => page.getByRole("region", { name: "Export", exact: true });
+
+export const exportButton = (page: Page) =>
+  exportPane(page).getByRole("button", { name: "Export", exact: true });
+
+export const closeExport = (page: Page) =>
+  page.getByRole("button", { name: "Close export", exact: true });
+
+export const fileNameField = (page: Page) =>
+  exportPane(page).getByRole("textbox", { name: "File name", exact: true });
 
 async function pressInSource(page: Page, key: string) {
   // The source editor picks Cmd or Ctrl from the browser's platform, not the host's.

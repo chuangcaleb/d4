@@ -123,6 +123,11 @@
   display: inline-block;
 }
 
+.withoutMore .more,
+.diagram:not(.withoutMore) .allCut {
+  display: none;
+}
+
 .notCut:not([open]) {
   visibility: hidden;
 }

@@ -1,0 +1,6 @@
+.form {
+  display: grid;
+  justify-items: start;
+  gap: var(--d4-space-l);
+  max-inline-size: var(--d4-popup-min-size);
+}

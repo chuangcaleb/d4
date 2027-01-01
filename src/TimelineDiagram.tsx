@@ -21,9 +21,14 @@ const percent = (position: number) => `${position * 100}%`;
 interface TimelineDiagramProps {
   timeline: Timeline;
   hasCredit?: boolean;
+  hasMore?: boolean;
 }
 
-export function TimelineDiagram({ timeline, hasCredit = true }: TimelineDiagramProps) {
+export function TimelineDiagram({
+  timeline,
+  hasCredit = true,
+  hasMore = true,
+}: TimelineDiagramProps) {
   const layout = computeLayout(timeline);
   const grid = gridRows(layout.positions);
   const style = {
@@ -33,7 +38,7 @@ export function TimelineDiagram({ timeline, hasCredit = true }: TimelineDiagramP
     gridTemplateRows: grid.template,
   } satisfies CSSProperties;
   return (
-    <div className={styles.diagram}>
+    <div className={hasMore ? styles.diagram : `${styles.diagram} ${styles.withoutMore}`}>
       {timeline.title && <h2 className={styles.title}>{timeline.title}</h2>}
       <div className={styles.timeline} style={style}>
         {layout.lanes.map(({ lane, blocks }, index) => (
@@ -213,7 +218,7 @@ function EntryText({
   return (
     <div className={styles.entry}>
       <div className={styles.heading}>
-        <h4>{entry.label}</h4>{" "}
+        <h4>{entry.label}</h4> {isCut && maxLines === 0 && <span className={styles.allCut}>…</span>}
         <details
           name={blockName}
           className={isCut ? styles.more : `${styles.more} ${styles.notCut}`}

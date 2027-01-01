@@ -26,7 +26,8 @@
   --d4-font-size-title: 1.5rem;
   --d4-font-size-display: clamp(2rem, 1rem + 4vw, 4rem);
   --d4-font-size-small: 0.875rem;
-  --d4-font-size-diagram: 0.875rem;
+  --d4-font-size-export: 0.875rem; /* the same on every device */
+  --d4-font-size-diagram: var(--d4-font-size-export);
   --d4-font-size-source: 0.8125rem;
   --d4-font-size-suggestion-row: calc(
     var(--d4-control-size) / var(--d4-suggestion-row-height-in-em)
@@ -56,6 +57,15 @@
   --d4-layer-over-entries: 1; /* an opened Entry, over its neighbours */
   --d4-layer-over-diagram: 2; /* controls and notices in the Diagram pane */
   --d4-layer-over-page: 10; /* popups: menus, lists and popovers */
+}
+
+/* Fixes an Export's colours: Firefox draws an image in light colours whatever the browser's theme. */
+:root[data-color-scheme="light"] {
+  color-scheme: light;
+}
+
+:root[data-color-scheme="dark"] {
+  color-scheme: dark;
 }
 
 @media (pointer: coarse) {

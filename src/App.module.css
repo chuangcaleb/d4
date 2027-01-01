@@ -37,13 +37,23 @@ html:has(.app) {
   margin-inline-start: auto;
 }
 
+.export {
+  align-items: start;
+  gap: var(--d4-space-xl);
+  padding: var(--d4-space-xl);
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: var(--d4-color-paper);
+}
+
 .errors {
   overflow: auto;
   overscroll-behavior: contain;
   background: var(--d4-color-page);
 }
 
-.errors:focus-visible {
+.errors:focus-visible,
+.export:focus-visible {
   outline-offset: calc(-1 * var(--d4-focus-size));
 }
 
@@ -132,6 +142,18 @@ html:has(.app) {
 .diagram {
   position: relative;
   background: var(--d4-color-surface-diagram);
+}
+
+.preview {
+  background: var(--d4-color-page);
+}
+
+/* On a phone the Export pane hides the preview, which still needs its layout to be measured. */
+.preview[hidden] {
+  display: flex;
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
 }
 
 .scroller {

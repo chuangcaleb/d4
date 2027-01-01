@@ -1,0 +1,25 @@
+.field {
+  display: grid;
+  gap: var(--d4-space-xs);
+  color: var(--d4-color-ink);
+  font-family: var(--d4-font-ui);
+  font-size: var(--d4-font-size-ui);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--d4-space-s);
+}
+
+.input {
+  flex: 1;
+  min-inline-size: 0;
+  min-block-size: var(--d4-control-size);
+  padding: 0 var(--d4-space-m);
+  border: var(--d4-line-size) solid var(--d4-color-ink);
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+}

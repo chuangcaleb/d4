@@ -9,6 +9,9 @@ import { LinkButton } from "./design-system/LinkButton";
 import { ScrollRegion } from "./design-system/ScrollRegion";
 import { Select } from "./design-system/Select";
 import { Draft } from "./draft";
+import { drawPng } from "./drawExport";
+import { ExportForm } from "./ExportForm";
+import { ExportSheet } from "./ExportSheet";
 import { FileMenu } from "./FileMenu";
 import { FitToSpace } from "./FitToSpace";
 import { updateParseState } from "./parseState";
@@ -27,7 +30,9 @@ const views = [
   { name: "Diagram", panes: ["diagram"] },
 ] as const;
 type View = (typeof views)[number];
-type Pane = View["panes"][number] | "errors";
+const exportViews = ["Export", "Diagram"] as const;
+type ExportView = (typeof exportViews)[number];
+type Pane = View["panes"][number] | "errors" | "export";
 
 const narrowScreen = matchMedia("(width < 768px)");
 
@@ -47,6 +52,9 @@ export function App() {
   const [parsed, setParsed] = useState(() => updateParseState(undefined, draft.source));
   const editor = useRef<PrismEditor>(null);
   const errorsPane = useRef<HTMLElement>(null);
+  const exportPane = useRef<HTMLElement>(null);
+  const exportSheet = useRef<HTMLDivElement>(null);
+  const fileButton = useRef<HTMLButtonElement>(null);
   const parseTimer = useRef<number>(undefined);
 
   const [chosenView, setChosenView] = useState<View["name"]>("Side by side");
@@ -55,14 +63,25 @@ export function App() {
   const offeredViews = views.filter(fitsScreen);
   const view = offeredViews.find(({ name }) => name === chosenView) ?? views[0];
 
-  const [isFit, setIsFit] = useState(false);
+  const [exportView, setExportView] = useState<ExportView>();
+  const isExporting = exportView !== undefined;
+
+  const diagramZoom = useState(false);
+  const previewZoom = useState(true);
+  const [isFit, setIsFit] = isExporting ? previewZoom : diagramZoom;
   const zoom = isFit ? "Fit" : "Actual";
 
   const { errors } = parsed;
   const [isErrorsOpen, setIsErrorsOpen] = useState(false);
   if (isErrorsOpen && errors.length === 0) setIsErrorsOpen(false);
   const errorsPanes: Pane[] = isNarrow ? ["errors"] : ["source", "errors"];
-  const panes: readonly Pane[] = isErrorsOpen ? errorsPanes : view.panes;
+  const phoneExportPane = exportView === "Export" ? "export" : "diagram";
+  const exportPanes: Pane[] = isNarrow ? [phoneExportPane] : ["export", "diagram"];
+  const panes: readonly Pane[] = isExporting
+    ? exportPanes
+    : isErrorsOpen
+      ? errorsPanes
+      : view.panes;
   const shows = (pane: Pane) => panes.includes(pane);
   const cappedCount = errors.length > MAX_ERROR_COUNT ? `${MAX_ERROR_COUNT}+` : errors.length;
   const errorCountText = `${cappedCount} ${errors.length === 1 ? "error" : "errors"}`;
@@ -91,8 +110,30 @@ export function App() {
     if (await saveAs(source, timeline?.title)) draft.markSaved(source);
   };
 
+  const openExport = () => {
+    const [, setIsPreviewFit] = previewZoom;
+    flushSync(() => {
+      setExportView("Export");
+      setIsPreviewFit(true);
+    });
+    exportPane.current?.focus();
+  };
+
+  const closeExport = () => {
+    flushSync(() => setExportView(undefined));
+    fileButton.current?.focus();
+  };
+
+  const draw = async () => {
+    if (!exportSheet.current) throw new Error("there is no Diagram to export");
+    return drawPng(exportSheet.current);
+  };
+
   const openErrors = () => {
-    flushSync(() => setIsErrorsOpen(true));
+    flushSync(() => {
+      setExportView(undefined);
+      setIsErrorsOpen(true);
+    });
     errorsPane.current?.focus();
   };
 
@@ -109,14 +150,26 @@ export function App() {
   };
 
   const fixErrors = <LinkButton onClick={openErrors}>Fix errors.</LinkButton>;
+  const lastValidNotice = errors.length > 0 && (
+    <p className={styles.notice}>Showing last valid rendered diagram. {fixErrors}</p>
+  );
 
   return (
     <div className={styles.app} style={{ "--pane-count": panes.length }}>
       <header className={styles.header}>
-        <FileMenu onLoad={load} onSaveAs={() => void save()} />
+        {isExporting ? (
+          <Button onClick={closeExport}>Close export</Button>
+        ) : (
+          <FileMenu
+            buttonRef={fileButton}
+            onLoad={load}
+            onSaveAs={() => void save()}
+            onExport={parsed.timeline && openExport}
+          />
+        )}
         <h1 className={styles.title}>{parsed.timeline?.title || "Untitled timeline"}</h1>
         <div className={styles.controls}>
-          {errors.length > 0 && (
+          {errors.length > 0 && !isExporting && (
             <Button
               className={styles.errorCount}
               aria-pressed={isErrorsOpen}
@@ -126,15 +179,25 @@ export function App() {
               {errorCountText}
             </Button>
           )}
-          <Select
-            label="View"
-            options={offeredViews.map(({ name }) => name)}
-            value={view.name}
-            onChange={(name) => {
-              setChosenView(name);
-              setIsErrorsOpen(false);
-            }}
-          />
+          {isExporting && isNarrow ? (
+            <Select
+              label="View"
+              options={exportViews}
+              value={exportView}
+              onChange={setExportView}
+            />
+          ) : (
+            <Select
+              label="View"
+              options={offeredViews.map(({ name }) => name)}
+              value={view.name}
+              onChange={(name) => {
+                setChosenView(name);
+                setIsErrorsOpen(false);
+                setExportView(undefined);
+              }}
+            />
+          )}
         </div>
       </header>
       <output className={styles.status}>{errors.length > 0 ? errorCountText : "No errors"}</output>
@@ -152,15 +215,27 @@ export function App() {
           onSave={() => void save()}
         />
       </section>
-      <div className={`${styles.pane} ${styles.diagram}`} hidden={!shows("diagram")}>
+      {shows("export") && (
+        <section
+          ref={exportPane}
+          aria-label="Export"
+          tabIndex={-1}
+          className={`${styles.pane} ${styles.export}`}
+        >
+          {lastValidNotice}
+          <ExportForm title={parsed.timeline?.title} draw={draw} />
+        </section>
+      )}
+      <div
+        className={`${styles.pane} ${styles.diagram} ${isExporting ? styles.preview : ""}`}
+        hidden={!shows("diagram")}
+      >
         {parsed.timeline ? (
           <>
             <div
               className={`${styles.corners} ${isFit ? styles.belowDiagram : styles.overDiagram}`}
             >
-              {errors.length > 0 && (
-                <p className={styles.notice}>Showing last valid rendered diagram. {fixErrors}</p>
-              )}
+              {!isExporting && lastValidNotice}
               <div className={styles.zoom}>
                 <Button aria-label={`Zoom: ${zoom}`} onClick={() => setIsFit(!isFit)}>
                   {zoom}
@@ -169,7 +244,11 @@ export function App() {
             </div>
             <ScrollRegion label="Diagram" className={styles.scroller}>
               <FitToSpace isFit={isFit}>
-                <TimelineDiagram timeline={parsed.timeline} />
+                {isExporting ? (
+                  <ExportSheet ref={exportSheet} timeline={parsed.timeline} />
+                ) : (
+                  <TimelineDiagram timeline={parsed.timeline} />
+                )}
               </FitToSpace>
             </ScrollRegion>
           </>

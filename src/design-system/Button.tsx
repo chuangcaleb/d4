@@ -10,6 +10,11 @@ export function Button({ className, ...props }: ComponentProps<"button">) {
   );
 }
 
+/** A pane's main action. */
+export function PrimaryButton(props: Omit<ComponentProps<"button">, "className">) {
+  return <button type="button" {...props} className={`${styles.button} ${styles.primary}`} />;
+}
+
 /** A page's main action, as a link to where it happens. */
 export function PrimaryLink({ href, children }: { href: string; children: ReactNode }) {
   return (

@@ -39,7 +39,7 @@ data:
 | `shape`   | Yes      | The timeline's lanes              |
 | `data`    | No       | Text for the entries              |
 
-A field that isn't described on this page is an error, so typos don't go unnoticed. So is writing the same key twice.
+A field that isn't described on this page is an error, so typos don't go unnoticed. So is writing the same key twice. A file holds one timeline, so a `---` line that starts a second YAML document is an error too.
 
 The shorter examples below leave out `version` and `kind`, but your file needs them.
 
@@ -161,7 +161,7 @@ Errors are checked in three steps, and only the first step that finds any is sho
 
 1. Is the file valid YAML? You see every error.
 2. Does it have the right fields and values? You see every error.
-3. Do its positions and references fit together? You see every error, except one that only follows from another: two points sharing a position isn't reported while an interval they refer to is in the wrong place.
+3. Do its positions and references fit together? You see every error that doesn't depend on fixing another first. For example, if a lane's intervals are out of order, points that refer to that lane aren't checked for sharing a position.
 
 Text that YAML treats specially:
 

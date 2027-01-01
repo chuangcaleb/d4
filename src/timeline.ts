@@ -110,7 +110,7 @@ export function readTimeline(source: string): Timeline {
   const errors: SourceError[] = [];
   const text = new Map(Object.entries(file.data ?? {}));
   const intervals = new Map<string, Interval>();
-  const misplacedIntervals = new Set<string>();
+  const intervalsInBrokenLanes = new Set<string>();
   const pointReferences = new Set<string>();
 
   // Every interval must be known before any relative position can be resolved.
@@ -125,7 +125,7 @@ export function readTimeline(source: string): Timeline {
     for (const interval of readIntervals(laneKey, lane.entries, text)) {
       const reference = entryReference(laneKey, interval.key);
       intervals.set(reference, interval);
-      if (laneErrors.length > 0) misplacedIntervals.add(reference);
+      if (laneErrors.length > 0) intervalsInBrokenLanes.add(reference);
     }
   }
 
@@ -147,7 +147,7 @@ export function readTimeline(source: string): Timeline {
       errors.push(errorAt([...path, edge], description));
       return undefined;
     }
-    if (misplacedIntervals.has(target)) return undefined;
+    if (intervalsInBrokenLanes.has(target)) return undefined;
     return edge === "center" ? (interval.start + interval.end) / 2 : interval[edge];
   };
 

@@ -210,7 +210,7 @@ shape:
     ]);
   });
 
-  test("a point on a misplaced interval is not also at the same position as another", () => {
+  test("points on a lane with an error are not also checked for sharing a position", () => {
     const error = errorFrom(`version: 1
 kind: timeline
 shape:
@@ -223,8 +223,8 @@ shape:
   turns:
     type: point
     entries:
-      a: { at: 0.4 }
-      b: { at: { start: acts.three } }
+      a: { at: 0 }
+      b: { at: { start: acts.one } }
 `);
     expect(error.errors.map(({ line }) => line)).toEqual([9]);
   });

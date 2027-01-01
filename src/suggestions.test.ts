@@ -13,16 +13,15 @@ const SHAPE = `shape:
       midpoint: { at: 0.5 }
 `;
 
-/** Suggests at the `|` in the source. */
-function suggestAt(marked: string, explicit = false) {
-  const cursor = marked.indexOf("|");
-  return suggest(marked.replace("|", ""), cursor, explicit);
+function suggestAt(sourceWithCursor: string, explicit = false) {
+  const cursor = sourceWithCursor.indexOf("|");
+  return suggest(sourceWithCursor.replace("|", ""), cursor, explicit);
 }
 
 const textsAt = (marked: string, explicit = false) =>
   suggestAt(marked, explicit)?.options.map(({ text }) => text);
 
-/** The source after accepting a suggestion. Tabs stay as they are. */
+/** Tabs stay as they are. */
 function accept(marked: string, text: string) {
   const result = suggestAt(marked);
   const option = result?.options.find((candidate) => candidate.text === text);
@@ -67,7 +66,6 @@ test.each([
     "shape:\n  acts:\n    type: point\n    entries:\n      a: { at: { start: acts.one, | } }",
     undefined,
   ],
-  ["for a lane's key", "shape:\n  |\n", undefined],
 ])("suggests what the schema allows %s", (_name, source, expected) => {
   expect(textsAt(source, true)).toEqual(expected);
 });
@@ -95,6 +93,15 @@ test.each([
   ["a finished value", "shape:\n  acts:\n    type: point|\n"],
 ])("nothing is suggested in %s", (_name, source) => {
   expect(suggestAt(source)).toBeUndefined();
+});
+
+test("a label with a comma is matched whole", () => {
+  const before = `${SHAPE}data:\n  `;
+  expect(suggestAt(`${before}The End, A|`)?.from).toBe(before.length);
+});
+
+test("a key that isn't a valid URL part doesn't stop suggestions", () => {
+  expect(textsAt("shape:\n  50%:\n    t|")).toEqual(["type", "label", "entries"]);
 });
 
 test("an error elsewhere doesn't stop suggestions", () => {

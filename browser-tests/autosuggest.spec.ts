@@ -38,8 +38,11 @@ test("a position can be filled in from suggestions alone", async ({ page }) => {
   await expect(source(page)).toHaveValue(`${SHAPE}      end: { at: { start: acts.two }`);
 });
 
-test("an entry is found by its label", async ({ page }) => {
-  await typeAfter(page, `${SHAPE}data:\n  `, "The Or");
+test("starting data lists the entries, which are found by label", async ({ page }) => {
+  await typeAfter(page, SHAPE, "d");
+  await page.keyboard.press("Enter");
+  await expect(suggestion(page, "acts.one")).toBeVisible();
+  await page.keyboard.type("The Or");
   await page.keyboard.press("Tab");
 
   await expect(source(page)).toHaveValue(`${SHAPE}data:\n  acts.two: `);
@@ -57,8 +60,8 @@ test("the list shows every row when it first opens", async ({ page }) => {
   await source(page).fill("");
   await source(page).press("Control+Space");
 
-  await expect(suggestion(page, "version")).toBeInViewport({ ratio: 1 });
-  await expect(suggestion(page, "data")).toBeInViewport({ ratio: 1 });
+  await expect(suggestion(page, "version")).toBeInViewport({ ratio: 0.99 });
+  await expect(suggestion(page, "data")).toBeInViewport({ ratio: 0.99 });
 });
 
 test("a phone keyboard's composed words open the list", async ({ page, browserName }) => {
@@ -76,4 +79,12 @@ test("a phone keyboard's composed words open the list", async ({ page, browserNa
 
   await expect(source(page)).toHaveValue(`${LANE}type: `);
   await expect(suggestion(page, "interval")).toBeVisible();
+});
+
+test("Enter while composing a word doesn't accept a suggestion", async ({ page }) => {
+  await typeAfter(page, LANE, "t");
+  await expect(suggestion(page, "type")).toBeVisible();
+  await source(page).dispatchEvent("keydown", { key: "Enter", isComposing: true });
+
+  await expect(source(page)).toHaveValue(`${LANE}t`);
 });

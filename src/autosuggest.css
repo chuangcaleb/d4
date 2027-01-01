@@ -32,17 +32,12 @@
   color: var(--d4-color-surface-popup);
 }
 
-.pce-ac-label {
-  flex-shrink: 0;
-}
-
 .pce-ac-label span {
-  color: inherit;
   font-weight: 700;
 }
 
 .pce-ac-details {
-  flex-shrink: 1;
+  flex-shrink: 999; /* its label is cut before the reference is */
   min-inline-size: 0;
   opacity: 1;
 }

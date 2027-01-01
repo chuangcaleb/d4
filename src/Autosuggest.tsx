@@ -33,9 +33,9 @@ registerCompletions(["yaml"], { sources: [completeTimeline] });
 
 function matchScore(query: string, { kind, text, detail }: Suggestion): number | undefined {
   const isEntry = kind === "interval" || kind === "point";
-  const scores = [fuzzyFilter(query, text), isEntry ? fuzzyFilter(query, detail) : undefined];
-  const matched = scores.flatMap((match) => match?.[0] ?? []);
-  return matched.length > 0 ? Math.max(...matched) : undefined;
+  const names = isEntry ? [text, detail] : [text];
+  const scores = names.flatMap((name) => fuzzyFilter(query, name)?.[0] ?? []);
+  return scores.length > 0 ? Math.max(...scores) : undefined;
 }
 
 function toCompletion(
@@ -59,25 +59,32 @@ export function Autosuggest() {
   useAutoComplete(editor, { filter: highlightOnly });
 
   useEffect(() => {
-    const { textarea, extensions } = editor;
-    if (!textarea) return;
+    const { container, textarea, extensions } = editor;
+    if (!container || !textarea) return;
     // The widget closes itself once an edit is done, so opening it must wait.
-    const openSoon = () => setTimeout(() => extensions.autoComplete?.startQuery());
+    const openSoon = (explicit = false) =>
+      setTimeout(() => extensions.autoComplete?.startQuery(explicit));
 
     const stopListening = editor.on("update", (value) => {
       const isOpen = textarea.hasAttribute("aria-controls");
-      const accepted = isOpen && value.slice(0, textarea.selectionStart).endsWith(": ");
-      if (accepted) openSoon();
+      const accepted = isOpen && /:( |\n +)$/.test(value.slice(0, textarea.selectionStart));
+      if (accepted) openSoon(true);
     });
     // Phone keyboards compose each word, which the widget doesn't count as typing.
     const openWhileComposing = (event: Event) => {
       if (event instanceof InputEvent && event.inputType === "insertCompositionText") openSoon();
     };
     textarea.addEventListener("input", openWhileComposing);
+    // While composing, Enter and the arrows choose characters, not suggestions.
+    const leaveKeysToComposition = (event: KeyboardEvent) => {
+      if (event.isComposing) event.stopPropagation();
+    };
+    container.addEventListener("keydown", leaveKeysToComposition, { capture: true });
     const stopRepairing = repairListbox(textarea);
     return () => {
       stopListening();
       textarea.removeEventListener("input", openWhileComposing);
+      container.removeEventListener("keydown", leaveKeysToComposition, { capture: true });
       stopRepairing();
     };
   }, [editor]);

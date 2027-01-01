@@ -7,7 +7,6 @@ export interface Suggestion {
   kind: "interval" | "point" | "field" | "value";
   text: string;
   detail: string;
-  /** What to insert when it is more than the text. */
   insert?: string;
   cursorInInsert?: number;
 }
@@ -27,9 +26,12 @@ interface Property {
   properties?: Record<string, Property>;
 }
 
-interface Slot {
+interface MapSchema extends Property {
+  propertyNames?: Property;
+}
+
+interface CursorPlace {
   role: "key" | "value";
-  /** Keys from the top of the file to the map that holds the slot. */
   mapPath: string[];
   key: string;
   file: unknown;
@@ -37,20 +39,21 @@ interface Slot {
 
 const timelineSchema = compileSchema(schema);
 const ENTRY_REFERENCE = "#/$defs/entryReference";
-const PLACEHOLDER = "SUGGESTION_SLOT";
+const PLACEHOLDER = "CURSOR_PLACE";
 
 const valueDetails: Record<string, string> = {
   interval: "Stretches of the story",
   point: "Single positions",
 };
 
-/** What the author could write at the cursor. Works while the rest of the source has errors. */
+/** Works while the rest of the source has errors. */
 export function suggest(source: string, cursor: number, explicit = false): Suggestions | undefined {
-  const lineStart = source.lastIndexOf("\n", cursor - 1) + 1;
+  const lineStart = source.slice(0, cursor).lastIndexOf("\n") + 1;
   const before = source.slice(lineStart, cursor);
-  const delimiter = /^.*(?:[{,]|:(?= ))/.exec(before)?.[0].at(-1);
-  const leading = /^\s*(?:.*(?:[{,]|:(?= ))\s*)?/.exec(before)?.[0] ?? "";
+  // A comma with no `{` or `:` before it is part of a label.
+  const [leading = "", delimiter] = /^\s*(?:.*(\{|:(?= )|(?<=[{:].*),)\s*)?/.exec(before) ?? [];
   const from = lineStart + leading.length;
+  if (source[from] === "#") return undefined;
   const to = cursor + (/^[\w.]*/.exec(source.slice(cursor))?.[0].length ?? 0);
   // An empty line is usually on its way to being indented, which Tab must still do.
   if (!explicit && !delimiter && from === cursor) return undefined;
@@ -58,22 +61,22 @@ export function suggest(source: string, cursor: number, explicit = false): Sugge
   const isKey = delimiter !== ":";
   const hasColon = /^ *:/.test(source.slice(to));
   const needsColon = isKey && !hasColon;
-  const slot = findSlot(
+  const place = findCursorPlace(
     source.slice(0, from) + PLACEHOLDER + (needsColon ? ":" : "") + source.slice(to),
   );
-  if (!slot || (slot.role === "key") !== isKey) return undefined;
+  if (!place || (place.role === "key") !== isKey) return undefined;
 
   const options =
-    slot.role === "key" ? keySuggestions(slot, needsColon, !delimiter) : valueSuggestions(slot);
+    place.role === "key" ? keySuggestions(place, needsColon, !delimiter) : valueSuggestions(place);
   const written = source.slice(from, to);
   const isFinished = options.some(({ text, insert = text }) => insert === written);
   if (options.length === 0 || (isFinished && !explicit)) return undefined;
   return { from, to, options };
 }
 
-function findSlot(source: string): Slot | undefined {
+function findCursorPlace(source: string): CursorPlace | undefined {
   const document = parseDocument(source, { schema: "core", logLevel: "silent" });
-  let slot: Omit<Slot, "file"> | undefined;
+  let place: Omit<CursorPlace, "file"> | undefined;
   visit(document, {
     // An alias with no anchor, as in text starting with `*`, can't be converted to JavaScript.
     Alias: () => visit.REMOVE,
@@ -82,19 +85,19 @@ function findSlot(source: string): Slot | undefined {
       const path = ancestors
         .filter(isPair)
         .map(({ key }) => (isScalar(key) ? String(key.value) : ""));
-      slot = { role, mapPath: path.slice(0, -1), key: path.at(-1) ?? "" };
+      place = { role, mapPath: path.slice(0, -1), key: path.at(-1) ?? "" };
     },
   });
-  return slot && { ...slot, file: document.toJS() };
+  return place && { ...place, file: document.toJS() };
 }
 
-function keySuggestions(slot: Slot, needsColon: boolean, isBlock: boolean): Suggestion[] {
-  const map = mapSchema(slot);
-  const written = Object.keys(valueAt(slot.file, slot.mapPath) ?? {});
+function keySuggestions(place: CursorPlace, needsColon: boolean, isBlock: boolean): Suggestion[] {
+  const map = mapSchema(place);
+  const written = Object.keys(valueAt(place.file, place.mapPath) ?? {});
   const isUnwritten = ({ text }: Suggestion) => !written.includes(text);
 
   if (map?.propertyNames?.$ref === ENTRY_REFERENCE) {
-    return entries(slot.file)
+    return entries(place.file)
       .filter(isUnwritten)
       .map((entry) => (needsColon ? { ...entry, insert: `${entry.text}: ` } : entry));
   }
@@ -113,11 +116,11 @@ function keySuggestions(slot: Slot, needsColon: boolean, isBlock: boolean): Sugg
     .filter(isUnwritten);
 }
 
-function valueSuggestions(slot: Slot): Suggestion[] {
-  const property = mapSchema(slot)?.properties?.[slot.key];
+function valueSuggestions(place: CursorPlace): Suggestion[] {
+  const property = mapSchema(place)?.properties?.[place.key];
   if (!property) return [];
   if (property.$ref === ENTRY_REFERENCE) {
-    return entries(slot.file).filter(({ kind }) => kind === "interval");
+    return entries(place.file).filter(({ kind }) => kind === "interval");
   }
   if (property.properties && property.type !== "object") {
     return Object.entries(property.properties).map(([name, edge]) => ({
@@ -134,12 +137,13 @@ function fieldSuggestion(name: string, { description = "" }: Property): Suggesti
   return { kind: "field", text: name, detail: description };
 }
 
-/** The schema for the map that holds the slot, which depends on its lane's type. */
-function mapSchema({ mapPath, file }: Slot) {
-  const pointer = ["#", ...mapPath.map((key) => key.replaceAll("~", "~0").replaceAll("/", "~1"))];
-  const { node } = timelineSchema.getNode(pointer.join("/"), file);
-  const map: (Property & { propertyNames?: Property }) | undefined = node?.schema;
-  return map;
+/** Depends on the lane's type, so it needs the file. */
+function mapSchema({ mapPath, file }: CursorPlace): MapSchema | undefined {
+  const segments = mapPath.map((key) =>
+    encodeURIComponent(key.replaceAll("~", "~0").replaceAll("/", "~1")),
+  );
+  const { node } = timelineSchema.getNode(["#", ...segments].join("/"), file);
+  return node?.schema;
 }
 
 function entries(file: unknown): Suggestion[] {

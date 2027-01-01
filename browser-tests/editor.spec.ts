@@ -36,7 +36,6 @@ async function typeAfterTitle(page: Page, text: string) {
   await page.keyboard.type(text);
 }
 
-/** Answers the next dialog and resolves to it. */
 function answerNextDialog(page: Page, answer: "accept" | "dismiss", text?: string) {
   return new Promise<Dialog>((resolve) => {
     page.once("dialog", async (dialog) => {

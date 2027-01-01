@@ -71,8 +71,12 @@ export function Autosuggest() {
     const { container, textarea, extensions } = editor;
     if (!container || !textarea) return;
     // The widget closes itself once an edit is done, so opening it must wait.
-    const openSoon = (explicit = false) =>
-      setTimeout(() => extensions.autoComplete?.startQuery(explicit));
+    // One timer, because WebKit sends an event for each line of a paste.
+    let openTimer: number | undefined;
+    const openSoon = (explicit = false) => {
+      clearTimeout(openTimer);
+      openTimer = window.setTimeout(() => extensions.autoComplete?.startQuery(explicit));
+    };
 
     let previousLength = editor.value.length;
     const stopListening = editor.on("update", (value) => {
@@ -96,6 +100,7 @@ export function Autosuggest() {
     container.addEventListener("keydown", leaveKeysToComposition, { capture: true });
     const stopRepairing = repairListbox(textarea);
     return () => {
+      clearTimeout(openTimer);
       stopListening();
       textarea.removeEventListener("input", openWhileComposing);
       container.removeEventListener("keydown", leaveKeysToComposition, { capture: true });

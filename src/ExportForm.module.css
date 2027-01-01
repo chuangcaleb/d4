@@ -4,16 +4,3 @@
   gap: var(--d4-space-l);
   max-inline-size: var(--d4-form-max);
 }
-
-.choice {
-  display: grid;
-  justify-items: start;
-  gap: var(--d4-space-xs);
-  color: var(--d4-color-ink);
-  font-family: var(--d4-font-ui);
-  font-size: var(--d4-font-size-ui);
-}
-
-.choice > button {
-  border: var(--d4-line-size) solid var(--d4-color-ink);
-}

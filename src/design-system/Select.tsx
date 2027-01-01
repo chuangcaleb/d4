@@ -8,6 +8,8 @@ interface SelectProps<Option extends string> {
   options: readonly Option[];
   value: Option;
   onChange: (option: Option) => void;
+  /** As a form field, with its label above it. */
+  showsLabel?: boolean;
   defaultOpen?: boolean;
   modal?: boolean;
 }
@@ -16,9 +18,10 @@ export function Select<Option extends string>({
   label,
   options,
   onChange,
+  showsLabel = false,
   ...rootProps
 }: SelectProps<Option>) {
-  return (
+  const select = (
     <Base.Root {...rootProps} onValueChange={(option) => option !== null && onChange(option)}>
       <Base.Trigger render={<Button />} aria-label={label}>
         <Base.Value />
@@ -47,5 +50,13 @@ export function Select<Option extends string>({
         </Base.Positioner>
       </Base.Portal>
     </Base.Root>
+  );
+  if (!showsLabel) return select;
+  return (
+    <div className={styles.field}>
+      {/* The trigger already carries the label as its name. */}
+      <span aria-hidden="true">{label}</span>
+      {select}
+    </div>
   );
 }

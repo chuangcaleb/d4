@@ -401,16 +401,14 @@ test.describe("with a native save dialog", () => {
   });
 });
 
-/** No test can drive the print dialog, so this records the asking and leaves the dialog open. */
+/** No test can drive the print dialog, so this only records each asking. */
 const recordPrinting = (page: Page) =>
   page.evaluate(() => {
     window.print = () => {
+      document.body.dataset["prints"] = String(Number(document.body.dataset["prints"] ?? 0) + 1);
       document.body.dataset["printed"] = document.title;
     };
   });
-
-const closePrintDialog = (page: Page) =>
-  page.evaluate(() => dispatchEvent(new Event("afterprint")));
 
 const askedToPrint = (page: Page) => page.locator("body[data-printed]");
 
@@ -434,11 +432,28 @@ test("a PDF export asks to print the Diagram alone, and leaves the Export pane a
   await expect(credit(page)).toBeHidden();
 
   await page.emulateMedia({ media: "screen" });
-  await closePrintDialog(page);
-  await expect(page.locator("img")).toHaveCount(0);
-  expect(await page.title()).toBe(title);
   await expect(formatSelect(page)).toHaveText(/PDF/);
   await expect(fileNameField(page)).toHaveValue("star-wars-a-new-hope");
+
+  // Phones can say they've finished printing before the preview is drawn.
+  await page.evaluate(() => dispatchEvent(new Event("afterprint")));
+  await page.emulateMedia({ media: "print" });
+  await expect(printout(page)).toBeVisible();
+
+  await page.emulateMedia({ media: "screen" });
+  await closeExport(page).click();
+  await expect(page.locator("img")).toHaveCount(0);
+  expect(await page.title()).toBe(title);
+});
+
+test("clicking Export twice asks to print once", async ({ page }) => {
+  await startExport(page);
+  await chooseFormat(page, "PDF");
+  await recordPrinting(page);
+  await exportButton(page).dblclick();
+  await expect(askedToPrint(page)).toBeAttached();
+  await page.waitForTimeout(500);
+  await expect(page.locator("body")).toHaveAttribute("data-prints", "1");
 });
 
 test("the File name field names the print job", async ({ page }) => {
@@ -463,4 +478,5 @@ test("a tall Diagram prints on one page", async ({ page, browserName }) => {
 
   const pdf = await page.pdf({ preferCSSPageSize: true });
   expect(pdf.toString("latin1").match(/\/Type\s*\/Page\b/g)).toHaveLength(1);
+  expect(pdf.toString("latin1")).toMatch(/\/Subtype\s*\/Image/);
 });

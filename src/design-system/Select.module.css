@@ -1,3 +1,16 @@
 .check {
   margin-inline-start: auto;
 }
+
+.field {
+  display: grid;
+  justify-items: start;
+  gap: var(--d4-space-xs);
+  color: var(--d4-color-ink);
+  font-family: var(--d4-font-ui);
+  font-size: var(--d4-font-size-ui);
+}
+
+.field > button {
+  border: var(--d4-line-size) solid var(--d4-color-ink);
+}

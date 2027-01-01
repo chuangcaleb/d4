@@ -1,11 +1,18 @@
 import { drawPng } from "./drawExport";
 import styles from "./printDiagram.module.css";
 
-let finishLastPrint: (() => void) | undefined;
+let discardLast: (() => void) | undefined;
+
+/** Takes away what was last printed, and gives the page its own title back. */
+export function discardPrintout() {
+  discardLast?.();
+  discardLast = undefined;
+}
 
 /**
  * Asks the browser to print the Diagram alone. It goes in as one image, so the page can shrink it
  * to fit without splitting an Interval. The image is the PNG, not its SVG, which WebKit can't shrink.
+ * It stays until `discardPrintout`, because phones can fire `afterprint` before drawing the preview.
  */
 export async function printDiagram(sheet: HTMLElement, name: string) {
   const png = await drawPng(sheet);
@@ -13,9 +20,10 @@ export async function printDiagram(sheet: HTMLElement, name: string) {
   image.src = URL.createObjectURL(png);
   image.alt = "Diagram";
   await image.decode();
+  // The author left export while it was drawing.
+  if (!sheet.isConnected) return;
 
-  // A browser that never said it finished printing still has the last one here.
-  finishLastPrint?.();
+  discardPrintout();
   const printout = document.createElement("div");
   printout.className = styles.printout ?? "";
   printout.append(image);
@@ -23,14 +31,10 @@ export async function printDiagram(sheet: HTMLElement, name: string) {
   const pageTitle = document.title;
   // The print job takes its suggested name from the page's title.
   document.title = name;
-  const finish = () => {
-    removeEventListener("afterprint", finish);
+  discardLast = () => {
     printout.remove();
     URL.revokeObjectURL(image.src);
     document.title = pageTitle;
-    finishLastPrint = undefined;
   };
-  finishLastPrint = finish;
-  addEventListener("afterprint", finish);
   window.print();
 }

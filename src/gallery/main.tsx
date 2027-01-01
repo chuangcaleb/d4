@@ -31,10 +31,19 @@ function ExampleItems() {
   );
 }
 
-function ExampleSelect({ label, startsOpen = false }: { label: string; startsOpen?: boolean }) {
+function ExampleSelect({
+  label,
+  startsOpen = false,
+  showsLabel = false,
+}: {
+  label: string;
+  startsOpen?: boolean;
+  showsLabel?: boolean;
+}) {
   const [value, setValue] = useState("Second option");
   return (
     <Select
+      showsLabel={showsLabel}
       label={label}
       options={["First option", "Second option", "Third option"]}
       value={value}
@@ -106,6 +115,7 @@ function Gallery() {
         </Example>
         <Example state="Closed. Arrow keys or the pointer highlight an option.">
           <ExampleSelect label="Select" />
+          <ExampleSelect label="Select with its label" showsLabel />
         </Example>
       </Component>
 

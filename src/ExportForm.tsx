@@ -1,11 +1,11 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { PrimaryButton } from "./design-system/Button";
 import { Select } from "./design-system/Select";
 import { TextField } from "./design-system/TextField";
 import { drawPng } from "./drawExport";
 import styles from "./ExportForm.module.css";
 import { fileStem } from "./fileStem";
-import { printDiagram } from "./printDiagram";
+import { discardPrintout, printDiagram } from "./printDiagram";
 import { download, hasNativeSaveDialog, saveWithNativeDialog, type FileType } from "./saveFile";
 
 const PNG: FileType = { description: "PNG image", mimeType: "image/png", extension: ".png" };
@@ -22,8 +22,8 @@ export function ExportForm({ title, findSheet }: ExportFormProps) {
   const [format, setFormat] = useState<Format>("PNG");
   const [typedName, setTypedName] = useState<string>();
   const name = typedName ?? fileStem(title);
-  // A PDF is saved from the print dialog, so the native save dialog never asks for its name.
-  const hasNameField = !hasNativeSaveDialog();
+  const isSaving = useRef(false);
+  useEffect(() => discardPrintout, []);
 
   const save = async () => {
     const draw = () => drawPng(findSheet());
@@ -38,14 +38,14 @@ export function ExportForm({ title, findSheet }: ExportFormProps) {
       className={styles.form}
       onSubmit={(event: FormEvent) => {
         event.preventDefault();
-        void save();
+        if (isSaving.current) return;
+        isSaving.current = true;
+        void save().finally(() => (isSaving.current = false));
       }}
     >
-      <div className={styles.choice}>
-        <span aria-hidden="true">Format</span>
-        <Select label="Format" options={FORMATS} value={format} onChange={setFormat} />
-      </div>
-      {hasNameField && (
+      <Select label="Format" showsLabel options={FORMATS} value={format} onChange={setFormat} />
+      {/* Chromium's print dialog suggests the title's name, as its save dialog does. */}
+      {!hasNativeSaveDialog() && (
         <TextField
           label="File name"
           suffix={EXTENSIONS[format]}

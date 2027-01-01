@@ -31,11 +31,17 @@ export const zoomButton = (page: Page, zoom: Zoom) =>
 
 export const laneHeadings = (page: Page) => page.getByRole("heading", { level: 3 });
 
-export const more = (page: Page, name: string) =>
-  page.getByRole("button", { name: `More: ${name}`, exact: true });
+/** Playwright gives `<summary>` no role to find it by. */
+const summary = (page: Page, details: string, name: string) =>
+  page.locator(`${details} > summary`).filter({
+    has: page.getByText(name, { exact: true }).filter({ visible: true }),
+    visible: true,
+  });
 
-export const less = (page: Page, name: string) =>
-  page.getByRole("button", { name: `Less: ${name}`, exact: true });
+export const more = (page: Page, name: string) =>
+  summary(page, "details:not([open])", `More: ${name}`);
+
+export const less = (page: Page, name: string) => summary(page, "details[open]", `Less: ${name}`);
 
 export const errorCount = (page: Page) => page.getByRole("button", { name: /^\d+\+? errors?$/ });
 
@@ -168,9 +174,9 @@ export const textFitProblems = (page: Page) =>
         const problems: string[] = [];
         const texts = [...item.querySelectorAll("p")];
         for (const text of texts) {
-          const button = text.parentElement?.querySelector("button");
+          const control = text.parentElement?.querySelector("summary");
           const isCut = text.scrollHeight > text.clientHeight + 1;
-          if (isCut && button?.checkVisibility({ visibilityProperty: true }) !== true) {
+          if (isCut && control?.checkVisibility({ visibilityProperty: true }) !== true) {
             problems.push(`cut without More: ${text.textContent}`);
           }
         }

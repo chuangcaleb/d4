@@ -119,6 +119,27 @@
   font-size: inherit;
 }
 
+.more {
+  display: inline-block;
+}
+
+.notCut:not([open]) {
+  visibility: hidden;
+}
+
+.more[open] .whenClosed,
+.more:not([open]) .whenOpen {
+  display: none;
+}
+
+.spoken {
+  position: absolute;
+  inline-size: var(--d4-line-size);
+  block-size: var(--d4-line-size);
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
 .text {
   white-space: pre-line;
 }
@@ -128,7 +149,7 @@
   font-style: italic;
 }
 
-.cut {
+.entry:not(:has([open])) > .cut {
   display: -webkit-box;
   overflow: hidden;
   -webkit-box-orient: vertical;
@@ -141,7 +162,7 @@
   inset: 0;
 }
 
-.open {
+.block:has([open]) {
   z-index: var(--d4-layer-open-entry);
   inset-block-end: auto;
   min-block-size: 100%;

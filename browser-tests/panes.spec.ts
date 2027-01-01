@@ -230,11 +230,58 @@ test("More shows an Entry's whole text, and Less cuts it again", async ({ page }
   expect(await cutBy()).toBeGreaterThan(1);
 
   await more(page, "Tight").click();
-  await expect(less(page, "Tight")).toHaveAttribute("aria-expanded", "true");
+  await expect(less(page, "Tight")).toBeVisible();
   expect(await cutBy()).toBeLessThanOrEqual(1);
 
   await less(page, "Tight").click();
   expect(await cutBy()).toBeGreaterThan(1);
+});
+
+test("More and Less work from the keyboard, with names that include the Label", async ({
+  page,
+}) => {
+  await source(page).fill(CROWDED);
+  await chooseView(page, "Diagram");
+  await more(page, "Tight").focus();
+  for (const key of ["Enter", "Space", "Escape"]) {
+    await page.keyboard.press("Enter");
+    await expect(less(page, "Tight"), `before ${key}`).toBeFocused();
+    await expect(less(page, "Tight")).toHaveAccessibleName("Less: Tight");
+
+    await page.keyboard.press(key);
+    await expect(more(page, "Tight"), `after ${key}`).toBeFocused();
+    await expect(more(page, "Tight")).toHaveAccessibleName("More: Tight");
+  }
+  await page.keyboard.press("Space");
+  await expect(less(page, "Tight")).toBeVisible();
+});
+
+test("opening an Entry closes only the others in its block", async ({ page }) => {
+  const text = "A long story in a short space. ".repeat(20);
+  await source(page).fill(`
+version = 1
+kind = "timeline"
+[shape.acts]
+type = "interval"
+entries.start = { at = 0 }
+entries.rest = { at = 0.1 }
+[shape.beats]
+type = "point"
+entries.first = { at = 0 }
+entries.second = { at = 0.01 }
+entries.third = { at = 0.2 }
+[data]
+acts.start = "${text}"
+beats.first = "${text}"
+beats.second = "${text}"
+`);
+  await chooseView(page, "Diagram");
+  await more(page, "Start").click();
+  await more(page, "First").click();
+  await more(page, "Second").click();
+  await expect(less(page, "Second")).toBeVisible();
+  await expect(more(page, "First")).toBeVisible();
+  await expect(less(page, "Start")).toBeVisible();
 });
 
 test("a long label leaves More on one line", async ({ page }) => {

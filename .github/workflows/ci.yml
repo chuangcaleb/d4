@@ -73,7 +73,10 @@ jobs:
           node-version: 26
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm exec playwright install --with-deps --only-shell ${{ matrix.browser }}
+      - run: pnpm exec playwright install --only-shell ${{ matrix.browser }}
+      # The runner already has the system packages the other browsers need.
+      - if: ${{ matrix.browser == 'webkit' }}
+        run: pnpm exec playwright install-deps webkit
       - run: pnpm test:browser --project=${{ matrix.browser }}-${{ matrix.width }}
 
   # The required check. Without `always()`, failed tests would skip it, which passes.

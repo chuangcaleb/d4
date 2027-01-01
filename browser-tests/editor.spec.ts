@@ -142,7 +142,8 @@ const savedFile = (page: Page, name: string) =>
   page.evaluate(async (name) => {
     const directory = await navigator.storage.getDirectory();
     const handle = await directory.getFileHandle(name).catch(() => undefined);
-    return (await handle?.getFile())?.text();
+    const file = await handle?.getFile();
+    return file?.text().catch(() => undefined); // it is being written again
   }, name);
 
 for (const [trigger, startSaveAs] of Object.entries(saveAsTriggers)) {

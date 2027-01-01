@@ -91,7 +91,11 @@ const matchesSchema = new Ajv2020({
   verbose: true,
 }).compile<TimelineFile>(schema);
 
+const NOT_BLANK = schema.$defs.label.pattern;
+
 const QUOTES_HINT = "If this is text, put it in quotes or use |-";
+
+const SECOND_DOCUMENT = "a second YAML document starts here, but a file holds only one timeline";
 
 /** Two resolved positions closer than this are the same position. */
 export const SAME_POSITION = 1e-9;
@@ -103,29 +107,36 @@ export function readTimeline(source: string): Timeline {
     throw new TimelineError(schemaErrors(matchesSchema.errors ?? [], errorAt));
   }
 
+  const errors: SourceError[] = [];
   const text = new Map(Object.entries(file.data ?? {}));
   const intervals = new Map<string, Interval>();
+  const intervalsInBrokenLanes = new Set<string>();
   const pointReferences = new Set<string>();
 
   // Every interval must be known before any relative position can be resolved.
   for (const [laneKey, lane] of Object.entries(file.shape)) {
-    if (lane.type === "interval") {
-      for (const interval of readIntervals(laneKey, lane.entries, text, errorAt)) {
-        intervals.set(entryReference(laneKey, interval.key), interval);
-      }
-    } else {
+    if (lane.type === "point") {
       for (const key of Object.keys(lane.entries))
         pointReferences.add(entryReference(laneKey, key));
+      continue;
+    }
+    const laneErrors = intervalErrors(laneKey, lane.entries, errorAt);
+    errors.push(...laneErrors);
+    for (const interval of readIntervals(laneKey, lane.entries, text)) {
+      const reference = entryReference(laneKey, interval.key);
+      intervals.set(reference, interval);
+      if (laneErrors.length > 0) intervalsInBrokenLanes.add(reference);
     }
   }
 
   for (const reference of text.keys()) {
     if (!intervals.has(reference) && !pointReferences.has(reference)) {
-      throw new TimelineError([errorAt(["data", reference], `no entry "${reference}" in shape`)]);
+      errors.push(errorAt(["data", reference], `no entry "${reference}" in shape`));
     }
   }
 
-  const resolve = (at: number | RelativePosition, path: string[]): number => {
+  /** Undefined when another error has to be fixed before the position is known. */
+  const resolve = (at: number | RelativePosition, path: string[]): number | undefined => {
     if (typeof at === "number") return at;
     const [edge, target] = edgeAndTarget(at);
     const interval = intervals.get(target);
@@ -133,21 +144,24 @@ export function readTimeline(source: string): Timeline {
       const description = pointReferences.has(target)
         ? `"${target}" is a point, but must be an interval`
         : `no interval "${target}" in shape`;
-      throw new TimelineError([errorAt([...path, edge], description)]);
+      errors.push(errorAt([...path, edge], description));
+      return undefined;
     }
+    if (intervalsInBrokenLanes.has(target)) return undefined;
     return edge === "center" ? (interval.start + interval.end) / 2 : interval[edge];
   };
 
   const lanes = Object.entries(file.shape).map(([key, lane]): Lane => {
     const label = lane.label ?? labelFromKey(key);
     if (lane.type === "interval") {
-      const entries = readIntervals(key, lane.entries, text, errorAt);
-      return { type: "interval", key, label, entries };
+      return { type: "interval", key, label, entries: readIntervals(key, lane.entries, text) };
     }
-    const entries = readPoints(key, lane.entries, text, resolve, errorAt);
+    const entries = readPoints(key, lane.entries, text, resolve);
+    errors.push(...samePositionErrors(key, entries, errorAt));
     return { type: "point", key, label, entries };
   });
 
+  if (errors.length > 0) throw new TimelineError(inFileOrder(errors));
   return { title: file.meta?.title, lanes };
 }
 
@@ -159,9 +173,10 @@ function parseYaml(source: string): { file: unknown; errorAt: ErrorAt } {
   );
   if (distinctErrors.size > 0) {
     throw new TimelineError(
-      [...distinctErrors.values()].map(({ message, pos }) => {
+      [...distinctErrors.values()].map(({ code, message, pos }) => {
         const { line, col } = lineCounter.linePos(pos[0]);
-        return { text: message, line, column: col };
+        const text = code === "MULTIPLE_DOCS" ? SECOND_DOCUMENT : message;
+        return { text, line, column: col };
       }),
       QUOTES_HINT,
     );
@@ -239,58 +254,68 @@ function readIntervals(
   laneKey: string,
   entries: FileIntervals,
   text: Map<string, string>,
-  errorAt: ErrorAt,
 ): Interval[] {
   const ordered = Object.entries(entries);
-  return ordered.map(([key, { at, label }], index) => {
-    const path = pathToAt(laneKey, key);
-    const previous = ordered[index - 1];
-    if (!previous && at !== 0) {
-      throw new TimelineError([errorAt(path, "first interval must start at 0")]);
-    }
+  return ordered.map(([key, { at, label }], index) => ({
+    key,
+    label: label ?? labelFromKey(key),
+    text: text.get(entryReference(laneKey, key)),
+    start: at,
+    end: ordered[index + 1]?.[1].at ?? 1,
+  }));
+}
+
+function intervalErrors(laneKey: string, entries: FileIntervals, errorAt: ErrorAt): SourceError[] {
+  const [first, ...rest] = Object.entries(entries);
+  const errors: SourceError[] = [];
+  let previous = first;
+  if (first && first[1].at !== 0) {
+    errors.push(errorAt(pathToAt(laneKey, first[0]), "first interval must start at 0"));
+    // Its start is wrong, so it can't show that the second interval is too early.
+    previous = undefined;
+  }
+  for (const entry of rest) {
+    const [key, { at }] = entry;
     if (previous && at <= previous[1].at) {
-      throw new TimelineError([
+      errors.push(
         errorAt(
-          path,
+          pathToAt(laneKey, key),
           `must be greater than ${previous[1].at}, ` +
             `where the interval before it ("${previous[0]}") starts`,
         ),
-      ]);
+      );
     }
-    return {
-      key,
-      label: label ?? labelFromKey(key),
-      text: text.get(entryReference(laneKey, key)),
-      start: at,
-      end: ordered[index + 1]?.[1].at ?? 1,
-    };
-  });
+    previous = entry;
+  }
+  return errors;
 }
 
 function readPoints(
   laneKey: string,
   entries: FilePoints,
   text: Map<string, string>,
-  resolve: (at: number | RelativePosition, path: string[]) => number,
-  errorAt: ErrorAt,
+  resolve: (at: number | RelativePosition, path: string[]) => number | undefined,
 ): Point[] {
-  const points = Object.entries(entries)
-    .map(([key, { at, label }]) => ({
-      key,
-      label: label ?? labelFromKey(key),
-      text: text.get(entryReference(laneKey, key)),
-      position: resolve(at, pathToAt(laneKey, key)),
-    }))
+  return Object.entries(entries)
+    .flatMap(([key, { at, label }]) => {
+      const position = resolve(at, pathToAt(laneKey, key));
+      if (position === undefined) return [];
+      return {
+        key,
+        label: label ?? labelFromKey(key),
+        text: text.get(entryReference(laneKey, key)),
+        position,
+      };
+    })
     .sort((a, b) => a.position - b.position);
+}
 
-  points.forEach((point, index) => {
+function samePositionErrors(laneKey: string, points: Point[], errorAt: ErrorAt): SourceError[] {
+  return points.flatMap((point, index) => {
     const previous = points[index - 1];
-    if (previous && point.position - previous.position < SAME_POSITION) {
-      const path = pathToAt(laneKey, point.key);
-      throw new TimelineError([errorAt(path, `same position as "${previous.key}"`)]);
-    }
+    if (!previous || point.position - previous.position >= SAME_POSITION) return [];
+    return errorAt(pathToAt(laneKey, point.key), `same position as "${previous.key}"`);
   });
-  return points;
 }
 
 function edgeAndTarget(at: RelativePosition): ["start" | "center" | "end", string] {
@@ -318,16 +343,23 @@ export function labelFromKey(key: string): string {
 }
 
 function schemaErrors(errors: ErrorObject[], errorAt: ErrorAt): SourceError[] {
-  return errors
-    .filter(({ keyword }) => keyword !== "if" && keyword !== "propertyNames")
-    .map((error) =>
-      errorAt(
-        pathFromJsonPointer(error.instancePath),
-        describe(error),
-        error.propertyName ?? error.params.additionalProperty,
+  return inFileOrder(
+    errors
+      .filter(({ keyword }) => keyword !== "if" && keyword !== "propertyNames")
+      .map((error) =>
+        errorAt(
+          pathFromJsonPointer(error.instancePath),
+          describe(error),
+          error.propertyName ?? error.params.additionalProperty,
+        ),
       ),
-    )
-    .sort((a, b) => (a.line ?? 0) - (b.line ?? 0) || (a.column ?? 0) - (b.column ?? 0));
+  );
+}
+
+function inFileOrder(errors: SourceError[]): SourceError[] {
+  return errors.toSorted(
+    (a, b) => (a.line ?? 0) - (b.line ?? 0) || (a.column ?? 0) - (b.column ?? 0),
+  );
 }
 
 function pathFromJsonPointer(pointer: string): string[] {
@@ -359,13 +391,12 @@ function describe(error: ErrorObject): string {
     case "type":
       return `must be ${[params.type].flat().join(" or ")}`;
     case "pattern":
+      if (params.pattern === NOT_BLANK) return "is blank";
       return `must name an entry as lane.entry`;
     case "minProperties":
       return "must not be empty";
     case "not":
       return "must have only one of: start, center, end";
-    case "minLength":
-      return "must not be empty";
     default:
       return message ?? "is not valid";
   }

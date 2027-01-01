@@ -8,6 +8,8 @@ worktree, run `pnpm clean:worktrees` to remove merged ones.
 
 While iterating, run browser tests in one browser:
 `pnpm test:browser --project=chromium-wide`. Run the full suite once, before review.
+Skip browser tests for a docs-only change, as defined by the `changes` job in
+`.github/workflows/ci.yml`.
 
 To look at a page, start `pnpm dev` and run `pnpm screenshot <url>`. Write your own
 script only when you must interact with the page first.

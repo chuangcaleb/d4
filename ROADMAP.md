@@ -2,14 +2,14 @@
 
 ## Next, in order
 
-1. Presets
+1. Diagram export: PNG, JPEG, SVG, HTML and PDF
+2. Presets
 
 ## Later
 
 Ideas, not commitments. Don't design for them early.
 
 - publish public $schema
-- complete validation rules
 - Image and HTML export
 - Map diagrams
 - JS library for rendering in custom websites

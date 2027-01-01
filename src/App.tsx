@@ -82,7 +82,9 @@ export function App() {
 
   const save = async () => {
     const { source } = draft;
-    if (await saveAs(source)) draft.markSaved(source);
+    // `parsed` trails the typing.
+    const { timeline } = updateParseState(parsed, source);
+    if (await saveAs(source, timeline?.title)) draft.markSaved(source);
   };
 
   const openErrors = () => {

@@ -1,6 +1,6 @@
 import { compileSchema } from "json-schema-library";
 import type { Completion, CompletionResult } from "prism-react-editor/autocomplete";
-import { isMap, isPair, isScalar, parseDocument, visit } from "yaml";
+import { isMap, isPair, isScalar, isSeq, parseDocument, visit } from "yaml";
 import { entryReference, labelFromKey } from "./timeline";
 import schema from "./timeline.schema.json";
 
@@ -8,12 +8,13 @@ interface Word {
   role: "key" | "value";
   from: number;
   to: number;
-  /** For a value, the key it belongs to. */
+  text: string;
   key: string;
   mapPath: string[];
-  mapKeys: string[];
+  siblingKeys: string[];
   isInFlowMap: boolean;
-  file: unknown;
+  holdsMap: boolean;
+  parsedFile: unknown;
 }
 
 interface PropertySchema {
@@ -45,15 +46,15 @@ export function suggest(
   explicit = false,
 ): CompletionResult | undefined {
   const lineStart = source.slice(0, cursor).lastIndexOf("\n") + 1;
-  const lineEnd = cursor + source.slice(cursor).search(/\r?\n|$/);
+  const lineEnd = cursor + source.slice(cursor).search(/[ \t]+#|\r?\n|$/);
   const line = source.slice(lineStart, lineEnd);
 
   const word = findWord(source, cursor, /:(\s|$)/.test(line) ? undefined : lineEnd);
   if (!word) return undefined;
-  const { from, to } = word;
-  const written = source.slice(from, to);
+  const { from, to, text } = word;
   const touchesMap = source.slice(from, to + 1).includes("{");
-  if (touchesMap || /^\s|[:}\n]/.test(written)) return undefined;
+  const spansPunctuation = /^\s|[:}\n]/.test(text);
+  if (touchesMap || spansPunctuation) return undefined;
 
   const isIndenting = source.slice(lineStart, cursor).trim() === "";
   const isNewItem = line.trim() === "" && word.mapPath.length === 1;
@@ -61,12 +62,12 @@ export function suggest(
 
   const hasColon = /^ *:/.test(source.slice(to));
   const options = word.role === "key" ? keyOptions(word, hasColon) : valueOptions(word);
-  const isComplete = options.some(({ label, insert = label }) => insert === written);
+  const isComplete = options.some(({ label, insert = label }) => insert === text);
   if (options.length === 0 || (isComplete && !explicit)) return undefined;
   return { from, to, options };
 }
 
-/** Marks the cursor, so that the parser finds the word there even when it is empty. */
+/** The mark gives the parser a word even where none is written. */
 function findWord(source: string, cursor: number, missingColonAt?: number): Word | undefined {
   const rest =
     missingColonAt === undefined
@@ -77,46 +78,50 @@ function findWord(source: string, cursor: number, missingColonAt?: number): Word
     logLevel: "silent",
   });
 
-  let word: Omit<Word, "file"> | undefined;
+  let word: Omit<Word, "parsedFile"> | undefined;
   visit(document, {
     // toJS() throws on an alias without an anchor, such as text starting with `*`.
     Alias: () => visit.REMOVE,
     Scalar(role, { type, value, range }, ancestors) {
       if (role !== "key" && role !== "value") return;
       if (type !== "PLAIN" || !range || !String(value).includes(CURSOR_MARK)) return;
+      if (ancestors.some(isSeq)) return;
       const map = ancestors.findLast(isMap);
       const path = ancestors.filter(isPair).map(keyOf);
       word = {
         role,
         from: range[0],
         to: range[1] - CURSOR_MARK.length,
+        text: source.slice(range[0], range[1] - CURSOR_MARK.length),
         key: path.at(-1) ?? "",
         mapPath: path.slice(0, -1),
-        mapKeys: map?.items.map(keyOf) ?? [],
+        siblingKeys: map?.items.map(keyOf) ?? [],
         isInFlowMap: map?.flow ?? false,
+        holdsMap: isMap(ancestors.findLast(isPair)?.value),
       };
-      return visit.BREAK;
     },
   });
-  return word && { ...word, file: document.toJS() };
+  return word && { ...word, parsedFile: document.toJS() };
 }
 
 function keyOptions(word: Word, hasColon: boolean): Completion[] {
   const { properties = {}, propertyNames } = mapSchema(word) ?? {};
-  const isUnwritten = ({ label }: Completion) => !word.mapKeys.includes(label);
+  const isUnwritten = ({ label }: Completion) => !word.siblingKeys.includes(label);
 
   if (propertyNames?.$ref === ENTRY_REFERENCE) {
-    const unwritten = entryOptions(word.file).filter(isUnwritten);
+    const unwritten = entryOptions(word.parsedFile).filter(isUnwritten);
     return hasColon ? unwritten : unwritten.map(withColon);
   }
 
   const isRelativePosition = properties.start?.$ref === ENTRY_REFERENCE;
-  if (isRelativePosition && word.mapKeys.some((key) => key in properties)) return [];
+  if (/\s/.test(word.text)) return [];
+  if (isRelativePosition && word.siblingKeys.some((key) => key in properties)) return [];
   return Object.entries(properties)
     .map(([name, property]) => {
       const option = fieldOption(name, property);
       if (hasColon) return option;
       if (property.const !== undefined) return { ...option, insert: `${name}: ${property.const}` };
+      if (word.holdsMap) return { ...option, insert: `${name}:` };
       const startsBlock = property.type === "object" && !word.isInFlowMap;
       return startsBlock ? { ...option, insert: `${name}:\n\t` } : withColon(option);
     })
@@ -127,7 +132,7 @@ function valueOptions(word: Word): Completion[] {
   const property = mapSchema(word)?.properties?.[word.key];
   if (!property) return [];
   if (property.$ref === ENTRY_REFERENCE) {
-    return entryOptions(word.file).filter(({ icon }) => icon === "interval");
+    return entryOptions(word.parsedFile).filter(({ icon }) => icon === "interval");
   }
   if (property.properties && property.type !== "object") {
     return Object.entries(property.properties).map(([name, edge]) => ({
@@ -167,11 +172,11 @@ function withColon(option: Completion): Completion {
   return { ...option, insert: `${option.label}: ` };
 }
 
-function mapSchema({ mapPath, file }: Word): MapSchema | undefined {
+function mapSchema({ mapPath, parsedFile }: Word): MapSchema | undefined {
   const pointer = mapPath.map((key) =>
     encodeURIComponent(key.replaceAll("~", "~0").replaceAll("/", "~1")),
   );
-  return timelineSchema.getNode(["#", ...pointer].join("/"), file).node?.schema;
+  return timelineSchema.getNode(["#", ...pointer].join("/"), parsedFile).node?.schema;
 }
 
 function keyOf({ key }: { key: unknown }): string {

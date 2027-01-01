@@ -150,7 +150,6 @@ export const suggestions = (page: Page) =>
 export const suggestion = (page: Page, name: string) =>
   suggestions(page).getByRole("option", { name });
 
-/** Types key by key, because filling opens no suggestions. */
 export async function typeAfter(page: Page, start: string, typed: string) {
   await source(page).fill(start);
   await source(page).press("ControlOrMeta+End");

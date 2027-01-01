@@ -26,7 +26,7 @@ function rank(options: Completion[], query: string): Completion[] {
     const names = isEntry ? [option.label, option.detail ?? ""] : [option.label];
     const scores = names.flatMap((name) => fuzzyFilter(query, name)?.[0] ?? []);
     if (scores.length === 0) return [];
-    // Equal scores keep their order. The widget would sort them by name.
+    // The widget sorts ties by name.
     return { ...option, boost: Math.max(...scores) - index / options.length };
   });
 }
@@ -36,22 +36,21 @@ export function Autosuggest() {
   useAutoComplete(editor, {
     filter: (query, label) => [0, fuzzyFilter(query, label)?.[1] ?? []],
     get preferAbove() {
-      return fitToVisiblePane(editor);
+      return chooseSideAndLimitHeight(editor);
     },
   });
-  useEffect(() => openWhenReadyForNext(editor), [editor]);
+  useEffect(() => openAfterColonOrIndent(editor), [editor]);
   return null;
 }
 
-/** Opens the list after `key: ` and on a new line, however they were written. */
-function openWhenReadyForNext({ textarea, extensions }: PrismEditor) {
+function openAfterColonOrIndent({ textarea, extensions }: PrismEditor) {
   if (!textarea) return;
   let timer: number | undefined;
   const open = (event: Event) => {
     const isInsert = event instanceof InputEvent && !/^(delete|history)/.test(event.inputType);
     const before = textarea.value.slice(0, textarea.selectionStart);
     if (!isInsert || !/(: |\n +)$/.test(before)) return;
-    // Waits for the widget to close after an accepted suggestion. A paste can send many events.
+    // Wait for the widget to close. A paste can send many events.
     clearTimeout(timer);
     timer = window.setTimeout(() => extensions.autoComplete?.startQuery());
   };
@@ -63,7 +62,12 @@ function openWhenReadyForNext({ textarea, extensions }: PrismEditor) {
 }
 
 /** The widget itself counts lines scrolled out of view as room. */
-function fitToVisiblePane({ container, extensions, lines, activeLine }: PrismEditor): boolean {
+function chooseSideAndLimitHeight({
+  container,
+  extensions,
+  lines,
+  activeLine,
+}: PrismEditor): boolean {
   extensions.cursor?.scrollIntoView();
   const line = lines?.[activeLine]?.getBoundingClientRect();
   if (!container || !line) return false;

@@ -172,7 +172,7 @@ settings:
   excludeLinksFromLockfile: false
 
 patchedDependencies:
-  prism-react-editor: 72783c6575dd866676c6f5d92b811172463a2da5ead3e05c3bd99c32b1ec9221
+  prism-react-editor@3.4.1: 72783c6575dd866676c6f5d92b811172463a2da5ead3e05c3bd99c32b1ec9221
 
 importers:
 

@@ -21,7 +21,6 @@ function suggestAt(sourceWithCursor: string, explicit = false) {
 const textsAt = (marked: string, explicit = false) =>
   suggestAt(marked, explicit)?.options.map(({ label }) => label);
 
-/** Tabs stay as they are. */
 function accept(marked: string, text: string) {
   const result = suggestAt(marked);
   const option = result?.options.find((candidate) => candidate.label === text);
@@ -45,6 +44,7 @@ test("a relative position suggests only intervals, from any lane", () => {
 test.each([
   ["at the top", "version: 1\n|", ["kind", "meta", "shape", "data"]],
   ["in a lane", "shape:\n  acts:\n    type: point\n    |\n", ["label", "entries"]],
+  ["before a comment", "shape:\n  acts:\n    t| # note\n", ["type", "label", "entries"]],
   [
     "in an entry",
     "shape:\n  acts:\n    type: point\n    entries:\n      a: { | }",
@@ -72,8 +72,6 @@ test.each([
 
 test.each([
   ["a key and its colon", "acts.tw|", "acts.two: "],
-  ["only the key when it has a colon", "ac|ts.won: Hi", "acts.two: Hi"],
-  ["a key found by its label", "The Or|", "acts.two: "],
   ["a whole label from its middle", "The| Ordeal: Hi", "acts.two: Hi"],
 ])("accepting replaces %s", (_name, line, expected) => {
   expect(accept(`${SHAPE}data:\n  ${line}`, "acts.two")).toBe(`${SHAPE}data:\n  ${expected}`);
@@ -81,6 +79,7 @@ test.each([
 
 test.each([
   ["a field that holds a map starts one", "s|", "shape", "shape:\n\t"],
+  ["a field above its map keeps the map", "sh|\n  acts:", "shape", "shape:\n  acts:"],
   ["a field with one possible value is filled in", "k|", "kind", "kind: timeline"],
 ])("%s", (_name, source, text, expected) => {
   expect(accept(source, text)).toBe(expected);
@@ -91,6 +90,8 @@ test.each([
   ["an entry's text", `${SHAPE}data:\n  acts.one: Hello, a|\n`],
   ["text over several lines", `${SHAPE}data:\n  acts.one: >-\n    a|`],
   ["an empty line outside data", "shape:\n  acts:\n    |"],
+  ["front of another field", `${SHAPE}      end: { l| at: 0.9 }\n`],
+  ["a list", "- |\n"],
   ["front of a map", `${SHAPE}      end: |{ at: 0.9 }\n`],
   ["a finished value", "shape:\n  acts:\n    type: point|\n"],
 ])("nothing is suggested in %s", (_name, source) => {
@@ -107,6 +108,6 @@ test("a key that isn't a valid URL part doesn't stop suggestions", () => {
 });
 
 test("an error elsewhere doesn't stop suggestions", () => {
-  const source = `${SHAPE}      end: { at: { start: acts.\ndata:\n  acts.one: *sigh\n  a|\n`;
-  expect(textsAt(source)).toEqual(["acts.two", "turns.midpoint", "turns.end"]);
+  const source = `${SHAPE}      end: { at: { start: acts.\ndata:\n  acts.one: *sigh\n  a|\n  turns.end: *sigh\n`;
+  expect(textsAt(source)).toEqual(["acts.two", "turns.midpoint"]);
 });

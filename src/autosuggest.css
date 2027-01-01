@@ -33,10 +33,9 @@
     }
   }
 
-  /* The bar is there because the background alone is too faint to meet WCAG AA. */
+  /* The background alone fails WCAG AA. */
   &[aria-selected] {
     background: var(--d4-color-hover);
-    color: inherit;
     box-shadow: inset var(--d4-space-xs) 0 0 var(--d4-color-accent);
   }
 }

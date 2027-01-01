@@ -167,7 +167,7 @@ test("the author's default text size doesn't change the image", async ({ page })
   expect(await shareDiffering(page, usual.png, large.png)).toBeLessThan(0.01);
 });
 
-test("at Fit the preview is centred in its padding, and at Actual fills the pane", async ({
+test("the preview is centred with padding at Fit, and has no padding at Actual", async ({
   page,
 }) => {
   await startExport(page);

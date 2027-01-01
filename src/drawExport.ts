@@ -74,7 +74,9 @@ async function embedFonts(css: string) {
 }
 
 async function dataUrl(url: string) {
-  const file = await (await fetch(url)).blob();
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`${url} answered ${response.status}`);
+  const file = await response.blob();
   return new Promise<string>((resolve, reject) => {
     const reader = new FileReader();
     reader.addEventListener("load", () => resolve(String(reader.result)));

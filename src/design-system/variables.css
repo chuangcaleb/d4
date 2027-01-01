@@ -1,5 +1,6 @@
 /* The colours, fonts and sizes to restyle the editor with. Override them on :root.
-   An exported file ignores those overrides: it only has the values written here. */
+   An exported file ignores those overrides, and ones that change sizes can crop it.
+   For exports to follow, change the values here. */
 :root {
   color-scheme: light dark;
   --d4-color-page: light-dark(#bfcbcc, #1e2a2d);
@@ -41,7 +42,7 @@
   --d4-space-xl: 1rem;
   --d4-line-size: 1px;
   --d4-line-size-strong: 2px;
-  --d4-hatch-gap: 7px;
+  --d4-hatch-spacing: 7px;
   --d4-focus-size: 2px;
   --d4-control-size: 2rem;
   --d4-control-size-large: 3.25rem;

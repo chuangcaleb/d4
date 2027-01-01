@@ -40,7 +40,7 @@ moments.midnight = "The spell breaks and she loses a slipper"
 
 A field that isn't described on this page is an error, so typos don't go unnoticed. So is writing the same key twice.
 
-Everything below a `[header]` belongs to it, up to the next header. Write `version`, `kind` and `meta.title` at the top, before the first header.
+Write `version`, `kind` and `meta.title` at the top of the file. Anything below a `[header]` belongs to that header, up to the next one.
 
 The shorter examples below leave out `version` and `kind`, but your file needs them.
 
@@ -154,11 +154,11 @@ line 5, column 1: shape.acts: unknown field "tpye"
 
 Errors are checked in three steps, and only the first step that finds any is shown:
 
-1. Is the file valid TOML? You see only the first error.
+1. Is the file valid TOML? You see only the first error, so fixing it can reveal another.
 2. Does it have the right fields and values? You see every error.
 3. Do its positions and references fit together? You see every error that doesn't depend on fixing another first. For example, if a lane's intervals are out of order, points that refer to that lane aren't checked for sharing a position.
 
-Text without quotes:
+Text without quotes. The message doesn't mention quotes, but it points to where the text starts:
 
 ```toml
 version = 1

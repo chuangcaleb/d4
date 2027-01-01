@@ -1,6 +1,7 @@
 import { Ajv2020, type ErrorObject } from "ajv/dist/2020.js";
+import { ParseError } from "toml-eslint-parser";
 import schema from "./timeline.schema.json";
-import { ParseError, parseToml, type ParsedToml, type SourceLocation } from "./toml";
+import { parseToml, type ParsedToml, type SourceLocation } from "./toml";
 
 interface EntryBase {
   key: string;
@@ -84,11 +85,6 @@ export function readTimeline(source: string): Timeline {
   }
 
   const errors: SourceError[] = [];
-  const text = new Map(
-    Object.entries(file.data ?? {}).flatMap(([laneKey, entries]) =>
-      Object.entries(entries).map(([key, value]) => [entryReference(laneKey, key), value] as const),
-    ),
-  );
   const intervals = new Map<string, Interval>();
   const intervalsInBrokenLanes = new Set<string>();
   const pointReferences = new Set<string>();
@@ -102,16 +98,18 @@ export function readTimeline(source: string): Timeline {
     }
     const laneErrors = intervalErrors(laneKey, lane.entries, errorAt);
     errors.push(...laneErrors);
-    for (const interval of readIntervals(laneKey, lane.entries, text)) {
+    for (const interval of readIntervals(lane.entries, file.data?.[laneKey])) {
       const reference = entryReference(laneKey, interval.key);
       intervals.set(reference, interval);
       if (laneErrors.length > 0) intervalsInBrokenLanes.add(reference);
     }
   }
 
-  for (const reference of text.keys()) {
-    if (!intervals.has(reference) && !pointReferences.has(reference)) {
-      errors.push(errorAt(["data", ...reference.split(".")], `no entry "${reference}" in shape`));
+  for (const [laneKey, texts] of Object.entries(file.data ?? {})) {
+    for (const key of Object.keys(texts)) {
+      if (file.shape[laneKey]?.entries[key]) continue;
+      const reference = entryReference(laneKey, key);
+      errors.push(errorAt(["data", laneKey, key], `no entry "${reference}" in shape`));
     }
   }
 
@@ -134,9 +132,14 @@ export function readTimeline(source: string): Timeline {
   const lanes = Object.entries(file.shape).map(([key, lane]): Lane => {
     const label = lane.label ?? labelFromKey(key);
     if (lane.type === "interval") {
-      return { type: "interval", key, label, entries: readIntervals(key, lane.entries, text) };
+      return {
+        type: "interval",
+        key,
+        label,
+        entries: readIntervals(lane.entries, file.data?.[key]),
+      };
     }
-    const entries = readPoints(key, lane.entries, text, resolve);
+    const entries = readPoints(key, lane.entries, file.data?.[key], resolve);
     errors.push(...samePositionErrors(key, entries, errorAt));
     return { type: "point", key, label, entries };
   });
@@ -167,15 +170,14 @@ function parseOrThrow(source: string): ParsedToml {
 }
 
 function readIntervals(
-  laneKey: string,
   entries: FileIntervals,
-  text: Map<string, string>,
+  texts: Record<string, string> | undefined,
 ): Interval[] {
   const ordered = Object.entries(entries);
   return ordered.map(([key, { at, label }], index) => ({
     key,
     label: label ?? labelFromKey(key),
-    text: text.get(entryReference(laneKey, key)),
+    text: texts?.[key],
     start: at,
     end: ordered[index + 1]?.[1].at ?? 1,
   }));
@@ -209,7 +211,7 @@ function intervalErrors(laneKey: string, entries: FileIntervals, errorAt: ErrorA
 function readPoints(
   laneKey: string,
   entries: FilePoints,
-  text: Map<string, string>,
+  texts: Record<string, string> | undefined,
   resolve: (at: number | RelativePosition, path: string[]) => number | undefined,
 ): Point[] {
   return Object.entries(entries)
@@ -219,7 +221,7 @@ function readPoints(
       return {
         key,
         label: label ?? labelFromKey(key),
-        text: text.get(entryReference(laneKey, key)),
+        text: texts?.[key],
         position,
       };
     })

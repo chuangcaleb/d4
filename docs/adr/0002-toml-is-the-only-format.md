@@ -7,6 +7,7 @@ We considered offering YAML and JSON as well. Each would need its own parsing, e
 ## Consequences
 
 - All text needs quotes.
+- File order still carries meaning, as ADR 0001 says, although TOML officially treats the keys of a table as unordered.
 - Only the first syntax error is shown, in the parser's own words, because our parser stops there.
 - A top-level field written below a `[header]` belongs to that header's table.
 - Writing `data` in story order interleaves lanes, which the TOML specification allows but discourages. Some linters warn about it.

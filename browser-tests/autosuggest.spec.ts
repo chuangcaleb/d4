@@ -18,11 +18,11 @@ test.beforeEach(async ({ page }) => {
 test("accepting a field opens the list of its values", async ({ page }) => {
   await typeAfter(page, LANE, "t");
   await expect(suggestion(page, "type")).toBeVisible();
-  await page.keyboard.press("Enter");
+  await page.keyboard.press("Tab");
 
   await expect(suggestions(page).getByRole("option")).toHaveText([/^ *interval/, /^ *point/]);
   await page.keyboard.press("ArrowDown");
-  await page.keyboard.press("Enter");
+  await page.keyboard.press("Tab");
 
   await expect(source(page)).toHaveValue(`${LANE}type = "point"`);
   await expect(suggestions(page)).toBeHidden();
@@ -39,7 +39,7 @@ test("a position can be filled in from suggestions alone", async ({ page }) => {
 
 test("starting data lists the entries, which are found by label", async ({ page }) => {
   await typeAfter(page, SHAPE, "[d");
-  await page.keyboard.press("Enter");
+  await page.keyboard.press("Tab");
   await expect(suggestion(page, "acts.one")).toBeVisible();
   await page.keyboard.type("The Or");
   await page.keyboard.press("Tab");
@@ -47,12 +47,12 @@ test("starting data lists the entries, which are found by label", async ({ page 
   await expect(source(page)).toHaveValue(`${SHAPE}[data]\nacts.two = ""`);
 });
 
-test("Enter after a fully typed value starts a new line", async ({ page }) => {
-  await typeAfter(page, LANE, 'type = "interval"');
-  await expect(suggestions(page)).toBeHidden();
+test("Enter adds a line even while the list is open", async ({ page }) => {
+  await typeAfter(page, LANE, "t");
+  await expect(suggestion(page, "type")).toBeVisible();
   await page.keyboard.press("Enter");
 
-  await expect(source(page)).toHaveValue(`${LANE}type = "interval"\n`);
+  await expect(source(page)).toHaveValue(`${LANE}t\n`);
 });
 
 test("the list shows every row when it first opens", async ({ page }) => {
@@ -84,7 +84,7 @@ for (const [when, composing] of [
   ["while composing a word", { isComposing: true }],
   ["that confirms a composed word in Safari", { keyCode: 229 }],
 ] as const) {
-  test(`Enter ${when} doesn't accept a suggestion`, async ({ page }) => {
+  test(`Enter ${when} leaves the source as it is`, async ({ page }) => {
     await typeAfter(page, LANE, "t");
     await expect(suggestion(page, "type")).toBeVisible();
     await source(page).dispatchEvent("keydown", { key: "Enter", ...composing });

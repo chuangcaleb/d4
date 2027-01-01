@@ -2,7 +2,6 @@ import { expect, test } from "vitest";
 import docs from "../docs/format.md?raw";
 import { readTimeline } from "./timeline";
 
-/** Each TOML example, with the error message shown right after it, if any. */
 const examples = [...docs.matchAll(/```toml\n(.*?)```(?:\n\n```text\n(.*?)\n```)?/gs)].map(
   ([, toml, error]) => ({
     // Shorter examples leave out `version` and `kind`.

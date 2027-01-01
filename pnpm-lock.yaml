@@ -172,7 +172,7 @@ settings:
   excludeLinksFromLockfile: false
 
 patchedDependencies:
-  prism-react-editor@3.4.1: 72783c6575dd866676c6f5d92b811172463a2da5ead3e05c3bd99c32b1ec9221
+  prism-react-editor@3.4.1: 3b5c49f9fba6ff6624d7311e0893056117effbb002c698f932c68540c94a25f9
 
 importers:
 
@@ -195,7 +195,7 @@ importers:
         version: 1.98.0
       prism-react-editor:
         specifier: ^3.4.1
-        version: 3.4.1(patch_hash=72783c6575dd866676c6f5d92b811172463a2da5ead3e05c3bd99c32b1ec9221)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        version: 3.4.1(patch_hash=3b5c49f9fba6ff6624d7311e0893056117effbb002c698f932c68540c94a25f9)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       react:
         specifier: ^19.3.1
         version: 19.3.1
@@ -1738,7 +1738,7 @@ snapshots:
 
   prettier@3.10.3: {}
 
-  prism-react-editor@3.4.1(patch_hash=72783c6575dd866676c6f5d92b811172463a2da5ead3e05c3bd99c32b1ec9221)(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
+  prism-react-editor@3.4.1(patch_hash=3b5c49f9fba6ff6624d7311e0893056117effbb002c698f932c68540c94a25f9)(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
     dependencies:
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)

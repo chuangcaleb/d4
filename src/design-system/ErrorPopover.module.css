@@ -1,5 +1,5 @@
 .positioner {
-  z-index: var(--d4-layer-popup);
+  z-index: var(--d4-layer-over-page);
 }
 
 .popup {

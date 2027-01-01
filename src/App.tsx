@@ -10,6 +10,7 @@ import { ScrollRegion } from "./design-system/ScrollRegion";
 import { Select } from "./design-system/Select";
 import { Draft } from "./draft";
 import { FileMenu } from "./FileMenu";
+import { FitToSpace } from "./FitToSpace";
 import { updateParseState } from "./parseState";
 import { saveAs } from "./saveAs";
 import { goToError, SourceEditor } from "./SourceEditor";
@@ -53,6 +54,9 @@ export function App() {
   const fitsScreen = ({ panes }: View) => !isNarrow || panes.length === 1;
   const offeredViews = views.filter(fitsScreen);
   const view = offeredViews.find(({ name }) => name === chosenView) ?? views[0];
+
+  const [isFit, setIsFit] = useState(false);
+  const zoom = isFit ? "Fit" : "Actual";
 
   const { errors } = parsed;
   const [isErrorsOpen, setIsErrorsOpen] = useState(false);
@@ -104,6 +108,8 @@ export function App() {
     if (editor.current) goToError(editor.current, parsed.source, error);
   };
 
+  const fixErrors = <LinkButton onClick={openErrors}>Fix errors.</LinkButton>;
+
   return (
     <div className={styles.app} style={{ "--pane-count": panes.length }}>
       <header className={styles.header}>
@@ -147,18 +153,28 @@ export function App() {
         />
       </section>
       <div className={`${styles.pane} ${styles.diagram}`} hidden={!shows("diagram")}>
-        {errors.length > 0 && (
-          <p className={parsed.timeline ? styles.notice : styles.emptyNotice}>
-            {parsed.timeline
-              ? "Showing last valid rendered diagram."
-              : "No last diagram to render."}{" "}
-            <LinkButton onClick={openErrors}>Fix errors.</LinkButton>
-          </p>
-        )}
-        {parsed.timeline && (
-          <ScrollRegion label="Diagram" className={styles.scroller}>
-            <TimelineDiagram timeline={parsed.timeline} />
-          </ScrollRegion>
+        {parsed.timeline ? (
+          <>
+            <div
+              className={`${styles.corners} ${isFit ? styles.belowDiagram : styles.overDiagram}`}
+            >
+              {errors.length > 0 && (
+                <p className={styles.notice}>Showing last valid rendered diagram. {fixErrors}</p>
+              )}
+              <div className={styles.zoom}>
+                <Button aria-label={`Zoom: ${zoom}`} onClick={() => setIsFit(!isFit)}>
+                  {zoom}
+                </Button>
+              </div>
+            </div>
+            <ScrollRegion label="Diagram" className={styles.scroller}>
+              <FitToSpace isFit={isFit}>
+                <TimelineDiagram timeline={parsed.timeline} />
+              </FitToSpace>
+            </ScrollRegion>
+          </>
+        ) : (
+          <p className={styles.emptyNotice}>No last diagram to render. {fixErrors}</p>
         )}
       </div>
       {shows("errors") && (

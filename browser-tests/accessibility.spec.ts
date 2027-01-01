@@ -19,6 +19,7 @@ import {
   suggestions,
   viewList,
   viewSelect,
+  zoomButton,
 } from "./web-editor";
 
 const WCAG_AA = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
@@ -103,6 +104,15 @@ for (const colorScheme of ["light", "dark"] as const) {
 
       await errorRows(page).first().hover();
       await expectAccessible(page, "pointing at an error");
+    });
+
+    test("the Diagram at Fit is accessible", async ({ page }) => {
+      await source(page).fill(CROWDED);
+      await chooseView(page, "Diagram");
+      await expect(more(page, "Tight")).toBeVisible();
+      await zoomButton(page, "Actual").click();
+      await expect(zoomButton(page, "Fit")).toBeVisible();
+      await expectAccessible(page, "Fit");
     });
 
     test("an open Entry is accessible", async ({ page }) => {

@@ -17,6 +17,7 @@ import {
   showDiagram,
   source,
   sourcePane,
+  textFitProblems,
   title,
 } from "./web-editor";
 
@@ -181,32 +182,6 @@ test("only panes scroll, never the page", async ({ page }) => {
     ).toEqual([0, 0, 0, 0]);
   }
 });
-
-const textFitProblems = (page: Page) =>
-  diagramPane(page)
-    .getByRole("listitem")
-    .evaluateAll((items) => {
-      if (items.length === 0) return ["no Entries"];
-      return items.flatMap((item) => {
-        const problems: string[] = [];
-        const texts = [...item.querySelectorAll("p")];
-        for (const text of texts) {
-          const control = text.parentElement?.querySelector("summary");
-          const isCut = text.scrollHeight > text.clientHeight + 1;
-          if (isCut && control?.checkVisibility({ visibilityProperty: true }) !== true) {
-            problems.push(`cut without More: ${text.textContent}`);
-          }
-        }
-        const last = texts.at(-1)?.getBoundingClientRect().bottom ?? 0;
-        const isInterval = item.closest("section")?.dataset["type"] === "interval";
-        const next = item.nextElementSibling?.querySelector("h4")?.getBoundingClientRect().top;
-        if (next !== undefined && last > next + 1) problems.push(`overlaps: ${item.textContent}`);
-        if (isInterval && last > item.getBoundingClientRect().bottom + 1) {
-          problems.push(`spills over: ${item.textContent}`);
-        }
-        return problems;
-      });
-    });
 
 for (const template of ["Story Circle", "Save the Cat"] as const) {
   test(`${template}'s text fits its Entries at every size`, async ({ page }) => {

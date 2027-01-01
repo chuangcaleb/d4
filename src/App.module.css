@@ -69,12 +69,38 @@ html:has(.app) {
   padding: var(--d4-diagram-padding);
 }
 
-.notice {
+.corners {
+  display: flex;
+  align-items: end;
+  gap: var(--d4-space-l);
+  margin: var(--d4-space-xl);
+}
+
+.overDiagram {
   position: absolute;
-  z-index: var(--d4-layer-notice);
-  inset-block-end: var(--d4-diagram-padding);
-  inset-inline-start: var(--d4-diagram-padding);
-  margin-inline-end: var(--d4-diagram-padding);
+  z-index: var(--d4-layer-over-diagram);
+  inset: auto 0 0;
+  pointer-events: none;
+}
+
+.overDiagram > * {
+  pointer-events: auto;
+}
+
+.belowDiagram {
+  order: 1;
+  margin-block-start: 0;
+}
+
+.zoom {
+  margin-inline-start: auto;
+  background: var(--d4-color-surface-popup);
+  box-shadow:
+    0 0 0 var(--d4-line-size) var(--d4-color-ink),
+    var(--d4-popup-shadow);
+}
+
+.notice {
   padding: var(--d4-space-m) var(--d4-space-l);
   background: var(--d4-color-page);
   box-shadow:
@@ -112,7 +138,17 @@ html:has(.app) {
   flex: 1;
   padding: var(--d4-diagram-padding);
   padding-block-end: var(--d4-control-size);
+  /* Scrolls a "More" focused by keyboard clear of the zoom button. */
+  scroll-padding-block-end: calc(var(--d4-control-size) + var(--d4-space-xl));
   overscroll-behavior: contain;
+}
+
+.belowDiagram + .scroller {
+  padding-block-end: 0;
+}
+
+.below + .scroller {
+  padding-block-end: var(--d4-diagram-padding);
 }
 
 @media (width < 768px) {

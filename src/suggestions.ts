@@ -56,6 +56,8 @@ export function suggest(source: string, cursor: number, explicit = false): Sugge
   if (source[from] === "#") return undefined;
   const to = cursor + (/^[\w.]*/.exec(source.slice(cursor))?.[0].length ?? 0);
   const isKey = delimiter !== ":";
+  const isMidKey = isKey && !/^ *(?:[:,}#]|\r?\n|$)/.test(source.slice(to));
+  if (isMidKey) return undefined;
   const hasColon = /^ *:/.test(source.slice(to));
   const needsColon = isKey && !hasColon;
   const place = findCursorPlace(
@@ -65,7 +67,7 @@ export function suggest(source: string, cursor: number, explicit = false): Sugge
 
   // Elsewhere an empty line is usually on its way to being indented, which Tab must still do.
   const isEmptyLine = !delimiter && from === cursor;
-  const isInData = place.mapPath.length === 1 && place.mapPath[0] === "data";
+  const isInData = place.mapPath.join() === "data";
   if (isEmptyLine && !isInData && !explicit) return undefined;
 
   const options =

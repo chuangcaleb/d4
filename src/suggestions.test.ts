@@ -90,6 +90,7 @@ test.each([
   ["an entry's text", `${SHAPE}data:\n  acts.one: Hello, a|\n`],
   ["text over several lines", `${SHAPE}data:\n  acts.one: >-\n    a|`],
   ["an empty line outside data", "shape:\n  acts:\n    |"],
+  ["the middle of a label", `${SHAPE}data:\n  The| Ordeal: Hi\n`],
   ["a finished value", "shape:\n  acts:\n    type: point|\n"],
 ])("nothing is suggested in %s", (_name, source) => {
   expect(suggestAt(source)).toBeUndefined();

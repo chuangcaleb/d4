@@ -119,9 +119,9 @@ for (const cursorAt of [0.1, 0.6, 0.9]) {
   test(`the list stays in view from a line ${cursorAt * 100}% down a scrolled pane`, async ({
     page,
   }) => {
-    const points = Array.from({ length: 40 }, (_, index) => `beat_${index + 10}`);
+    const points = Array.from({ length: 60 }, (_, index) => `beat_${index + 10}`);
     const entries = points.map((key, index) => `      ${key}: { at: 0.${index + 10} }\n`).join("");
-    const texts = points.slice(0, 25).map((key) => `  m.${key}: Hi\n`);
+    const texts = points.slice(0, 50).map((key) => `  m.${key}: Hi\n`);
     const start = `shape:\n  m:\n    type: point\n    entries:\n${entries}data:\n`;
     await source(page).fill(start + texts.join(""));
     await source(page).evaluate(
@@ -145,3 +145,14 @@ for (const cursorAt of [0.1, 0.6, 0.9]) {
     expect(pane.y + pane.height - (list.y + list.height)).toBeGreaterThanOrEqual(4);
   });
 }
+
+test("opening the list brings a cursor scrolled out of view back", async ({ page }) => {
+  await typeAfter(page, `${"# A note\n".repeat(100)}${SHAPE}data:\n  `, "");
+  await page.keyboard.press("Escape");
+  await source(page).evaluate((textarea) => {
+    textarea.closest(".prism-code-editor")?.scrollTo(0, 0);
+  });
+  await source(page).press("Control+Space");
+
+  await expect(suggestion(page, "acts.one")).toBeInViewport({ ratio: 0.99 });
+});

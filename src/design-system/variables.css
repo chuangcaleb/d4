@@ -46,6 +46,7 @@
   --d4-lane-max: 42ch;
   --d4-dot-size: 0.625rem;
   --d4-popup-min-size: 13rem;
+  --d4-suggestions-max: 17rem;
   --d4-popup-shadow: 0 0.375rem 1rem rgb(0 0 0 / 0.3);
   --d4-title-max: 32ch;
   --d4-error-popover-max: 40rem;

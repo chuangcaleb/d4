@@ -108,6 +108,7 @@ export function Autosuggest() {
 
 /** The widget counts lines scrolled out of view as room. Returns whether to open above. */
 function fitToVisibleRoom({ container, extensions, lines }: PrismEditor): boolean {
+  extensions.cursor?.scrollIntoView();
   const cursor = extensions.cursor?.getPosition();
   const text = lines?.[0];
   if (!container || !cursor || !text) return false;
@@ -116,7 +117,8 @@ function fitToVisibleRoom({ container, extensions, lines }: PrismEditor): boolea
   const { offsetTop = 0, height = innerHeight } = visualViewport ?? {};
   const cursorTop = text.getBoundingClientRect().top + cursor.top;
   const above = cursorTop - Math.max(pane.top, offsetTop);
-  const below = Math.min(pane.bottom, offsetTop + height) - cursorTop - cursor.height;
+  const below =
+    Math.min(pane.top + container.clientHeight, offsetTop + height) - cursorTop - cursor.height;
   const opensAbove = below < ENOUGH_ROOM_PX && above > below;
   container.style.setProperty("--autosuggest-room", `${opensAbove ? above : below}px`);
   return opensAbove;

@@ -308,6 +308,16 @@ test("a Diagram too large at every size says so and can't be exported", async ({
   await expect(exportButton(page)).toBeDisabled();
 });
 
+test("a browser that throws past its canvas limit only disables the size", async ({ page }) => {
+  await page.evaluate(() => {
+    CanvasRenderingContext2D.prototype.getImageData = () => {
+      throw new DOMException("too large");
+    };
+  });
+  await startExport(page);
+  await expect(exportPane(page)).toContainText("too large for this browser");
+});
+
 test("a failed drawing says so", async ({ page }) => {
   await page.evaluate(() => {
     HTMLCanvasElement.prototype.toBlob = (done) => done(null);

@@ -10,6 +10,10 @@
 
 The About Page at `/about` is built from `README.md`, which must start with a `# d4 — <title>` heading and a one-paragraph subtitle. Its examples are in `src/about/examples`; keep their text short, because the page has no "More" button. While `pnpm dev` runs, refresh to see changes.
 
+## Dependencies
+
+Dependabot opens update PRs each month, and security PRs when needed. See [Keeping dependencies up to date](docs/dependencies.md) for what to do with them.
+
 ## Deployment
 
 The web editor is served at [d4.chuangcaleb.com](https://d4.chuangcaleb.com) as static assets on Cloudflare Workers. Cloudflare's Git integration builds and deploys every push to `main`; [`wrangler.jsonc`](wrangler.jsonc) holds the configuration, including the custom domain.

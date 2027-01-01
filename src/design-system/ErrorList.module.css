@@ -45,8 +45,3 @@
     color: var(--d4-color-ink);
   }
 }
-
-.hint {
-  margin: 0;
-  padding: var(--d4-space-xs) var(--d4-space-xl);
-}

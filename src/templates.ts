@@ -1,5 +1,5 @@
-import aNewHope from "../examples/a-new-hope.yaml?raw";
-import saveTheCat from "../examples/save-the-cat.yaml?raw";
+import aNewHope from "../examples/a-new-hope.toml?raw";
+import saveTheCat from "../examples/save-the-cat.toml?raw";
 
 export const storyCircle = { name: "Story Circle", source: withoutSchemaLine(aNewHope) };
 
@@ -9,5 +9,5 @@ export const templates = [
 ];
 
 function withoutSchemaLine(source: string): string {
-  return source.replace(/^# yaml-language-server:.*\n/, "");
+  return source.replace(/^#:schema .*\n\n/, "");
 }

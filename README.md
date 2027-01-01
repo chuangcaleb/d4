@@ -28,7 +28,7 @@ Writing in plaintext means no weird/proprietary format, it's fully portable, and
 
 [WIP] But instead of defining the `shape` every time, you will get `presets` — pre-defined `shape` configurations for popular frameworks, so all you need to do is fill in the blanks in `data`.
 
-We use YAML as the base language grammar (see variants in JSON, TOML, etc.). It's very common, and intuitive to read and author.
+We use [TOML](https://toml.io) as the base language grammar. It's easy to author: dots name an entry, as in `acts.setup`, and indentation never matters.
 
 See [Timeline format](docs/format.md) for the schema format, so far.
 

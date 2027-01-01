@@ -4,7 +4,7 @@ import { expect, type Locator, type Page } from "@playwright/test";
 
 export type View = "Source" | "Side by side" | "Diagram";
 
-export const source = (page: Page) => page.getByRole("textbox", { name: "Timeline YAML" });
+export const source = (page: Page) => page.getByRole("textbox", { name: "Timeline source" });
 
 export const headerTitle = (page: Page) => page.getByRole("heading", { level: 1 });
 
@@ -125,21 +125,19 @@ export async function showEditor(page: Page) {
 }
 
 export async function breakSource(page: Page) {
-  await source(page).fill("version: 2\nkind: timeline\nshape: nonsense");
+  await source(page).fill('version = 2\nkind = "timeline"\nshape = "nonsense"');
   await expect(errorCount(page)).toHaveText("2 errors");
 }
 
 /** "Tight" has no room for its text; "Roomy" has much more than it needs. */
 export const CROWDED = `
-version: 1
-kind: timeline
-shape:
-  acts:
-    type: interval
-    entries:
-      tight: { at: 0 }
-      roomy: { at: 0.1 }
-data:
-  acts.tight: ${"A long story in a short act. ".repeat(20)}
-  acts.roomy: ${"A long story in a long act. ".repeat(12)}
+version = 1
+kind = "timeline"
+[shape.acts]
+type = "interval"
+entries.tight = { at = 0 }
+entries.roomy = { at = 0.1 }
+[data]
+acts.tight = "${"A long story in a short act. ".repeat(20)}"
+acts.roomy = "${"A long story in a long act. ".repeat(12)}"
 `;

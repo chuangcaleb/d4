@@ -29,7 +29,7 @@ export function markErrors(source: string, errors: SourceError[]): MarkedSource 
       if (!previous.texts.includes(text)) previous.texts.push(text);
       continue;
     }
-    const word = /^([^\s:]+|.?)/.exec(source.slice(start))?.[0] ?? "";
+    const word = /^([^\s=\]][^\s.=\]]*|.?)/.exec(source.slice(start))?.[0] ?? "";
     marks.push({ start, end: start + word.length, texts: [text] });
   }
   return { source, marks };

@@ -1,6 +1,6 @@
 # File order of lanes and intervals carries meaning
 
-Lanes display in the order they appear in the file, and intervals must be written in ascending order. JSON officially treats object keys as unordered, but we accept that mismatch because keyed entries (`you: { at: 0 }`) read and reference better than lists of objects with a `key` field.
+Lanes display in the order they appear in the file, and intervals must be written in ascending order. TOML officially treats table keys as unordered, as JSON does, but we accept that mismatch because keyed entries (`entries.you = { at = 0 }`) read and reference better than lists of objects with a `key` field.
 
 ## Consequences
 

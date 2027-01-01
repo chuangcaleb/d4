@@ -20,7 +20,7 @@ const STARTER_TITLE = "Star Wars: A New Hope";
 const SAVE_THE_CAT_TITLE = "Star Wars: A New Hope (Save the Cat)";
 const SAVE_THE_CAT_SOURCE = /\(Save the Cat\)/;
 const QUESTION = "Replace your unsaved changes?";
-const openedFile = fileURLToPath(new URL("./fixtures/opened.yaml", import.meta.url));
+const openedFile = fileURLToPath(new URL("./fixtures/opened.toml", import.meta.url));
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/");
@@ -29,7 +29,7 @@ test.beforeEach(async ({ page }) => {
 /** Types at the end of the title, key by key, as an author would. */
 async function typeAfterTitle(page: Page, text: string) {
   await source(page).evaluate((textarea: HTMLTextAreaElement) => {
-    const titleEnd = textarea.value.indexOf('"\n', textarea.value.indexOf("title:"));
+    const titleEnd = textarea.value.indexOf('"\n', textarea.value.indexOf("title ="));
     textarea.focus();
     textarea.setSelectionRange(titleEnd, titleEnd);
   });
@@ -81,7 +81,7 @@ test("opening a file shows its source and timeline", async ({ page }) => {
 test("an error keeps the last valid timeline", async ({ page }) => {
   const valid = await source(page).inputValue();
 
-  await source(page).fill("kind: [");
+  await source(page).fill("kind = [");
   await expect(errorCount(page)).toBeVisible();
   await showDiagram(page);
   await expect(title(page)).toHaveText(STARTER_TITLE);
@@ -154,16 +154,16 @@ for (const [trigger, startSaveAs] of Object.entries(saveAsTriggers)) {
     // Only Chromium has a file picker; the others download.
     if (browserName === "chromium") {
       await startSaveAs(page);
-      await expect.poll(() => savedFile(page, "star-wars-a-new-hope-redux.yaml")).toBe(edited);
+      await expect.poll(() => savedFile(page, "star-wars-a-new-hope-redux.toml")).toBe(edited);
     } else {
       const download = page.waitForEvent("download");
       // Always name the file: WebKit does not fill in the prompt's default by itself.
       const asked = answerNextDialog(page, "accept", "my-story");
       await startSaveAs(page);
       expect((await asked).message()).toBe("Save as");
-      expect((await asked).defaultValue()).toBe("star-wars-a-new-hope-redux.yaml");
+      expect((await asked).defaultValue()).toBe("star-wars-a-new-hope-redux.toml");
       const file = await download;
-      expect(file.suggestedFilename()).toBe("my-story.yaml");
+      expect(file.suggestedFilename()).toBe("my-story.toml");
       expect(await readFile(await file.path(), "utf8")).toBe(edited);
     }
 
@@ -179,9 +179,9 @@ for (const [trigger, startSaveAs] of Object.entries(saveAsTriggers)) {
   });
 }
 
-test("a name typed with a YAML extension is kept", async ({ page, browserName }) => {
+test("a name typed with a TOML extension is kept", async ({ page, browserName }) => {
   test.skip(browserName === "chromium", "The native file picker names the file.");
-  for (const name of ["my-story.yml", "My-Story.YAML"]) {
+  for (const name of ["my-story.toml", "My-Story.TOML"]) {
     const download = page.waitForEvent("download");
     void answerNextDialog(page, "accept", name);
     await clickSaveAs(page);
@@ -189,23 +189,23 @@ test("a name typed with a YAML extension is kept", async ({ page, browserName })
   }
 });
 
-test("a title with nothing usable in it, or no title, suggests timeline.yaml", async ({
+test("a title with nothing usable in it, or no title, suggests timeline.toml", async ({
   page,
   browserName,
 }) => {
   await stubFilePicker(page);
   const starter = await source(page).inputValue();
-  const titleLine = `  title: "${STARTER_TITLE}"\n`;
+  const titleLine = `meta.title = "${STARTER_TITLE}"\n`;
 
-  for (const replacement of ['  title: "?! / ❤️"\n', "  {}\n"]) {
+  for (const replacement of ['meta.title = "?! / ❤️"\n', "meta = {}\n"]) {
     await source(page).fill(starter.replace(titleLine, replacement));
     if (browserName === "chromium") {
       await clickSaveAs(page);
-      await expect.poll(() => savedFile(page, "timeline.yaml")).toContain(replacement);
+      await expect.poll(() => savedFile(page, "timeline.toml")).toContain(replacement);
     } else {
       const asked = answerNextDialog(page, "dismiss");
       await clickSaveAs(page);
-      expect((await asked).defaultValue()).toBe("timeline.yaml");
+      expect((await asked).defaultValue()).toBe("timeline.toml");
     }
   }
 });

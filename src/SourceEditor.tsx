@@ -2,9 +2,9 @@ import { Editor, type PrismEditor } from "prism-react-editor";
 import { addEditorHotkey } from "prism-react-editor/commands";
 import { usePrismEditor } from "prism-react-editor/extensions";
 import "prism-react-editor/invisibles.css";
-import "prism-react-editor/languages/yaml";
+import "prism-react-editor/languages/toml";
 import "prism-react-editor/layout.css";
-import "prism-react-editor/prism/languages/yaml";
+import "prism-react-editor/prism/languages/toml";
 import "prism-react-editor/search.css";
 import { BasicSetup } from "prism-react-editor/setups";
 import { useEffect, type Ref } from "react";
@@ -26,10 +26,10 @@ export function SourceEditor({ initialSource, onChange, onSave, parsed, ref }: S
   return (
     <Editor
       ref={ref}
-      language="yaml"
+      language="toml"
       value={initialSource}
       onUpdate={onChange}
-      textareaProps={{ "aria-label": "Timeline YAML" }}
+      textareaProps={{ "aria-label": "Timeline source" }}
     >
       <BasicSetup />
       <SaveHotkey onSave={onSave} />

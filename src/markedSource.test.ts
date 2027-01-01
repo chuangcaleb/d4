@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
 import { followEdit, markErrors, offsetOf } from "./markedSource";
 
-const source = "version: 2\nkind: map\n";
+const source = 'version = 2\nkind = "map"\n';
 const marked = markErrors(source, [
   { text: "bad kind", line: 2, column: 1 },
   { text: "no location" },
@@ -21,8 +21,17 @@ test("an error with a location marks its word, and errors on one word share a ma
 });
 
 test("an error past the last character has an empty mark at the end", () => {
-  const { marks } = markErrors("a: [\n", [{ text: "not closed", line: 2, column: 1 }]);
-  expect(marks).toEqual([{ start: 5, end: 5, texts: ["not closed"] }]);
+  const { marks } = markErrors("a = [\n", [{ text: "not closed", line: 2, column: 1 }]);
+  expect(marks).toEqual([{ start: 6, end: 6, texts: ["not closed"] }]);
+});
+
+test.each([
+  ["[shape.acts]", 8, "acts"],
+  ["acts.one=1977", 6, "one"],
+  ["at = Act I", 6, "Act"],
+  ["at = .5", 6, ".5"],
+])("the mark in %s at column %i is %s", (line, column, word) => {
+  expect(markedText(markErrors(line, [{ text: "bad", line: 1, column }]))).toEqual([word]);
 });
 
 test("an error without a location is at the start of the source", () => {

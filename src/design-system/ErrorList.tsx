@@ -2,10 +2,9 @@ import styles from "./ErrorList.module.css";
 
 interface ErrorListProps {
   errors: { line?: number | undefined; text: string; onSelect: () => void }[];
-  hint?: string | undefined;
 }
 
-export function ErrorList({ errors, hint }: ErrorListProps) {
+export function ErrorList({ errors }: ErrorListProps) {
   return (
     <div className={styles.errors}>
       <ul className={styles.list}>
@@ -18,7 +17,6 @@ export function ErrorList({ errors, hint }: ErrorListProps) {
           </li>
         ))}
       </ul>
-      {hint && <p className={styles.hint}>{hint}</p>}
     </div>
   );
 }

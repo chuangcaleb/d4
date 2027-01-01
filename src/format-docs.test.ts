@@ -2,11 +2,11 @@ import { expect, test } from "vitest";
 import docs from "../docs/format.md?raw";
 import { readTimeline } from "./timeline";
 
-/** Each YAML example, with the error message shown right after it, if any. */
-const examples = [...docs.matchAll(/```yaml\n(.*?)```(?:\n\n```text\n(.*?)\n```)?/gs)].map(
-  ([, yaml, error]) => ({
-    // Shorter examples leave out the first two lines.
-    source: yaml!.startsWith("version:") ? yaml! : `version: 1\nkind: timeline\n${yaml}`,
+/** Each TOML example, with the error message shown right after it, if any. */
+const examples = [...docs.matchAll(/```toml\n(.*?)```(?:\n\n```text\n(.*?)\n```)?/gs)].map(
+  ([, toml, error]) => ({
+    // Shorter examples leave out `version` and `kind`.
+    source: /^(version|kind) =/.test(toml!) ? toml! : `version = 1\nkind = "timeline"\n${toml}`,
     error,
   }),
 );

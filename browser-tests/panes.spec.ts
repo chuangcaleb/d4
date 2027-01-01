@@ -22,13 +22,11 @@ import {
 
 const STARTER_TITLE = "Star Wars: A New Hope";
 const UNTITLED = `
-version: 1
-kind: timeline
-shape:
-  acts:
-    type: interval
-    entries:
-      one: { at: 0, label: Opening }
+version = 1
+kind = "timeline"
+[shape.acts]
+type = "interval"
+entries.one = { at = 0, label = "Opening" }
 `;
 
 test.beforeEach(async ({ page }) => {
@@ -266,7 +264,9 @@ test("More shows an Entry's whole text, and Less cuts it again", async ({ page }
 
 test("a long label leaves More on one line", async ({ page }) => {
   const label = "A very long label that goes on and on ".repeat(3).trim();
-  await source(page).fill(CROWDED.replace("tight: { at: 0 }", `tight: { at: 0, label: ${label} }`));
+  await source(page).fill(
+    CROWDED.replace("tight = { at = 0 }", `tight = { at = 0, label = "${label}" }`),
+  );
   await chooseView(page, "Diagram");
   const lines = await more(page, label).evaluate(
     (button) =>

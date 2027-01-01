@@ -1,17 +1,5 @@
 import { Ajv2020, type ErrorObject } from "ajv/dist/2020.js";
-import {
-  isAlias,
-  isMap,
-  isNode,
-  isPair,
-  isScalar,
-  LineCounter,
-  parseDocument,
-  stringify,
-  visit,
-  type Document,
-  type Node,
-} from "yaml";
+import { getStaticTOMLValue, ParseError, parseTOML, type AST } from "toml-eslint-parser";
 import schema from "./timeline.schema.json";
 
 interface EntryBase {
@@ -53,11 +41,8 @@ export interface SourceError extends Partial<SourceLocation> {
 export class TimelineError extends Error {
   override name = "TimelineError";
 
-  constructor(
-    readonly errors: SourceError[],
-    readonly hint?: string,
-  ) {
-    super([...errors.map(textWithLocation), ...(hint ? [hint] : [])].join("\n"));
+  constructor(readonly errors: SourceError[]) {
+    super(errors.map(textWithLocation).join("\n"));
   }
 }
 
@@ -82,7 +67,7 @@ interface TimelineFile {
   kind: "timeline";
   meta?: { title?: string };
   shape: Record<string, FileLane>;
-  data?: Record<string, string>;
+  data?: Record<string, Record<string, string>>;
 }
 
 const matchesSchema = new Ajv2020({
@@ -93,22 +78,22 @@ const matchesSchema = new Ajv2020({
 
 const NOT_BLANK = schema.$defs.label.pattern;
 
-const QUOTES_HINT = "If this is text, put it in quotes or use |-";
-
-const SECOND_DOCUMENT = "a second YAML document starts here, but a file holds only one timeline";
-
 /** Two resolved positions closer than this are the same position. */
 export const SAME_POSITION = 1e-9;
 
 /** Reads a timeline file, checks it, and resolves every position to a number. */
 export function readTimeline(source: string): Timeline {
-  const { file, errorAt } = parseYaml(source);
+  const { file, errorAt } = parseToml(source);
   if (!matchesSchema(file)) {
     throw new TimelineError(schemaErrors(matchesSchema.errors ?? [], errorAt));
   }
 
   const errors: SourceError[] = [];
-  const text = new Map(Object.entries(file.data ?? {}));
+  const text = new Map(
+    Object.entries(file.data ?? {}).flatMap(([laneKey, entries]) =>
+      Object.entries(entries).map(([key, value]) => [entryReference(laneKey, key), value] as const),
+    ),
+  );
   const intervals = new Map<string, Interval>();
   const intervalsInBrokenLanes = new Set<string>();
   const pointReferences = new Set<string>();
@@ -129,9 +114,12 @@ export function readTimeline(source: string): Timeline {
     }
   }
 
-  for (const reference of text.keys()) {
-    if (!intervals.has(reference) && !pointReferences.has(reference)) {
-      errors.push(errorAt(["data", reference], `no entry "${reference}" in shape`));
+  for (const [laneKey, entries] of Object.entries(file.data ?? {})) {
+    for (const key of Object.keys(entries)) {
+      const reference = entryReference(laneKey, key);
+      if (!intervals.has(reference) && !pointReferences.has(reference)) {
+        errors.push(errorAt(["data", laneKey, key], `no entry "${reference}" in shape`));
+      }
     }
   }
 
@@ -165,48 +153,21 @@ export function readTimeline(source: string): Timeline {
   return { title: file.meta?.title, lanes };
 }
 
-function parseYaml(source: string): { file: unknown; errorAt: ErrorAt } {
-  const lineCounter = new LineCounter();
-  const document = parseDocument(source, { lineCounter, schema: "core", prettyErrors: false });
-  const distinctErrors = new Map(
-    document.errors.map((error) => [`${error.pos[0]} ${error.message}`, error]),
-  );
-  if (distinctErrors.size > 0) {
-    throw new TimelineError(
-      [...distinctErrors.values()].map(({ code, message, pos }) => {
-        const { line, col } = lineCounter.linePos(pos[0]);
-        const text = code === "MULTIPLE_DOCS" ? SECOND_DOCUMENT : message;
-        return { text, line, column: col };
-      }),
-      QUOTES_HINT,
-    );
-  }
-
-  const locationOf = (key: unknown): SourceLocation | undefined => {
-    if (!isNode(key) || !key.range) return undefined;
-    const { line, col } = lineCounter.linePos(key.range[0]);
-    return { line, column: col };
-  };
-
-  const unsupported = unsupportedFeatureErrors(document, locationOf);
-  if (unsupported.length > 0) {
-    throw new TimelineError(unsupported, QUOTES_HINT);
-  }
+function parseToml(source: string): { file: unknown; errorAt: ErrorAt } {
+  const program = parseProgram(source);
+  const locations = new Map<string, SourceLocation>();
+  addKeyLocations(locations, program.body[0].body, []);
 
   const nearestKeyLocation = (path: string[]): SourceLocation | undefined => {
-    let nearestKey: unknown;
-    let node: unknown = document.contents;
-    for (const key of path) {
-      const pair = isMap(node) ? node.items.find((item) => keyName(item.key) === key) : undefined;
-      if (!pair) break;
-      nearestKey = pair.key;
-      node = pair.value;
+    for (let length = path.length; length > 0; length--) {
+      const location = locations.get(JSON.stringify(path.slice(0, length)));
+      if (location) return location;
     }
-    return locationOf(nearestKey);
+    return undefined;
   };
 
   return {
-    file: document.toJS(),
+    file: getStaticTOMLValue(program),
     errorAt: (path, description, childKey) => ({
       text: textAt(path, description),
       ...nearestKeyLocation(childKey === undefined ? path : [...path, childKey]),
@@ -214,40 +175,39 @@ function parseYaml(source: string): { file: unknown; errorAt: ErrorAt } {
   };
 }
 
-function unsupportedFeatureErrors(
-  document: Document.Parsed,
-  locationOf: (key: unknown) => SourceLocation | undefined,
-): SourceError[] {
-  const errors: SourceError[] = [];
-  visit(document, {
-    Node(_key, node, ancestors) {
-      const keys = ancestors.filter(isPair).map(({ key }) => key);
-      for (const feature of unsupportedFeatures(node, document)) {
-        errors.push({
-          text: textAt(keys.map(keyName), `${feature} is not supported`),
-          ...locationOf(keys.at(-1)),
-        });
-      }
-    },
-  });
-  return errors;
+function parseProgram(source: string): AST.TOMLProgram {
+  try {
+    return parseTOML(source);
+  } catch (error) {
+    if (!(error instanceof ParseError)) throw error;
+    const { message, lineNumber, column } = error;
+    throw new TimelineError([{ text: message, line: lineNumber, column: column + 1 }]);
+  }
 }
 
-function unsupportedFeatures(node: Node, document: Document.Parsed): string[] {
-  if (isAlias(node)) return [`alias "*${node.source}"`];
-  const features: string[] = [];
-  if (node.anchor) features.push(`anchor "&${node.anchor}"`);
-  if (node.tag) features.push(`tag "${document.directives.tagString(node.tag)}"`);
-  return features;
+/** A table can be mentioned many times, as in `acts.one` and `acts.two`: the first one counts. */
+function addKeyLocations(
+  locations: Map<string, SourceLocation>,
+  nodes: (AST.TOMLKeyValue | AST.TOMLTable)[],
+  parentPath: string[],
+) {
+  for (const node of nodes) {
+    const path = node.type === "TOMLTable" ? [] : [...parentPath];
+    for (const key of node.key.keys) {
+      path.push(key.type === "TOMLBare" ? key.name : key.value);
+      const id = JSON.stringify(path);
+      const { line, column } = key.loc.start;
+      if (!locations.has(id)) locations.set(id, { line, column: column + 1 });
+    }
+    if (node.type === "TOMLTable") addKeyLocations(locations, node.body, path);
+    else if (node.value.type === "TOMLInlineTable") {
+      addKeyLocations(locations, node.value.body, path);
+    }
+  }
 }
 
 function textAt(path: string[], description: string): string {
   return path.length > 0 ? `${path.join(".")}: ${description}` : description;
-}
-
-function keyName(key: unknown): string {
-  if (isScalar(key)) return String(key.value ?? "");
-  return stringify(key, { collectionStyle: "flow", verifyAliasOrder: false }).trim();
 }
 
 function readIntervals(
@@ -370,12 +330,10 @@ function pathFromJsonPointer(pointer: string): string[] {
 }
 
 function describe(error: ErrorObject): string {
-  const { keyword, params, message, propertyName, data, instancePath } = error;
-  if (data === null) return instancePath ? "is blank" : "file is empty";
+  const { keyword, params, message, propertyName } = error;
   if (propertyName !== undefined) {
-    const format = params.pattern?.includes("\\.") ? "lane.entry, each made of" : "made of";
     return (
-      `bad key "${propertyName}", must be ${format} ` +
+      `bad key "${propertyName}", must be made of ` +
       `letters (A to Z), digits and underscores, starting with a letter`
     );
   }

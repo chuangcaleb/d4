@@ -114,13 +114,33 @@ test("a new line in data lists the entries without text", async ({ page }) => {
   await expect(suggestion(page, "acts.one")).toBeHidden();
 });
 
-test("a list with little room stays clear of the pane's edge", async ({ page }) => {
-  await page.setViewportSize({ width: 360, height: 300 });
-  await source(page).fill("");
-  await source(page).press("Control+Space");
+for (const cursorAt of [0.1, 0.6, 0.9]) {
+  test(`the list stays in view from a line ${cursorAt * 100}% down a scrolled pane`, async ({
+    page,
+  }) => {
+    const points = Array.from({ length: 40 }, (_, index) => `beat_${index + 10}`);
+    const entries = points.map((key, index) => `      ${key}: { at: 0.${index + 10} }\n`).join("");
+    const texts = points.slice(0, 25).map((key) => `  m.${key}: Hi\n`);
+    const start = `shape:\n  m:\n    type: point\n    entries:\n${entries}data:\n`;
+    await source(page).fill(start + texts.join(""));
+    await source(page).evaluate(
+      (textarea: HTMLTextAreaElement, { offset, cursorAt }) => {
+        const scroller = textarea.closest(".prism-code-editor");
+        if (!scroller) throw new Error("The source doesn't scroll");
+        textarea.setSelectionRange(offset, offset);
+        const lineTop = textarea.value.slice(0, offset).split("\n").length * 20;
+        scroller.scrollTop = lineTop - scroller.clientHeight * cursorAt;
+      },
+      { offset: start.length + texts.slice(0, 10).join("").length - 1, cursorAt },
+    );
+    await page.keyboard.press("Enter");
+    await expect(suggestions(page)).toBeVisible();
 
-  const list = await suggestions(page).locator("..").boundingBox();
-  const pane = await sourcePane(page).boundingBox();
-  if (!list || !pane) throw new Error("The list or its pane is not shown");
-  expect(pane.y + pane.height - (list.y + list.height)).toBeGreaterThanOrEqual(4);
-});
+    const list = await suggestions(page).locator("..").boundingBox();
+    const pane = await sourcePane(page).boundingBox();
+    if (!list || !pane) throw new Error("The list or its pane is not shown");
+    expect(list.height).toBeGreaterThan(100);
+    expect(list.y - pane.y).toBeGreaterThanOrEqual(4);
+    expect(pane.y + pane.height - (list.y + list.height)).toBeGreaterThanOrEqual(4);
+  });
+}

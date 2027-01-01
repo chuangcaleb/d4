@@ -8,13 +8,10 @@
   overscroll-behavior: contain;
 }
 
-/* The widget fills the space up to the pane's edge, so this keeps the list off it. */
-.pce-ac-wrapper[class*="pce-ac-bottom"] {
-  padding-block-end: var(--d4-space-l);
-}
-
-.pce-ac-wrapper[class*="pce-ac-top"] {
-  padding-block-start: var(--d4-space-l);
+/* The widget's own limit, set inline, counts lines scrolled out of view as room. */
+.pce-ac-wrapper {
+  grid: "t" minmax(auto, max-content) / auto; /* no space kept for its unused details box */
+  max-block-size: calc(var(--autosuggest-room) - var(--d4-space-l)) !important;
 }
 
 /* The widget assumes rows are 1.4 times the list's font size when it first opens. */

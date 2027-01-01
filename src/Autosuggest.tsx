@@ -7,10 +7,13 @@ import {
   type CompletionSource,
 } from "prism-react-editor/autocomplete";
 import "prism-react-editor/autocomplete.css";
+import type { PrismEditor } from "prism-react-editor";
 import { usePrismEditor } from "prism-react-editor/extensions";
 import { useEffect } from "react";
 import "./autosuggest.css";
 import { suggest, type Suggestion } from "./suggestions";
+
+const ENOUGH_ROOM_PX = 160;
 
 const completeTimeline: CompletionSource = ({ pos, explicit }, { value }) => {
   const suggestions = suggest(value, pos, explicit);
@@ -56,7 +59,13 @@ const highlightOnly: CompletionFilter = (query, text) => [0, fuzzyFilter(query, 
 
 export function Autosuggest() {
   const [editor] = usePrismEditor();
-  useAutoComplete(editor, { filter: highlightOnly });
+  useAutoComplete(editor, {
+    filter: highlightOnly,
+    // The widget reads this each time it opens.
+    get preferAbove() {
+      return fitToVisibleRoom(editor);
+    },
+  });
 
   useEffect(() => {
     const { container, textarea, extensions } = editor;
@@ -95,6 +104,22 @@ export function Autosuggest() {
   }, [editor]);
 
   return null;
+}
+
+/** The widget counts lines scrolled out of view as room. Returns whether to open above. */
+function fitToVisibleRoom({ container, extensions, lines }: PrismEditor): boolean {
+  const cursor = extensions.cursor?.getPosition();
+  const text = lines?.[0];
+  if (!container || !cursor || !text) return false;
+  const pane = container.getBoundingClientRect();
+  // Smaller than the page while a phone's keyboard is open.
+  const { offsetTop = 0, height = innerHeight } = visualViewport ?? {};
+  const cursorTop = text.getBoundingClientRect().top + cursor.top;
+  const above = cursorTop - Math.max(pane.top, offsetTop);
+  const below = Math.min(pane.bottom, offsetTop + height) - cursorTop - cursor.height;
+  const opensAbove = below < ENOUGH_ROOM_PX && above > below;
+  container.style.setProperty("--autosuggest-room", `${opensAbove ? above : below}px`);
+  return opensAbove;
 }
 
 /** The widget leaves its list unnamed, keeps empty rows in it, and counts positions from 0. */

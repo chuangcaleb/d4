@@ -164,6 +164,11 @@ html:has(.app) {
 
 .behindExport {
   background: none;
+  background-image: repeating-linear-gradient(
+    135deg,
+    var(--d4-color-hatch) 0 var(--d4-line-size),
+    transparent var(--d4-line-size) var(--d4-hatch-gap)
+  );
 }
 
 /* On a phone the Export pane hides the Diagram pane, but drawing the file measures it. */

@@ -1,4 +1,5 @@
-/* The colours, fonts and sizes to restyle the editor with. Override them on :root. */
+/* The colours, fonts and sizes to restyle the editor with. Override them on :root.
+   An exported file ignores those overrides: it only has the values written here. */
 :root {
   color-scheme: light dark;
   --d4-color-page: light-dark(#bfcbcc, #1e2a2d);
@@ -15,6 +16,7 @@
   /* Over the page, too dark for red text: use ink. */
   --d4-color-hover: color-mix(in srgb, var(--d4-color-ink) 14%, transparent);
   --d4-color-current-line: color-mix(in srgb, var(--d4-color-ink) 4%, transparent);
+  --d4-color-hatch: color-mix(in srgb, var(--d4-color-ink) 10%, transparent);
   --d4-color-selection: color-mix(in srgb, var(--d4-color-accent) 35%, transparent);
   --d4-color-error: light-dark(#a3112b, #ff9ca8);
   --d4-color-dim: rgb(0 0 0 / 0.45); /* over the page behind a full-width popup */
@@ -26,7 +28,7 @@
   --d4-font-size-title: 1.5rem;
   --d4-font-size-display: clamp(2rem, 1rem + 4vw, 4rem);
   --d4-font-size-small: 0.875rem;
-  --d4-font-size-export: 0.875rem; /* the same on every device */
+  --d4-font-size-export: 0.875rem;
   --d4-font-size-diagram: var(--d4-font-size-export);
   --d4-font-size-source: 0.8125rem;
   --d4-font-size-suggestion-row: calc(
@@ -39,6 +41,7 @@
   --d4-space-xl: 1rem;
   --d4-line-size: 1px;
   --d4-line-size-strong: 2px;
+  --d4-hatch-gap: 7px;
   --d4-focus-size: 2px;
   --d4-control-size: 2rem;
   --d4-control-size-large: 3.25rem;

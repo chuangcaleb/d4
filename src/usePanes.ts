@@ -27,7 +27,6 @@ function useIsNarrowScreen() {
   );
 }
 
-/** Which Panes show: those of the chosen View, unless the Errors or Export pane is open. */
 export function usePanes(hasErrors: boolean) {
   const isNarrow = useIsNarrowScreen();
   const [chosenView, setChosenView] = useState<View["name"]>("Side by side");

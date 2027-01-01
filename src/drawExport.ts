@@ -6,8 +6,7 @@ import diagramCss from "./TimelineDiagram.module.css?inline";
 
 const SVG_NAMESPACE = "http://www.w3.org/2000/svg";
 const PNG_SCALE = 2;
-/** Not the author's own default text size, which would change the image's size. */
-const ROOT_FONT_SIZE = "16px";
+const FIXED_ROOT_FONT_SIZE = "16px";
 const FONT_URL = /url\(["']?([^"')]+\.woff2)["']?\)/g;
 
 export async function drawPng(sheet: HTMLElement): Promise<Blob> {
@@ -38,7 +37,7 @@ async function drawSvg(sheet: HTMLElement) {
   copy.style.height = `${height}px`;
 
   const svg = document.createElementNS(SVG_NAMESPACE, "svg");
-  svg.style.fontSize = ROOT_FONT_SIZE;
+  svg.style.fontSize = FIXED_ROOT_FONT_SIZE;
   svg.setAttribute("width", String(width));
   svg.setAttribute("height", String(height));
   svg.dataset["colorScheme"] = matchMedia("(prefers-color-scheme: dark)").matches
@@ -59,7 +58,7 @@ async function drawSvg(sheet: HTMLElement) {
 function measure(sheet: HTMLElement) {
   const root = document.documentElement;
   const authorsFontSize = root.style.fontSize;
-  root.style.fontSize = ROOT_FONT_SIZE;
+  root.style.fontSize = FIXED_ROOT_FONT_SIZE;
   // The layout size, which the zoom doesn't change.
   const layout = getComputedStyle(sheet);
   const width = Math.ceil(parseFloat(layout.width));

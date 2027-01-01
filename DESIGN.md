@@ -14,11 +14,13 @@ To see the components, run `pnpm dev` and open `/gallery.html`.
 Breaking one blocks merge. Changing one needs the maintainer's agreement first.
 
 - Accessibility: meet WCAG 2.2 AA.
-- Each colour has one job. The diagram's surface colour is its own. Source,
-  the Export pane, popups and the About Page's text share the paper colour. The
-  header, Errors pane, boxes about errors, the space around an Export's preview,
-  and inline code in the About Page's text use the page colour. Red is only for
-  errors.
+- Each colour has one job:
+  - Diagram surface: only the diagram.
+  - Paper: Source, the Export pane, popups and the About Page's text.
+  - Page: the header, Errors pane, boxes about errors, the space around an
+    Export's preview, and inline code in the About Page's text. Hatching marks
+    the space around a preview, and nothing else.
+  - Red: only errors.
 - Take design values from the variables in `src/design-system/variables.css`,
   in inline styles too. If none fits, add one there, or in the page's own
   `variables.css` if only that page needs it.

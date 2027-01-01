@@ -163,7 +163,7 @@ data:
       { text: "shape.acts.entries.crisis.at: must be < 1", line: 7, column: 17 },
       { text: "shape.turns.type: must be one of: interval, point", line: 9, column: 5 },
       { text: "shape.turns.entries: must not be empty", line: 10, column: 5 },
-      { text: "meta.title: must not be empty", line: 11, column: 9 },
+      { text: "meta.title: is blank", line: 11, column: 9 },
       { text: "data.acts.setup: must be string", line: 13, column: 3 },
       {
         text: 'data: bad key "acts", must be lane.entry, each made of ' + KEY_RULES,
@@ -177,9 +177,56 @@ line 6, column 23: shape.acts.entries.setup: unknown field "lable"
 line 7, column 17: shape.acts.entries.crisis.at: must be < 1
 line 9, column 5: shape.turns.type: must be one of: interval, point
 line 10, column 5: shape.turns.entries: must not be empty
-line 11, column 9: meta.title: must not be empty
+line 11, column 9: meta.title: is blank
 line 13, column 3: data.acts.setup: must be string
 line 14, column 3: data: bad key "acts", must be lane.entry, each made of ${KEY_RULES}`);
+  });
+
+  test("every wrong position and reference is reported, in file order", () => {
+    const error = errorFrom(`version: 1
+kind: timeline
+data:
+  acts.six: hi
+shape:
+  turns:
+    type: point
+    entries:
+      a: { at: 0.1 }
+      b: { at: 0.1 }
+      c: { at: { end: acts.ten } }
+  acts:
+    type: interval
+    entries:
+      one: { at: 0.2 }
+      two: { at: 0.5 }
+      three: { at: 0.4 }
+`);
+    expect(error.errors.map(({ line, text }) => `${line} ${text}`)).toEqual([
+      '4 data.acts.six: no entry "acts.six" in shape',
+      '10 shape.turns.entries.b.at: same position as "a"',
+      '11 shape.turns.entries.c.at.end: no interval "acts.ten" in shape',
+      "15 shape.acts.entries.one.at: first interval must start at 0",
+      '17 shape.acts.entries.three.at: must be greater than 0.5, where the interval before it ("two") starts',
+    ]);
+  });
+
+  test("points on a lane with an error are not also checked for sharing a position", () => {
+    const error = errorFrom(`version: 1
+kind: timeline
+shape:
+  acts:
+    type: interval
+    entries:
+      one: { at: 0 }
+      two: { at: 0.5 }
+      three: { at: 0.4 }
+  turns:
+    type: point
+    entries:
+      a: { at: 0 }
+      b: { at: { start: acts.one } }
+`);
+    expect(error.errors.map(({ line }) => line)).toEqual([9]);
   });
 
   test("a missing space after a colon is an unknown field", () => {
@@ -584,6 +631,16 @@ line 3, column 146: shape.turns.entries.a.at: unknown field "offset"`,
       "blank text",
       `version: 1\nkind: timeline\nshape: { ${ACTS} }\ndata:\n  acts.one:\n`,
       "line 5, column 3: data.acts.one: is blank",
+    ],
+    [
+      "label of only spaces",
+      file(interval("a: { at: 0, label: '  ' }")),
+      "line 3, column 57: shape.acts.entries.a.label: is blank",
+    ],
+    [
+      "second YAML document",
+      `${file(`{ ${ACTS} }`)}---\nversion: 1`,
+      `line 5, column 1: a second YAML document starts here, but a file holds only one timeline\n${HINT}`,
     ],
     [
       "blank type",

@@ -38,6 +38,10 @@ A place on the **Timeline** between 0 and 1, given either as a number or as a **
 A **Position** given as the exact start, center or end of an **Interval**.
 _Avoid_: Before, after, symbolic position
 
+**Reference**:
+The `lane.entry` name by which **Data** or a **Relative Position** names an **Entry**.
+_Avoid_: Path, ID, link
+
 **Data**:
 One story's text for the **Entries** of a **Shape**. It is unordered, and an entry may be omitted.
 _Avoid_: Content, body

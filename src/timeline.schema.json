@@ -8,22 +8,22 @@
     "version": { "const": 1, "description": "Version of the file format" },
     "kind": { "const": "timeline", "description": "Kind of diagram" },
     "meta": {
-      "description": "About the whole timeline",
+      "description": "Information about this diagram",
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "title": { "$ref": "#/$defs/label", "description": "Shown above the timeline" }
+        "title": { "$ref": "#/$defs/label", "description": "Heading above the diagram" }
       }
     },
     "shape": {
-      "description": "The lanes, for any story",
+      "description": "Pattern outline of your story structure",
       "type": "object",
       "minProperties": 1,
       "propertyNames": { "$ref": "#/$defs/key" },
       "additionalProperties": { "$ref": "#/$defs/lane" }
     },
     "data": {
-      "description": "Your story's text",
+      "description": "Content of the story",
       "type": "object",
       "propertyNames": { "$ref": "#/$defs/entryReference" },
       "additionalProperties": { "type": "string" }
@@ -41,7 +41,7 @@
       "required": ["type", "entries"],
       "additionalProperties": false,
       "properties": {
-        "type": { "enum": ["interval", "point"], "description": "What the lane holds" },
+        "type": { "enum": ["interval", "point"], "description": "Lane variant" },
         "label": { "$ref": "#/$defs/label", "description": "Name shown above the lane" },
         "entries": {
           "description": "The lane's intervals or points",

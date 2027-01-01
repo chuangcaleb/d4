@@ -8,6 +8,9 @@ test, review, open the PR and close the issues.
 
 Before changing the web editor's look, layout or labels, read `DESIGN.md`.
 
+Before updating a dependency, or fixing a Dependabot PR or security alert, read
+`docs/agents/updating-dependencies.md`.
+
 ## Agent skills
 
 ### Issue tracker

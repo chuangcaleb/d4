@@ -16,7 +16,8 @@ Breaking one blocks merge. Changing one needs the maintainer's agreement first.
 - Accessibility: meet WCAG 2.2 AA.
 - Each colour has one job. The diagram's surface colour is its own. Source,
   popups and the About Page's text share the paper colour. The header, Errors
-  pane, and boxes about errors use the page colour. Red is only for errors.
+  pane, boxes about errors, and inline code in the About Page's text use the
+  page colour. Red is only for errors.
 - Take design values from the variables in `src/design-system/variables.css`,
   in inline styles too. If none fits, add one there, or in the page's own
   `variables.css` if only that page needs it.

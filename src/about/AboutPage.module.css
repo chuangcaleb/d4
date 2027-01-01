@@ -140,9 +140,13 @@ body:has(.about) {
   color: var(--d4-color-muted);
 }
 
+/* Set in the body's font, so it reads as part of the sentence. The sheet of page colour marks it. */
 .readme code {
-  font-family: var(--d4-font-source);
-  font-size: var(--d4-font-size-source);
+  padding-inline: var(--d4-space-xs);
+  background: var(--d4-color-page);
+  font: inherit;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
 }
 
 .readme a {

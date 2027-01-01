@@ -66,9 +66,10 @@ export function App() {
   const [exportView, setExportView] = useState<ExportView>();
   const isExporting = exportView !== undefined;
 
-  const diagramZoom = useState(false);
-  const previewZoom = useState(true);
-  const [isFit, setIsFit] = isExporting ? previewZoom : diagramZoom;
+  const [isDiagramFit, setIsDiagramFit] = useState(false);
+  const [isExportFit, setIsExportFit] = useState(true);
+  const isFit = isExporting ? isExportFit : isDiagramFit;
+  const setIsFit = isExporting ? setIsExportFit : setIsDiagramFit;
   const zoom = isFit ? "Fit" : "Actual";
 
   const { errors } = parsed;
@@ -111,10 +112,9 @@ export function App() {
   };
 
   const openExport = () => {
-    const [, setIsPreviewFit] = previewZoom;
     flushSync(() => {
       setExportView("Export");
-      setIsPreviewFit(true);
+      setIsExportFit(true);
     });
     exportPane.current?.focus();
   };
@@ -157,16 +157,16 @@ export function App() {
   return (
     <div className={styles.app} style={{ "--pane-count": panes.length }}>
       <header className={styles.header}>
-        {isExporting ? (
-          <Button onClick={closeExport}>Close export</Button>
-        ) : (
+        {isExporting && <Button onClick={closeExport}>Close export</Button>}
+        {/* Unmounting a menu as it closes makes Base UI focus an unrelated control. */}
+        <div hidden={isExporting}>
           <FileMenu
             buttonRef={fileButton}
             onLoad={load}
             onSaveAs={() => void save()}
             onExport={parsed.timeline && openExport}
           />
-        )}
+        </div>
         <h1 className={styles.title}>{parsed.timeline?.title || "Untitled timeline"}</h1>
         <div className={styles.controls}>
           {errors.length > 0 && !isExporting && (
@@ -215,19 +215,20 @@ export function App() {
           onSave={() => void save()}
         />
       </section>
-      {shows("export") && (
+      {isExporting && (
         <section
           ref={exportPane}
           aria-label="Export"
           tabIndex={-1}
           className={`${styles.pane} ${styles.export}`}
+          hidden={!shows("export")}
         >
           {lastValidNotice}
           <ExportForm title={parsed.timeline?.title} draw={draw} />
         </section>
       )}
       <div
-        className={`${styles.pane} ${styles.diagram} ${isExporting ? styles.preview : ""}`}
+        className={`${styles.pane} ${styles.diagram} ${isExporting ? styles.behindExport : ""}`}
         hidden={!shows("diagram")}
       >
         {parsed.timeline ? (

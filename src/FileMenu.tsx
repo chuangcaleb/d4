@@ -6,7 +6,6 @@ interface FileMenuProps {
   /** Receives the source of an opened file or a chosen Template. */
   onLoad: (source: string) => void;
   onSaveAs: () => void;
-  /** Absent when there is no valid Diagram to export. */
   onExport: (() => void) | undefined;
   buttonRef: RefObject<HTMLButtonElement | null>;
 }

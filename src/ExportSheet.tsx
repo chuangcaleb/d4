@@ -13,7 +13,6 @@ interface ExportSheetProps {
   timeline: Timeline;
 }
 
-/** Everything that an Export shows. */
 export function ExportSheet({ ref, timeline }: ExportSheetProps) {
   return (
     <div ref={ref} className={styles.sheet} style={SAME_ON_EVERY_DEVICE}>

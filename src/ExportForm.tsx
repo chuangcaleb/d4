@@ -13,10 +13,11 @@ interface ExportFormProps {
 }
 
 export function ExportForm({ title, draw }: ExportFormProps) {
-  const [name, setName] = useState(() => fileStem(title));
+  const [typedName, setTypedName] = useState<string>();
+  const name = typedName ?? fileStem(title);
 
   const save = async () => {
-    if (hasNativeSaveDialog()) await saveWithNativeDialog(fileStem(title), PNG, draw);
+    if (hasNativeSaveDialog()) await saveWithNativeDialog(name, PNG, draw);
     else download(name, PNG, await draw());
   };
 
@@ -33,7 +34,7 @@ export function ExportForm({ title, draw }: ExportFormProps) {
           label="File name"
           suffix={PNG.extension}
           value={name}
-          onChange={({ target }) => setName(target.value)}
+          onChange={({ target }) => setTypedName(target.value)}
           required
         />
       )}

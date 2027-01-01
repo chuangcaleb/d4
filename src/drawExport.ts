@@ -22,7 +22,6 @@ export async function drawPng(sheet: HTMLElement): Promise<Blob> {
 }
 
 async function drawSvg(sheet: HTMLElement) {
-  const styles = await embedFonts(await pageStyles());
   await document.fonts.ready;
 
   // The layout size, which the zoom doesn't change.
@@ -40,7 +39,7 @@ async function drawSvg(sheet: HTMLElement) {
     ? "dark"
     : "light";
   const style = document.createElementNS(SVG_NAMESPACE, "style");
-  style.textContent = styles;
+  style.textContent = await embedFonts(await pageStyles());
   const html = document.createElementNS(SVG_NAMESPACE, "foreignObject");
   html.setAttribute("width", "100%");
   html.setAttribute("height", "100%");
@@ -76,7 +75,8 @@ async function dataUrl(url: string) {
 }
 
 async function fetchOk(url: string) {
-  const response = await fetch(url);
+  // A deploy deletes the files of pages that are still open.
+  const response = await fetch(url, { cache: "force-cache" });
   if (!response.ok) throw new Error(`${url} answered ${response.status}`);
   return response;
 }

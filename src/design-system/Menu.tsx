@@ -23,13 +23,7 @@ export function Menu({ label, buttonRef, children, ...rootProps }: MenuProps) {
       </Base.Trigger>
       <Base.Portal>
         <Base.Positioner className={popup.positioner} align="start" collisionPadding={0}>
-          <Base.Popup
-            className={popup.popup}
-            // When an action removes the button, Base UI would focus an unrelated control.
-            finalFocus={() => buttonRef?.current !== null}
-          >
-            {children}
-          </Base.Popup>
+          <Base.Popup className={popup.popup}>{children}</Base.Popup>
         </Base.Positioner>
       </Base.Portal>
     </Base.Root>

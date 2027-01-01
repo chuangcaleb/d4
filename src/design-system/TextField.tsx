@@ -6,7 +6,6 @@ import styles from "./TextField.module.css";
 
 interface TextFieldProps extends Omit<ComponentProps<"input">, "className" | "id"> {
   label: string;
-  /** Fixed text after the field, such as a unit. */
   suffix: string;
 }
 

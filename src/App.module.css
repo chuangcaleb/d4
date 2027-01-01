@@ -37,18 +37,20 @@ html:has(.app) {
   margin-inline-start: auto;
 }
 
+.errors,
+.export {
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
 .export {
   align-items: start;
   gap: var(--d4-space-xl);
   padding: var(--d4-space-xl);
-  overflow: auto;
-  overscroll-behavior: contain;
   background: var(--d4-color-paper);
 }
 
 .errors {
-  overflow: auto;
-  overscroll-behavior: contain;
   background: var(--d4-color-page);
 }
 
@@ -110,6 +112,10 @@ html:has(.app) {
     var(--d4-popup-shadow);
 }
 
+.export .notice {
+  box-shadow: 0 0 0 var(--d4-line-size) var(--d4-color-error);
+}
+
 .notice {
   padding: var(--d4-space-m) var(--d4-space-l);
   background: var(--d4-color-page);
@@ -144,12 +150,12 @@ html:has(.app) {
   background: var(--d4-color-surface-diagram);
 }
 
-.preview {
-  background: var(--d4-color-page);
+.behindExport {
+  background: none;
 }
 
-/* On a phone the Export pane hides the preview, which still needs its layout to be measured. */
-.preview[hidden] {
+/* On a phone the Export pane hides the Diagram pane, but drawing the file measures it. */
+.behindExport[hidden] {
   display: flex;
   position: absolute;
   inset: 0;

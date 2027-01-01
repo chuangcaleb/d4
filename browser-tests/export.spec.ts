@@ -7,6 +7,7 @@ import {
   closeExport,
   credit,
   CROWDED,
+  diagramPane,
   entry,
   errorCount,
   errorNotice,
@@ -18,10 +19,12 @@ import {
   fixErrors,
   headerTitle,
   isNarrow,
+  loadTemplate,
   menuItem,
   more,
   openFile,
   pressUndo,
+  roundedBox,
   source,
   startExport,
   title,
@@ -32,7 +35,7 @@ import {
 
 const MARGIN = 24;
 const PNG_SCALE = 2;
-const STORY_CIRCLE_LINES = 9;
+const STORY_CIRCLE = { width: 1540, lines: 9 };
 
 /** Chromium's own dialog can't be driven, so most tests take the download other browsers get. */
 const withoutNativeDialog = (page: Page) =>
@@ -92,6 +95,7 @@ for (const colorScheme of ["light", "dark"] as const) {
         };
         const rows = Array.from({ length: height }, (_, y) => isLine(y));
         return {
+          width,
           corners: [data.subarray(0, 4), data.subarray(-4)].map((pixel) => Array.from(pixel)),
           lines: rows.filter((row, y) => row && !rows[y - 1]).length,
         };
@@ -99,7 +103,7 @@ for (const colorScheme of ["light", "dark"] as const) {
       { sheet, line },
     );
     const opaqueSheet = [...sheet, 255];
-    expect(found).toEqual({ corners: [opaqueSheet, opaqueSheet], lines: STORY_CIRCLE_LINES });
+    expect(found).toEqual({ corners: [opaqueSheet, opaqueSheet], ...STORY_CIRCLE });
   });
 }
 
@@ -162,8 +166,8 @@ test("a phone and a desktop give the same image size", async ({ page, browser, b
 
   const sizes = [];
   for (const device of [page, phone]) {
-    await source(device).fill(CROWDED_IN_TWO_ALPHABETS);
-    await expect(headerTitle(device)).toHaveText("Łódź");
+    await loadTemplate(device, "Save the Cat");
+    await expect(headerTitle(device)).toHaveText(/Save the Cat/);
     await startExport(device);
     sizes.push((await downloadExport(device)).size);
   }
@@ -208,13 +212,14 @@ test("a phone's View list switches between Export and Diagram", async ({ page })
   `);
   await page.keyboard.press("Escape");
 
+  await fileNameField(page).fill("my-story");
   await chooseExportView(page, "Diagram");
   await expect(exportPane(page)).toBeHidden();
   await expect(title(page)).toBeVisible();
   await expect(closeExport(page)).toBeVisible();
 
   await chooseExportView(page, "Export");
-  await expect(exportPane(page)).toBeVisible();
+  await expect(fileNameField(page)).toHaveValue("my-story");
   await expect(title(page)).toBeHidden();
 });
 
@@ -237,7 +242,10 @@ test("the preview opens at Fit, and marks cut text without More", async ({ page 
   if (isNarrow(page)) await chooseExportView(page, "Diagram");
 
   await expect(more(page, "Tight")).toHaveCount(0);
-  await expect(entry(page, "Tight").locator("..")).toHaveText(/Tight …/, { useInnerText: true });
+  const label = await roundedBox(entry(page, "Tight"));
+  const ellipsis = await roundedBox(diagramPane(page).getByText("…", { exact: true }));
+  expect(ellipsis.top).toBe(label.top);
+  expect(ellipsis.left).toBeGreaterThanOrEqual(label.right);
   await expect(credit(page)).toBeInViewport({ ratio: 0.99 });
   await zoomButton(page, "Fit").click();
   await expect(zoomButton(page, "Actual")).toBeVisible();

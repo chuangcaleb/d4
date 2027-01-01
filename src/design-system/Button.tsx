@@ -10,7 +10,6 @@ export function Button({ className, ...props }: ComponentProps<"button">) {
   );
 }
 
-/** A pane's main action. */
 export function PrimaryButton(props: Omit<ComponentProps<"button">, "className">) {
   return <button type="button" {...props} className={`${styles.button} ${styles.primary}`} />;
 }

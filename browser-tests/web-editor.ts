@@ -94,7 +94,6 @@ async function chooseFromViewList(page: Page, name: string) {
 
 export const chooseView = (page: Page, view: View) => chooseFromViewList(page, view);
 
-/** What a phone's View list offers while exporting. */
 export const chooseExportView = (page: Page, view: "Export" | "Diagram") =>
   chooseFromViewList(page, view);
 

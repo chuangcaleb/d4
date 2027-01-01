@@ -1,3 +1,9 @@
+import baseCss from "./design-system/base.css?inline";
+import fontCss from "./design-system/font.css?inline";
+import variablesCss from "./design-system/variables.css?inline";
+import sheetCss from "./ExportSheet.module.css?inline";
+import diagramCss from "./TimelineDiagram.module.css?inline";
+
 const SVG_NAMESPACE = "http://www.w3.org/2000/svg";
 const PNG_SCALE = 2;
 /** Not the author's own default text size, which would change the image's size. */
@@ -39,7 +45,9 @@ async function drawSvg(sheet: HTMLElement) {
     ? "dark"
     : "light";
   const style = document.createElementNS(SVG_NAMESPACE, "style");
-  style.textContent = await embedFonts(await pageStyles());
+  style.textContent = [baseCss, variablesCss, await embedFonts(fontCss), diagramCss, sheetCss].join(
+    "\n",
+  );
   const html = document.createElementNS(SVG_NAMESPACE, "foreignObject");
   html.setAttribute("width", "100%");
   html.setAttribute("height", "100%");
@@ -60,35 +68,18 @@ function measure(sheet: HTMLElement) {
   return { width, height };
 }
 
-/** The stylesheets' own text: `cssText` loses a `border` that uses a variable. */
-async function pageStyles() {
-  const sheets = [...document.styleSheets].map(({ href, ownerNode }) =>
-    href ? fetchOk(href).then((response) => response.text()) : (ownerNode?.textContent ?? ""),
-  );
-  return (await Promise.all(sheets)).join("\n");
-}
-
 async function embedFonts(css: string) {
-  const urls = new Set([...css.matchAll(FONT_URL)].map(([, url = ""]) => url));
-  const fonts = new Map(
-    await Promise.all([...urls].map(async (url) => [url, await dataUrl(url)] as const)),
-  );
-  return css.replaceAll(FONT_URL, (_, url: string) => `url("${fonts.get(url)}")`);
+  const urls = [...css.matchAll(FONT_URL)].map(([, url = ""]) => url);
+  const fonts = await Promise.all(urls.map(dataUrl));
+  return urls.reduce((text, url, index) => text.replace(url, fonts[index] ?? ""), css);
 }
 
 async function dataUrl(url: string) {
-  const file = await (await fetchOk(url)).blob();
+  const file = await (await fetch(url)).blob();
   return new Promise<string>((resolve, reject) => {
     const reader = new FileReader();
     reader.addEventListener("load", () => resolve(String(reader.result)));
     reader.addEventListener("error", () => reject(reader.error));
     reader.readAsDataURL(file);
   });
-}
-
-async function fetchOk(url: string) {
-  // A deploy deletes the files of pages that are still open.
-  const response = await fetch(url, { cache: "force-cache" });
-  if (!response.ok) throw new Error(`${url} answered ${response.status}`);
-  return response;
 }

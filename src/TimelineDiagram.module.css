@@ -124,16 +124,16 @@
 }
 
 .withoutMore .more,
-.diagram:not(.withoutMore) .allCut {
+.diagram:not(.withoutMore) .fullyCollapsed {
   display: none;
 }
 
 /* Takes no space, so it can't push a long Label onto another line. */
-.allCut {
+.fullyCollapsed {
   position: absolute;
 }
 
-.notCut:not([open]) {
+.notCollapsible:not([open]) {
   visibility: hidden;
 }
 
@@ -159,7 +159,7 @@
   font-style: italic;
 }
 
-.entry:not(:has([open])) > .cut {
+.entry:not(:has([open])) > .collapsed {
   display: -webkit-box;
   overflow: hidden;
   -webkit-box-orient: vertical;

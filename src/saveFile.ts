@@ -17,11 +17,10 @@ const REVOKE_DELAY_MS = 60_000;
 
 export const hasNativeSaveDialog = () => window.showSaveFilePicker !== undefined;
 
-/** Asks for the contents only once the author confirms. Returns false if they cancel. */
 export async function saveWithNativeDialog(
   stem: string,
   { description, mimeType, extension }: FileType,
-  contents: () => string | Promise<Blob>,
+  getContentsOnceConfirmed: () => string | Promise<Blob>,
 ): Promise<boolean> {
   const handle = await window
     .showSaveFilePicker?.({
@@ -33,7 +32,7 @@ export async function saveWithNativeDialog(
       throw error;
     });
   if (!handle) return false;
-  const data = await contents();
+  const data = await getContentsOnceConfirmed();
   const file = await handle.createWritable();
   await file.write(data);
   await file.close();

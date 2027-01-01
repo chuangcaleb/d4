@@ -221,20 +221,21 @@ test("text still fits when the font arrives late", async ({ page }) => {
   await expect.poll(() => textFitProblems(page)).toEqual([]);
 });
 
-test("More shows an Entry's whole text, and Less cuts it again", async ({ page }) => {
+test("More shows an Entry's whole text, and Less collapses it again", async ({ page }) => {
   await source(page).fill(CROWDED);
   await chooseView(page, "Diagram");
   await expect(more(page, "Tight")).toBeVisible();
   const text = entry(page, "Tight").locator("xpath=../following-sibling::p");
-  const cutBy = () => text.evaluate((element) => element.scrollHeight - element.clientHeight);
-  expect(await cutBy()).toBeGreaterThan(1);
+  const hiddenHeight = () =>
+    text.evaluate((element) => element.scrollHeight - element.clientHeight);
+  expect(await hiddenHeight()).toBeGreaterThan(1);
 
   await more(page, "Tight").click();
   await expect(less(page, "Tight")).toBeVisible();
-  expect(await cutBy()).toBeLessThanOrEqual(1);
+  expect(await hiddenHeight()).toBeLessThanOrEqual(1);
 
   await less(page, "Tight").click();
-  expect(await cutBy()).toBeGreaterThan(1);
+  expect(await hiddenHeight()).toBeGreaterThan(1);
 });
 
 test("More and Less work from the keyboard, with names that include the Label", async ({

@@ -193,9 +193,9 @@ export const textFitProblems = (page: Page) =>
         const texts = [...item.querySelectorAll("p")];
         for (const text of texts) {
           const control = text.parentElement?.querySelector("summary");
-          const isCut = text.scrollHeight > text.clientHeight + 1;
-          if (isCut && control?.checkVisibility({ visibilityProperty: true }) !== true) {
-            problems.push(`cut without More: ${text.textContent}`);
+          const isCollapsed = text.scrollHeight > text.clientHeight + 1;
+          if (isCollapsed && control?.checkVisibility({ visibilityProperty: true }) !== true) {
+            problems.push(`collapsed without More: ${text.textContent}`);
           }
         }
         const last = texts.at(-1)?.getBoundingClientRect().bottom ?? 0;

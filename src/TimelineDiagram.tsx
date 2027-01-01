@@ -152,7 +152,7 @@ function VisibleBlock({
   gridRow: string;
 }) {
   const availableSpace = useRef<HTMLLIElement>(null);
-  const [fit, setFit] = useState<{ lines: number; isCut: boolean }[]>([]);
+  const [fit, setFit] = useState<{ lines: number; isCollapsible: boolean }[]>([]);
   const blockName = useId();
 
   useLayoutEffect(() => {
@@ -176,7 +176,7 @@ function VisibleBlock({
             key={entry.key}
             entry={entry}
             maxLines={fit[index]?.lines}
-            isCut={Boolean(entry.text) && fit[index]?.isCut}
+            isCollapsible={Boolean(entry.text) && fit[index]?.isCollapsible}
             blockName={blockName}
           />
         ))}
@@ -187,7 +187,7 @@ function VisibleBlock({
 
 const heightBeforeScaling = (element: HTMLElement) => parseFloat(getComputedStyle(element).height);
 
-function fitText(space: HTMLElement): { lines: number; isCut: boolean }[] {
+function fitText(space: HTMLElement): { lines: number; isCollapsible: boolean }[] {
   let room = space.clientHeight;
   let lineHeight = 1;
   const needed = [...space.querySelectorAll<HTMLElement>(`.${styles.entry}`)].map((entry) => {
@@ -200,28 +200,29 @@ function fitText(space: HTMLElement): { lines: number; isCut: boolean }[] {
   const available = Math.floor(room / lineHeight + ROUNDING_TOLERANCE_LINES);
   return shareLines(available, needed).map((lines, index) => ({
     lines,
-    isCut: lines < (needed[index] ?? 0),
+    isCollapsible: lines < (needed[index] ?? 0),
   }));
 }
 
 function EntryText({
   entry,
   maxLines,
-  isCut = false,
+  isCollapsible = false,
   blockName,
 }: {
   entry: Entry;
   maxLines: number | undefined;
-  isCut?: boolean | undefined;
+  isCollapsible?: boolean | undefined;
   blockName?: string;
 }) {
   return (
     <div className={styles.entry}>
       <div className={styles.heading}>
-        <h4>{entry.label}</h4> {isCut && maxLines === 0 && <span className={styles.allCut}>…</span>}
+        <h4>{entry.label}</h4>{" "}
+        {isCollapsible && maxLines === 0 && <span className={styles.fullyCollapsed}>…</span>}
         <details
           name={blockName}
-          className={isCut ? styles.more : `${styles.more} ${styles.notCut}`}
+          className={isCollapsible ? styles.more : `${styles.more} ${styles.notCollapsible}`}
         >
           <LinkSummary
             onKeyDown={(event) => {
@@ -242,7 +243,7 @@ function EntryText({
         className={[
           styles.text,
           entry.text ? "" : styles.noText,
-          maxLines === undefined ? "" : styles.cut,
+          maxLines === undefined ? "" : styles.collapsed,
         ].join(" ")}
         style={{ "--max-lines": maxLines }}
       >

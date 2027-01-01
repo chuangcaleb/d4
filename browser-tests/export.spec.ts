@@ -281,7 +281,7 @@ test("choosing any View on a wide screen leaves export", async ({ page }) => {
   ]);
 });
 
-test("the preview opens at Fit, and marks cut text without More", async ({ page }) => {
+test("the preview opens at Fit, and marks collapsed text without More", async ({ page }) => {
   await source(page).fill(CROWDED.replace("at = 0.1 }", "at = 0.01 }"));
   await chooseView(page, "Diagram");
   await expect(more(page, "Tight")).toBeVisible();
@@ -373,7 +373,9 @@ test.describe("with a native save dialog", () => {
     }).toPass({ timeout: 5000 });
   });
 
-  test("cancelling draws nothing, shows no error and stays in export", async ({ page }) => {
+  test("cancelling doesn't draw or show an error, and the Export pane stays open", async ({
+    page,
+  }) => {
     const errors: Error[] = [];
     page.on("pageerror", (error) => errors.push(error));
     page.once("dialog", (dialog) => void dialog.dismiss());

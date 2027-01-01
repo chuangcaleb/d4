@@ -401,7 +401,7 @@ test.describe("with a native save dialog", () => {
   });
 });
 
-/** No test can drive the print dialog, so this only records each asking. */
+/** Stands in for the print dialog, which no test can drive: counts each call and keeps the title. */
 const recordPrinting = (page: Page) =>
   page.evaluate(() => {
     window.print = () => {

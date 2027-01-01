@@ -9,26 +9,24 @@ export interface SourceLocation {
 
 export interface ParsedToml {
   table: TomlTable;
-  /** Where each key is first written, by its path as JSON. */
-  locations: Map<string, SourceLocation>;
+  firstLocations: Map<string, SourceLocation>;
 }
 
 export function parseToml(source: string): ParsedToml {
   const table = emptyTable();
-  const locations = new Map<string, SourceLocation>();
-  fillTable(table, parseTOML(source).body[0].body, [], locations);
-  return { table, locations };
+  const firstLocations = new Map<string, SourceLocation>();
+  fillTable(table, parseTOML(source).body[0].body, [], firstLocations);
+  return { table, firstLocations };
 }
 
-/** Leaves out the lines that stop the parser. */
-export function parseBrokenToml(source: string): TomlTable {
+export function parseWithoutBrokenLines(source: string): TomlTable {
   const whole = tryParse(source);
   if (!(whole instanceof ParseError)) return whole;
 
   const lines = source
     .split("\n")
     .map((line) => (tryParse(line) instanceof ParseError ? "" : line));
-  // What is left can only clash with a line above it.
+  // Lines that parse alone can still repeat a key.
   for (;;) {
     const result = tryParse(lines.join("\n"));
     if (!(result instanceof ParseError)) return result;
@@ -61,28 +59,30 @@ function fillTable(
   table: TomlTable,
   nodes: (AST.TOMLKeyValue | AST.TOMLTable)[],
   tablePath: string[],
-  locations: Map<string, SourceLocation>,
+  firstLocations: Map<string, SourceLocation>,
 ) {
   for (const node of nodes) {
     const path = [...tablePath];
     for (const key of node.key.keys) {
       path.push(key.type === "TOMLBare" ? key.name : key.value);
-      // The first mention of a table is its location.
       const id = JSON.stringify(path);
       const { line, column } = key.loc.start;
-      if (!locations.has(id)) locations.set(id, { line, column: column + 1 });
+      if (!firstLocations.has(id)) firstLocations.set(id, { line, column: column + 1 });
     }
     if (node.type === "TOMLTable") {
-      fillTable(tableAt(table, node.resolvedKey), node.body, path, locations);
+      fillTable(getOrCreateTable(table, node.resolvedKey), node.body, path, firstLocations);
     } else {
       const parentKeys = path.slice(tablePath.length, -1);
-      tableAt(table, parentKeys)[path.at(-1) ?? ""] = readValue(node.value, path, locations);
+      getOrCreateTable(table, parentKeys)[path.at(-1) ?? ""] = readValue(
+        node.value,
+        path,
+        firstLocations,
+      );
     }
   }
 }
 
-/** Creates the tables along the path that don't exist yet. A number is an index in a list. */
-function tableAt(table: TomlTable, path: (string | number)[]): TomlTable {
+function getOrCreateTable(table: TomlTable, path: (string | number)[]): TomlTable {
   let current = table;
   for (const [index, key] of path.entries()) {
     if (typeof path[index + 1] === "number") {
@@ -102,12 +102,12 @@ function tableAt(table: TomlTable, path: (string | number)[]): TomlTable {
 function readValue(
   node: AST.TOMLContentNode,
   path: string[],
-  locations: Map<string, SourceLocation>,
+  firstLocations: Map<string, SourceLocation>,
 ): TomlValue {
   if (node.type === "TOMLArray") return [];
   if (node.type === "TOMLInlineTable") {
     const table = emptyTable();
-    fillTable(table, node.body, path, locations);
+    fillTable(table, node.body, path, firstLocations);
     return table;
   }
   // The schema would accept a Date as a table.

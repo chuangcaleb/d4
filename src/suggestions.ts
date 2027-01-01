@@ -2,7 +2,7 @@ import { compileSchema } from "json-schema-library";
 import type { Completion, CompletionResult } from "prism-react-editor/autocomplete";
 import { entryReference, labelFromKey } from "./timeline";
 import schema from "./timeline.schema.json";
-import { parseBrokenToml } from "./toml";
+import { parseWithoutBrokenLines } from "./toml";
 
 interface WordInTable {
   from: number;
@@ -56,19 +56,16 @@ export function suggest(
   const lineStart = before.length;
   const [line = ""] = source.slice(lineStart).split("\n", 1);
 
-  // The parser stops at an unfinished line, so the cursor's line is read by itself.
   const word = findWord(before, line, cursor - lineStart);
   if (!word) return undefined;
-  const after = shortenTexts(source.slice(lineStart)).replace(/^.*/, "");
-  const file = parseBrokenToml(shortenTexts(before) + after);
+  const after = putLongTextsOnOneLine(source.slice(lineStart)).replace(/^.*/, "");
+  const file = parseWithoutBrokenLines(putLongTextsOnOneLine(before) + after);
 
-  const { text, tablePath } = word;
-  const isLineStart = source.slice(lineStart, cursor).trim() === "";
-  const isNewText = text === "" && tablePath[0] === "data";
-  if (isLineStart && !isNewText && !explicit) return undefined;
+  const isBeforeText = source.slice(lineStart, cursor).trim() === "" && line.trim() !== "";
+  if (isBeforeText && !explicit) return undefined;
 
   const options = optionsFor(word, file);
-  const isComplete = options.some(({ label, insert = label }) => insert === text);
+  const isComplete = options.some(({ label, insert = label }) => insert === word.text);
   if (options.length === 0 || (isComplete && !explicit)) return undefined;
   return { from: lineStart + word.from, to: lineStart + word.to, options };
 }
@@ -84,8 +81,7 @@ const TEXT_OR_COMMENT =
 const HEADER = /^[ \t]*\[([^#\n]*)\][ \t]*(?:#.*)?$/gm;
 const UNFINISHED_LINE = /^[^#]*[{,]\s*(?:#.*)?$/;
 
-/** Puts text over several lines on one line. */
-function shortenTexts(source: string): string {
+function putLongTextsOnOneLine(source: string): string {
   return source.replace(TEXT_OR_COMMENT, (match, ...groups) => {
     if (!/^("""|''')/.test(match)) return match;
     return groups.includes("") ? match.slice(3) : '""';
@@ -97,7 +93,7 @@ function findWord(before: string, line: string, column: number): Word | undefine
   const lineAbove = before.trimEnd().split("\n").at(-1) ?? "";
   if (isInText || UNFINISHED_LINE.test(lineAbove)) return undefined;
   if (line.trimStart().startsWith("[")) return headerWord(line, column);
-  const header = [...shortenTexts(before).matchAll(HEADER)].at(-1)?.[1] ?? "";
+  const header = [...putLongTextsOnOneLine(before).matchAll(HEADER)].at(-1)?.[1] ?? "";
   return lineWord(line, column, splitKey(header));
 }
 
@@ -110,7 +106,6 @@ function headerWord(line: string, column: number): HeaderWord | undefined {
   return { role: "header", from, to: to + end.length, text, tablePath: [] };
 }
 
-/** A `key = value`, which can hold others in a `{ }`. */
 interface Assignment {
   tablePath: string[];
   start: number;
@@ -136,13 +131,12 @@ function lineWord(line: string, column: number, tablePath: string[]): Word | und
   const keyEnd = Math.max(column, current.start + keyText.trimEnd().length);
   if (column < keyStart && keyStart < keyEnd) return undefined;
 
-  // Text is found by its entry's whole name or label, and a label can have dots.
-  const isData = current.tablePath[0] === "data";
-  const from = isData
+  const canBeLabel = current.tablePath[0] === "data";
+  const from = canBeLabel
     ? Math.min(keyStart, column)
     : Math.max(Math.min(keyStart, column), line.lastIndexOf(".", column - 1) + 1);
   const nextDot = line.slice(0, keyEnd).indexOf(".", column);
-  const to = isData || nextDot === -1 ? keyEnd : nextDot;
+  const to = canBeLabel || nextDot === -1 ? keyEnd : nextDot;
   const path = [...current.tablePath, ...splitKey(line.slice(current.start, from))];
   return {
     role: "key",
@@ -282,18 +276,17 @@ function headerOptions(file: unknown): Completion[] {
   );
 }
 
-/** Each lane has its own header, so `shape` can always have one more. */
 function headerOption(
   name: string,
   property: PropertySchema,
   file: unknown,
   opening: "[" | "",
 ): Completion[] {
-  const isShape = name === "shape";
-  if (!isShape && Object.hasOwn(asRecord(file), name)) return [];
-  const insert = `${opening}${name}${isShape ? ".]" : "]\n"}`;
+  const hasOneHeaderPerLane = name === "shape";
+  if (!hasOneHeaderPerLane && Object.hasOwn(asRecord(file), name)) return [];
+  const insert = `${opening}${name}${hasOneHeaderPerLane ? ".]" : "]\n"}`;
   // Chrome leaves the cursor before a new line at the end of inserted text, unless told.
-  const tabStops = [isShape ? insert.length - 1 : insert.length];
+  const tabStops = [hasOneHeaderPerLane ? insert.length - 1 : insert.length];
   return [{ ...fieldOption(name, property), insert, tabStops }];
 }
 

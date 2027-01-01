@@ -20,8 +20,7 @@ function suggestAt(sourceWithCursor: string, explicit = false) {
 const textsAt = (marked: string, explicit = false) =>
   suggestAt(marked, explicit)?.options.map(({ label }) => label);
 
-/** The source after accepting, with the cursor marked. */
-function accept(marked: string, text: string) {
+function acceptAndMarkCursor(marked: string, text: string) {
   const result = suggestAt(marked);
   const option = result?.options.find((candidate) => candidate.label === text);
   if (!result || !option) throw new Error(`"${text}" is not suggested`);
@@ -68,6 +67,10 @@ test.each([
   expect(textsAt(source, true)).toEqual(expected);
 });
 
+test("a new line suggests without being asked", () => {
+  expect(textsAt("[shape.acts]\n|\n")).toEqual(["type", "label", "entries"]);
+});
+
 test.each([
   ["an entry's key", `${DATA}acts.tw|`, "acts.two", `${DATA}acts.two = "|"`],
   [
@@ -107,14 +110,14 @@ test.each([
     `${LANE}entries.a = { at = { end = "|" } }`,
   ],
 ])("accepting completes %s", (_name, source, text, expected) => {
-  expect(accept(source, text)).toBe(expected);
+  expect(acceptAndMarkCursor(source, text)).toBe(expected);
 });
 
 test.each([
   ["a comment", `${DATA}# acts, a|\n`],
   ["an entry's text", `${DATA}acts.one = "Hello, a|"\n`],
   ["text over several lines", `${DATA}acts.one = """\na|`],
-  ["an empty line outside data", "[shape.acts]\n|"],
+  ["front of a line", "[shape.acts]\n|type"],
   ["front of another field", `${SHAPE}entries.end = { l| at = 0.9 }\n`],
   ["a table over several lines", `${SHAPE}entries.end = { # note\na|\n}`],
   ["a list", `${DATA}acts = [a|]\n`],

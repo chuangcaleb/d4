@@ -125,6 +125,7 @@ for (const cursorAt of [0.1, 0.6, 0.9]) {
     const texts = points.slice(0, 50).map((key) => `m.${key} = "Hi"\n`);
     const start = `[shape.m]\ntype = "point"\n${entries}[data]\n`;
     await source(page).fill(start + texts.join(""));
+    await expect(suggestions(page)).toBeVisible();
     await source(page).evaluate(
       (textarea: HTMLTextAreaElement, { offset, cursorAt }) => {
         const scroller = textarea.closest(".prism-code-editor");
@@ -135,6 +136,7 @@ for (const cursorAt of [0.1, 0.6, 0.9]) {
       },
       { offset: start.length + texts.slice(0, 10).join("").length - 1, cursorAt },
     );
+    await expect(suggestions(page)).toBeHidden();
     await page.keyboard.press("Enter");
     await expect(suggestions(page)).toBeVisible();
 

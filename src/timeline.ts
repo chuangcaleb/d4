@@ -146,12 +146,12 @@ export function readTimeline(source: string): Timeline {
 }
 
 function parseFile(source: string): { file: unknown; errorAt: ErrorAt } {
-  const { table, locations } = parseOrThrow(source);
+  const { table, firstLocations } = parseOrThrow(source);
   return {
     file: table,
     errorAt: (path, description, childKey) => ({
       text: path.length > 0 ? `${path.join(".")}: ${description}` : description,
-      ...locations.get(JSON.stringify(childKey === undefined ? path : [...path, childKey])),
+      ...firstLocations.get(JSON.stringify(childKey === undefined ? path : [...path, childKey])),
     }),
   };
 }

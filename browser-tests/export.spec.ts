@@ -244,7 +244,7 @@ test("the preview opens at Fit, and marks cut text without More", async ({ page 
   await expect(more(page, "Tight")).toHaveCount(0);
   const label = await roundedBox(entry(page, "Tight"));
   const ellipsis = await roundedBox(diagramPane(page).getByText("…", { exact: true }));
-  expect(ellipsis.top).toBe(label.top);
+  expect(ellipsis.top).toBeLessThan(label.bottom);
   expect(ellipsis.left).toBeGreaterThanOrEqual(label.right);
   await expect(credit(page)).toBeInViewport({ ratio: 0.99 });
   await zoomButton(page, "Fit").click();

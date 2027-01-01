@@ -1,0 +1,2 @@
+patchedDependencies:
+  prism-react-editor: patches/prism-react-editor.patch

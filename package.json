@@ -25,6 +25,7 @@
     "ajv": "^8.21.0",
     "json-schema-library": "^11.6.16",
     "lucide-react": "^1.97.0",
+    "lucide-static": "^1.98.0",
     "prism-react-editor": "^3.4.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

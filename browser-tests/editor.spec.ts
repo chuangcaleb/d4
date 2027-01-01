@@ -138,12 +138,12 @@ async function stubFilePicker(page: Page) {
   await page.reload();
 }
 
+/** Throws until the file is written, so read it with `toPass`. */
 const savedFile = (page: Page, name: string) =>
   page.evaluate(async (name) => {
     const directory = await navigator.storage.getDirectory();
-    const handle = await directory.getFileHandle(name).catch(() => undefined);
-    const file = await handle?.getFile();
-    return file?.text().catch(() => undefined); // it is being written again
+    const handle = await directory.getFileHandle(name);
+    return (await handle.getFile()).text();
   }, name);
 
 for (const [trigger, startSaveAs] of Object.entries(saveAsTriggers)) {
@@ -155,7 +155,9 @@ for (const [trigger, startSaveAs] of Object.entries(saveAsTriggers)) {
     // Only Chromium has a file picker; the others download.
     if (browserName === "chromium") {
       await startSaveAs(page);
-      await expect.poll(() => savedFile(page, "star-wars-a-new-hope-redux.yaml")).toBe(edited);
+      await expect(async () => {
+        expect(await savedFile(page, "star-wars-a-new-hope-redux.yaml")).toBe(edited);
+      }).toPass({ timeout: 5000 });
     } else {
       const download = page.waitForEvent("download");
       // Always name the file: WebKit does not fill in the prompt's default by itself.
@@ -202,7 +204,9 @@ test("a title with nothing usable in it, or no title, suggests timeline.yaml", a
     await source(page).fill(starter.replace(titleLine, replacement));
     if (browserName === "chromium") {
       await clickSaveAs(page);
-      await expect.poll(() => savedFile(page, "timeline.yaml")).toContain(replacement);
+      await expect(async () => {
+        expect(await savedFile(page, "timeline.yaml")).toContain(replacement);
+      }).toPass({ timeout: 5000 });
     } else {
       const asked = answerNextDialog(page, "dismiss");
       await clickSaveAs(page);

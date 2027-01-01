@@ -19,12 +19,12 @@ function suggestAt(sourceWithCursor: string, explicit = false) {
 }
 
 const textsAt = (marked: string, explicit = false) =>
-  suggestAt(marked, explicit)?.options.map(({ text }) => text);
+  suggestAt(marked, explicit)?.options.map(({ label }) => label);
 
 /** Tabs stay as they are. */
 function accept(marked: string, text: string) {
   const result = suggestAt(marked);
-  const option = result?.options.find((candidate) => candidate.text === text);
+  const option = result?.options.find((candidate) => candidate.label === text);
   if (!result || !option) throw new Error(`"${text}" is not suggested`);
   const source = marked.replace("|", "");
   return source.slice(0, result.from) + (option.insert ?? text) + source.slice(result.to);
@@ -32,8 +32,8 @@ function accept(marked: string, text: string) {
 
 test("data suggests the entries without text, in file order", () => {
   expect(suggestAt(`${SHAPE}data:\n  acts.one: Hi\n  a|\n`)?.options).toMatchObject([
-    { kind: "interval", text: "acts.two", detail: "The Ordeal" },
-    { kind: "point", text: "turns.midpoint", detail: "Midpoint" },
+    { icon: "interval", label: "acts.two", detail: "The Ordeal" },
+    { icon: "point", label: "turns.midpoint", detail: "Midpoint" },
   ]);
 });
 
@@ -74,6 +74,7 @@ test.each([
   ["a key and its colon", "acts.tw|", "acts.two: "],
   ["only the key when it has a colon", "ac|ts.won: Hi", "acts.two: Hi"],
   ["a key found by its label", "The Or|", "acts.two: "],
+  ["a whole label from its middle", "The| Ordeal: Hi", "acts.two: Hi"],
 ])("accepting replaces %s", (_name, line, expected) => {
   expect(accept(`${SHAPE}data:\n  ${line}`, "acts.two")).toBe(`${SHAPE}data:\n  ${expected}`);
 });
@@ -90,7 +91,7 @@ test.each([
   ["an entry's text", `${SHAPE}data:\n  acts.one: Hello, a|\n`],
   ["text over several lines", `${SHAPE}data:\n  acts.one: >-\n    a|`],
   ["an empty line outside data", "shape:\n  acts:\n    |"],
-  ["the middle of a label", `${SHAPE}data:\n  The| Ordeal: Hi\n`],
+  ["front of a map", `${SHAPE}      end: |{ at: 0.9 }\n`],
   ["a finished value", "shape:\n  acts:\n    type: point|\n"],
 ])("nothing is suggested in %s", (_name, source) => {
   expect(suggestAt(source)).toBeUndefined();

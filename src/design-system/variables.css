@@ -28,6 +28,9 @@
   --d4-font-size-small: 0.875rem;
   --d4-font-size-diagram: 0.875rem;
   --d4-font-size-source: 0.8125rem;
+  --d4-font-size-suggestion-row: calc(
+    var(--d4-control-size) / var(--d4-suggestion-row-height-in-em)
+  );
   --d4-space-xs: 0.25rem;
   --d4-space-s: 0.375rem;
   --d4-space-m: 0.5rem;
@@ -45,6 +48,8 @@
   --d4-lane-max: 42ch;
   --d4-dot-size: 0.625rem;
   --d4-popup-min-size: 13rem;
+  --d4-suggestions-max: 17rem;
+  --d4-suggestion-row-height-in-em: 1.4;
   --d4-popup-shadow: 0 0.375rem 1rem rgb(0 0 0 / 0.3);
   --d4-title-max: 32ch;
   --d4-error-popover-max: 40rem;

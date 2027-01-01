@@ -1,0 +1,80 @@
+@import "prism-react-editor/autocomplete.css" layer(prism-react-editor);
+
+.pce-ac-wrapper {
+  grid: "t" minmax(auto, max-content) / auto;
+}
+
+.pce-ac-tooltip {
+  max-block-size: min(var(--d4-suggestions-max), calc(var(--autosuggest-room) - var(--d4-space-l)));
+  font-size: var(--d4-font-size-ui);
+  background: var(--d4-color-surface-popup);
+  border: var(--d4-line-size) solid var(--d4-color-line);
+  border-radius: 0;
+  box-shadow: var(--d4-popup-shadow);
+  overscroll-behavior: contain;
+
+  ul {
+    margin: 0;
+    font-size: var(--d4-font-size-suggestion-row);
+  }
+}
+
+.pce-ac-row {
+  gap: var(--d4-space-m);
+  padding-inline: var(--d4-space-m);
+
+  > * {
+    font-size: var(--d4-font-size-source);
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      background: var(--d4-color-current-line);
+    }
+  }
+
+  /* The background alone fails WCAG AA. */
+  &[aria-selected] {
+    background: var(--d4-color-hover);
+    box-shadow: inset var(--d4-space-xs) 0 0 var(--d4-color-accent);
+  }
+}
+
+.pce-ac-label span {
+  font-weight: 700;
+}
+
+.pce-ac-details {
+  flex-shrink: 999;
+  min-inline-size: 0;
+  color: var(--d4-color-muted);
+  opacity: 1;
+
+  [aria-selected] > & {
+    color: var(--d4-color-ink-soft);
+  }
+}
+
+.pce-ac-icon {
+  flex: none;
+  inline-size: var(--d4-icon-size);
+  block-size: var(--d4-icon-size);
+  background: currentColor;
+  mask: var(--icon) center / contain no-repeat;
+}
+
+.pce-ac-icon-interval {
+  --icon: url("lucide-static/icons/move-vertical.svg");
+}
+
+.pce-ac-icon-point {
+  --icon: url("lucide-static/icons/circle-dot.svg");
+}
+
+.pce-ac-icon-field {
+  --icon: url("lucide-static/icons/tag.svg");
+}
+
+.pce-ac-icon-value {
+  --icon: url("lucide-static/icons/equal.svg");
+}

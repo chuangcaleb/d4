@@ -112,6 +112,8 @@ shape:
 
 Leave an entry out if you haven't written its text yet. A key with nothing after it is an error.
 
+A label or title can't be blank, even in quotes.
+
 Text, labels and the title must be text, so put quotes around one that is only a number: `label: "1977"`.
 
 Use `|-` for text over several lines, or text containing characters that YAML treats specially. A colon followed by a space, or a leading `&`, `*` or `!`, causes an error. A space followed by `#` starts a comment, which silently drops the rest of the line:
@@ -159,7 +161,7 @@ Errors are checked in three steps, and only the first step that finds any is sho
 
 1. Is the file valid YAML? You see every error.
 2. Does it have the right fields and values? You see every error.
-3. Do its positions and references fit together? You see the first error.
+3. Do its positions and references fit together? You see every error, except one that only follows from another: two points sharing a position isn't reported while an interval they refer to is in the wrong place.
 
 Text that YAML treats specially:
 

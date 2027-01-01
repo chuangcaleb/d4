@@ -61,8 +61,8 @@ export function suggest(
   const after = putLongTextsOnOneLine(source.slice(lineStart)).replace(/^.*/, "");
   const file = parseWithoutBrokenLines(putLongTextsOnOneLine(before) + after);
 
-  const isBeforeText = source.slice(lineStart, cursor).trim() === "" && line.trim() !== "";
-  if (isBeforeText && !explicit) return undefined;
+  const isLineStart = source.slice(lineStart, cursor).trim() === "";
+  if (isLineStart && !explicit) return undefined;
 
   const options = optionsFor(word, file);
   const isComplete = options.some(({ label, insert = label }) => insert === word.text);

@@ -11,7 +11,7 @@ index 2826ed5090815254312d7313619587719b579849..5288bc9ff0d4f5c2258537218873f759
          });
          addListener(textarea, "beforeinput", (e) => {
 diff --git a/dist/utils-BL4Y20uI.js b/dist/utils-BL4Y20uI.js
-index a9ffec3d390b3980d12fc6fc27c0dc54253e4764..5c8b869842aa397e1a3449463c32fd6f1f5fe8de 100644
+index a9ffec3d390b3980d12fc6fc27c0dc54253e4764..a5255c73c2af757046fb21b73ce85552c4e661b5 100644
 --- a/dist/utils-BL4Y20uI.js
 +++ b/dist/utils-BL4Y20uI.js
 @@ -7,7 +7,7 @@ import { g as getStyleValue } from "./other-fnKwK2tM.js";
@@ -57,12 +57,3 @@ index a9ffec3d390b3980d12fc6fc27c0dc54253e4764..5c8b869842aa397e1a3449463c32fd6f
            let key = e.key;
            let code = getModifierCode(e);
            let top;
-@@ -305,7 +307,7 @@ const useAutoComplete = (editor, config) => {
-             if (/^Arrow[UD]/.test(key)) {
-               move(key[5] == "U");
-               preventDefault(e);
--            } else if (/Tab|Enter/.test(key)) {
-+            } else if (key == "Tab") {
-               insertOption(activeIndex);
-               hide();
-               preventDefault(e);

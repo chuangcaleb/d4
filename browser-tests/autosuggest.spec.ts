@@ -18,11 +18,11 @@ test.beforeEach(async ({ page }) => {
 test("accepting a field opens the list of its values", async ({ page }) => {
   await typeAfter(page, LANE, "t");
   await expect(suggestion(page, "type")).toBeVisible();
-  await page.keyboard.press("Tab");
+  await page.keyboard.press("Enter");
 
   await expect(suggestions(page).getByRole("option")).toHaveText([/^ *interval/, /^ *point/]);
   await page.keyboard.press("ArrowDown");
-  await page.keyboard.press("Tab");
+  await page.keyboard.press("Enter");
 
   await expect(source(page)).toHaveValue(`${LANE}type = "point"`);
   await expect(suggestions(page)).toBeHidden();
@@ -37,22 +37,27 @@ test("a position can be filled in from suggestions alone", async ({ page }) => {
   await expect(source(page)).toHaveValue(`${SHAPE}entries.end = { at = { start = "acts.two" }`);
 });
 
-test("starting data lists the entries, which are found by label", async ({ page }) => {
+test("accepting the data header starts a line, where entries are found by label", async ({
+  page,
+}) => {
   await typeAfter(page, SHAPE, "[d");
-  await page.keyboard.press("Tab");
-  await expect(suggestion(page, "acts.one")).toBeVisible();
+  await expect(suggestion(page, "data")).toBeVisible();
+  await page.keyboard.press("Enter");
   await page.keyboard.type("The Or");
+  await expect(suggestion(page, "acts.two")).toBeVisible();
   await page.keyboard.press("Tab");
 
   await expect(source(page)).toHaveValue(`${SHAPE}[data]\nacts.two = ""`);
 });
 
-test("Enter adds a line even while the list is open", async ({ page }) => {
-  await typeAfter(page, LANE, "t");
-  await expect(suggestion(page, "type")).toBeVisible();
+test("Enter after a fully typed value starts a new line, without a list", async ({ page }) => {
+  await typeAfter(page, LANE, 'type = "interval"');
+  await expect(suggestions(page)).toBeHidden();
+  await page.keyboard.press("Enter");
   await page.keyboard.press("Enter");
 
-  await expect(source(page)).toHaveValue(`${LANE}t\n`);
+  await expect(source(page)).toHaveValue(`${LANE}type = "interval"\n\n`);
+  await expect(suggestions(page)).toBeHidden();
 });
 
 test("the list shows every row when it first opens", async ({ page }) => {
@@ -84,7 +89,7 @@ for (const [when, composing] of [
   ["while composing a word", { isComposing: true }],
   ["that confirms a composed word in Safari", { keyCode: 229 }],
 ] as const) {
-  test(`Enter ${when} leaves the source as it is`, async ({ page }) => {
+  test(`Enter ${when} doesn't accept a suggestion`, async ({ page }) => {
     await typeAfter(page, LANE, "t");
     await expect(suggestion(page, "type")).toBeVisible();
     await source(page).dispatchEvent("keydown", { key: "Enter", ...composing });
@@ -106,14 +111,6 @@ test("a long list wraps to its last row, which is announced as the last", async 
   await expect(selected).toBeInViewport({ ratio: 0.99 });
 });
 
-test("a new line in data lists the entries without text", async ({ page }) => {
-  await typeAfter(page, `${SHAPE}[data]\nacts.one = "Hi"`, "");
-  await page.keyboard.press("Enter");
-
-  await expect(suggestion(page, "acts.two")).toBeVisible();
-  await expect(suggestion(page, "acts.one")).toBeHidden();
-});
-
 for (const cursorAt of [0.1, 0.6, 0.9]) {
   test(`the list stays in view from a line ${cursorAt * 100}% down a scrolled pane`, async ({
     page,
@@ -125,7 +122,6 @@ for (const cursorAt of [0.1, 0.6, 0.9]) {
     const texts = points.slice(0, 50).map((key) => `m.${key} = "Hi"\n`);
     const start = `[shape.m]\ntype = "point"\n${entries}[data]\n`;
     await source(page).fill(start + texts.join(""));
-    await expect(suggestions(page)).toBeVisible();
     await source(page).evaluate(
       (textarea: HTMLTextAreaElement, { offset, cursorAt }) => {
         const scroller = textarea.closest(".prism-code-editor");
@@ -136,8 +132,8 @@ for (const cursorAt of [0.1, 0.6, 0.9]) {
       },
       { offset: start.length + texts.slice(0, 10).join("").length - 1, cursorAt },
     );
-    await expect(suggestions(page)).toBeHidden();
     await page.keyboard.press("Enter");
+    await source(page).press("Control+Space");
     await expect(suggestions(page)).toBeVisible();
 
     const list = await suggestions(page).locator("..").boundingBox();

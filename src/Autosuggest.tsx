@@ -49,7 +49,7 @@ function openAfterPunctuation({ textarea, extensions }: PrismEditor) {
   const open = (event: Event) => {
     const isInsert = event instanceof InputEvent && !/^(delete|history)/.test(event.inputType);
     const before = textarea.value.slice(0, textarea.selectionStart);
-    if (!isInsert || !/(= |["'.[]|\n)$/.test(before)) return;
+    if (!isInsert || !/(= |["'.[])$/.test(before)) return;
     // Wait for the widget to close. A paste can send many events.
     clearTimeout(timer);
     timer = window.setTimeout(() => extensions.autoComplete?.startQuery());

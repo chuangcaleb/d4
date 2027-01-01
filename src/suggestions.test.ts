@@ -38,7 +38,7 @@ test("data suggests the entries without text, in file order", () => {
 });
 
 test("one lane's data suggests only that lane's entries", () => {
-  expect(textsAt(`${SHAPE}[data.acts]\none = "Hi"\n|`)).toEqual(["two"]);
+  expect(textsAt(`${SHAPE}[data.acts]\none = "Hi"\n|`, true)).toEqual(["two"]);
 });
 
 test("a relative position suggests only intervals, from any lane", () => {
@@ -65,10 +65,6 @@ test.each([
   ],
 ])("suggests what the schema allows %s", (_name, source, expected) => {
   expect(textsAt(source, true)).toEqual(expected);
-});
-
-test("a new line suggests without being asked", () => {
-  expect(textsAt("[shape.acts]\n|\n")).toEqual(["type", "label", "entries"]);
 });
 
 test.each([
@@ -118,6 +114,7 @@ test.each([
   ["an entry's text", `${DATA}acts.one = "Hello, a|"\n`],
   ["text over several lines", `${DATA}acts.one = """\na|`],
   ["front of a line", "[shape.acts]\n|type"],
+  ["an empty line", `${DATA}|\n`],
   ["front of another field", `${SHAPE}entries.end = { l| at = 0.9 }\n`],
   ["a table over several lines", `${SHAPE}entries.end = { # note\na|\n}`],
   ["a list", `${DATA}acts = [a|]\n`],

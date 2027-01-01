@@ -146,6 +146,7 @@ test("fixing the last error closes the pane, and a new one doesn't reopen it", a
 });
 
 test("pointing at an underline shows its error until the pointer leaves", async ({ page }) => {
+  test.skip(isNarrow(page), "Phones have no pointer to hover with: authors use the Errors pane.");
   await breakSource(page);
   const mark = await roundedBox(errorMarks(page).first());
   await page.mouse.move(mark.left + 4, mark.top + 4);

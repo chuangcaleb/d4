@@ -1,0 +1,59 @@
+diff --git a/dist/core-DV_8xOrk.js b/dist/core-DV_8xOrk.js
+index 2826ed5090815254312d7313619587719b579849..5288bc9ff0d4f5c2258537218873f759e070e1b3 100644
+--- a/dist/core-DV_8xOrk.js
++++ b/dist/core-DV_8xOrk.js
+@@ -105,6 +105,7 @@ const Editor = memo(
+       if (el && !textarea) {
+         editor.textarea = textarea = el;
+         addListener(textarea, "keydown", (e) => {
++          if (e.isComposing || e.keyCode == 229) return;
+           keyCommandMap[e.key]?.(e, getInputSelection(), value) && preventDefault(e);
+         });
+         addListener(textarea, "beforeinput", (e) => {
+diff --git a/dist/utils-BL4Y20uI.js b/dist/utils-BL4Y20uI.js
+index a9ffec3d390b3980d12fc6fc27c0dc54253e4764..a5255c73c2af757046fb21b73ce85552c4e661b5 100644
+--- a/dist/utils-BL4Y20uI.js
++++ b/dist/utils-BL4Y20uI.js
+@@ -7,7 +7,7 @@ import { g as getStyleValue } from "./other-fnKwK2tM.js";
+ import { useMemo, useEffect } from "react";
+ let count = 0;
+ const tooltipTemplate = /* @__PURE__ */ createTemplate(
+-  '<div class="pce-ac-wrapper pce-ac-top"><div class=pce-ac-tooltip><ul role=listbox></ul></div><div class=pce-ac-docs tabindex=-1><button class=pce-ac-close tabindex=-1 title=Close></button><button class=pce-ac-toggle tabindex=-1 title="Read More"></button><div class=pce-ac-content>'
++  '<div class="pce-ac-wrapper pce-ac-top"><div class=pce-ac-tooltip><ul role=listbox aria-label=Suggestions></ul></div><div class=pce-ac-docs tabindex=-1><button class=pce-ac-close tabindex=-1 title=Close></button><button class=pce-ac-toggle tabindex=-1 title="Read More"></button><div class=pce-ac-content>'
+ );
+ const rowTemplate = /* @__PURE__ */ createTemplate(
+   "<li class=pce-ac-row role=option><div></div><div class=pce-ac-label> </div><div class=pce-ac-details><span> "
+@@ -77,7 +77,7 @@ const useAutoComplete = (editor, config) => {
+         iconEl.className = `pce-ac-icon pce-ac-icon-${prevIcons[index] = icon}`;
+         iconEl.style.color = `var(--pce-ac-icon-${icon})`;
+       }
+-      rows[index].setAttribute("aria-posinset", index + offset);
++      rows[index].setAttribute("aria-posinset", index + offset + 1);
+     };
+     const scrollActiveIntoView = () => {
+       measureRowHeight();
+@@ -238,6 +238,7 @@ const useAutoComplete = (editor, config) => {
+           });
+         });
+         if (currentOptions[0]) {
++          for (let i = 0; i < windowSize; i++) rows[i].style.display = i < currentOptions.length ? "" : "none";
+           currentOptions.sort((a, b) => b[0] - a[0] || a[4].label.localeCompare(b[4].label));
+           numOptions = currentOptions.length;
+           activeIndex = offset = 0;
+@@ -272,7 +273,7 @@ const useAutoComplete = (editor, config) => {
+         (e) => {
+           let inputType = e.inputType;
+           let isDelete = inputType[0] == "d";
+-          let isInsert = inputType == "insertText";
++          let isInsert = inputType == "insertText" || inputType == "insertCompositionText";
+           let data = e.data;
+           if (isOpen && isInsert && !prevSelection && data && !data[1] && currentOptions[activeIndex][4].commitChars?.includes(data)) {
+             insertOption(activeIndex);
+@@ -292,6 +293,7 @@ const useAutoComplete = (editor, config) => {
+         textarea,
+         "keydown",
+         (e) => {
++          if (e.isComposing || e.keyCode == 229) return;
+           let key = e.key;
+           let code = getModifierCode(e);
+           let top;

@@ -8,6 +8,7 @@ import "prism-react-editor/prism/languages/toml";
 import "prism-react-editor/search.css";
 import { BasicSetup } from "prism-react-editor/setups";
 import { useEffect, type Ref } from "react";
+import { Autosuggest } from "./Autosuggest";
 import { ErrorMarks } from "./ErrorMarks";
 import { followEdit, offsetOf } from "./markedSource";
 import type { ParseState } from "./parseState";
@@ -32,6 +33,7 @@ export function SourceEditor({ initialSource, onChange, onSave, parsed, ref }: S
       textareaProps={{ "aria-label": "Timeline source" }}
     >
       <BasicSetup />
+      <Autosuggest />
       <SaveHotkey onSave={onSave} />
       <ErrorMarks parsed={parsed} />
     </Editor>

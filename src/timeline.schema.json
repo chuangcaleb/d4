@@ -5,20 +5,25 @@
   "required": ["version", "kind", "shape"],
   "additionalProperties": false,
   "properties": {
-    "version": { "const": 1 },
-    "kind": { "const": "timeline" },
+    "version": { "const": 1, "description": "Version of the file format" },
+    "kind": { "const": "timeline", "description": "Kind of diagram" },
     "meta": {
+      "description": "Information about this diagram",
       "type": "object",
       "additionalProperties": false,
-      "properties": { "title": { "$ref": "#/$defs/label" } }
+      "properties": {
+        "title": { "$ref": "#/$defs/label", "description": "Heading above the diagram" }
+      }
     },
     "shape": {
+      "description": "Pattern structure of story",
       "type": "object",
       "minProperties": 1,
       "propertyNames": { "$ref": "#/$defs/key" },
       "additionalProperties": { "$ref": "#/$defs/lane" }
     },
     "data": {
+      "description": "Content of the story",
       "type": "object",
       "propertyNames": { "$ref": "#/$defs/key" },
       "additionalProperties": {
@@ -40,9 +45,10 @@
       "required": ["type", "entries"],
       "additionalProperties": false,
       "properties": {
-        "label": { "$ref": "#/$defs/label" },
-        "type": { "enum": ["interval", "point"] },
+        "type": { "enum": ["interval", "point"], "description": "Lane variant" },
+        "label": { "$ref": "#/$defs/label", "description": "Name shown above the lane" },
         "entries": {
+          "description": "The lane's intervals or points",
           "type": "object",
           "minProperties": 1,
           "propertyNames": { "$ref": "#/$defs/key" },
@@ -82,8 +88,13 @@
         "required": ["at"],
         "additionalProperties": false,
         "properties": {
-          "at": { "type": "number", "minimum": 0, "exclusiveMaximum": 1 },
-          "label": { "$ref": "#/$defs/label" }
+          "at": {
+            "description": "Where it starts, from 0 to 1",
+            "type": "number",
+            "minimum": 0,
+            "exclusiveMaximum": 1
+          },
+          "label": { "$ref": "#/$defs/label", "description": "Name shown on the timeline" }
         }
       }
     },
@@ -95,6 +106,7 @@
         "additionalProperties": false,
         "properties": {
           "at": {
+            "description": "Where it is, from 0 to 1",
             "type": ["number", "object"],
             "minimum": 0,
             "maximum": 1,
@@ -109,12 +121,21 @@
             },
             "additionalProperties": false,
             "properties": {
-              "start": { "$ref": "#/$defs/entryReference" },
-              "center": { "$ref": "#/$defs/entryReference" },
-              "end": { "$ref": "#/$defs/entryReference" }
+              "start": {
+                "$ref": "#/$defs/entryReference",
+                "description": "Where an interval starts"
+              },
+              "center": {
+                "$ref": "#/$defs/entryReference",
+                "description": "Middle of an interval"
+              },
+              "end": {
+                "$ref": "#/$defs/entryReference",
+                "description": "Where an interval ends"
+              }
             }
           },
-          "label": { "$ref": "#/$defs/label" }
+          "label": { "$ref": "#/$defs/label", "description": "Name shown on the timeline" }
         }
       }
     }

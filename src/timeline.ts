@@ -1,6 +1,6 @@
 import { Ajv2020, type ErrorObject } from "ajv/dist/2020.js";
-import { ParseError, parseTOML, type AST } from "toml-eslint-parser";
 import schema from "./timeline.schema.json";
+import { ParseError, parseToml, type ParsedToml, type SourceLocation } from "./toml";
 
 interface EntryBase {
   key: string;
@@ -26,11 +26,6 @@ export type Lane =
 export interface Timeline {
   title?: string | undefined;
   lanes: Lane[];
-}
-
-interface SourceLocation {
-  line: number;
-  column: number;
 }
 
 export interface SourceError extends Partial<SourceLocation> {
@@ -83,7 +78,7 @@ export const SAME_POSITION = 1e-9;
 
 /** Reads a timeline file, checks it, and resolves every position to a number. */
 export function readTimeline(source: string): Timeline {
-  const { file, errorAt } = parseToml(source);
+  const { file, errorAt } = parseFile(source);
   if (!matchesSchema(file)) {
     throw new TimelineError(schemaErrors(matchesSchema.errors ?? [], errorAt));
   }
@@ -150,13 +145,10 @@ export function readTimeline(source: string): Timeline {
   return { title: file.meta?.title, lanes };
 }
 
-function parseToml(source: string): { file: unknown; errorAt: ErrorAt } {
-  const file = emptyTable();
-  const locations = new Map<string, SourceLocation>();
-  fillTable(file, parseProgram(source).body[0].body, [], locations);
-
+function parseFile(source: string): { file: unknown; errorAt: ErrorAt } {
+  const { table, locations } = parseOrThrow(source);
   return {
-    file,
+    file: table,
     errorAt: (path, description, childKey) => ({
       text: path.length > 0 ? `${path.join(".")}: ${description}` : description,
       ...locations.get(JSON.stringify(childKey === undefined ? path : [...path, childKey])),
@@ -164,83 +156,14 @@ function parseToml(source: string): { file: unknown; errorAt: ErrorAt } {
   };
 }
 
-function parseProgram(source: string): AST.TOMLProgram {
+function parseOrThrow(source: string): ParsedToml {
   try {
-    return parseTOML(source);
+    return parseToml(source);
   } catch (error) {
     if (!(error instanceof ParseError)) throw error;
     const { message, lineNumber, column } = error;
     throw new TimelineError([{ text: message, line: lineNumber, column: column + 1 }]);
   }
-}
-
-type TomlValue = string | number | bigint | boolean | null | [] | TomlTable;
-
-interface TomlTable {
-  [key: string | number]: TomlValue;
-}
-
-/** Without a prototype, `__proto__` is a key like any other. */
-function emptyTable(): TomlTable {
-  const table: TomlTable = Object.create(null);
-  return table;
-}
-
-function fillTable(
-  table: TomlTable,
-  nodes: (AST.TOMLKeyValue | AST.TOMLTable)[],
-  tablePath: string[],
-  locations: Map<string, SourceLocation>,
-) {
-  for (const node of nodes) {
-    const path = [...tablePath];
-    for (const key of node.key.keys) {
-      path.push(key.type === "TOMLBare" ? key.name : key.value);
-      // The first mention of a table is its location.
-      const id = JSON.stringify(path);
-      const { line, column } = key.loc.start;
-      if (!locations.has(id)) locations.set(id, { line, column: column + 1 });
-    }
-    if (node.type === "TOMLTable") {
-      fillTable(tableAt(table, node.resolvedKey), node.body, path, locations);
-    } else {
-      const parentKeys = path.slice(tablePath.length, -1);
-      tableAt(table, parentKeys)[path.at(-1) ?? ""] = readValue(node.value, path, locations);
-    }
-  }
-}
-
-/** Creates the tables along the path that don't exist yet. A number is an index in a list. */
-function tableAt(table: TomlTable, path: (string | number)[]): TomlTable {
-  let current = table;
-  for (const [index, key] of path.entries()) {
-    if (typeof path[index + 1] === "number") {
-      // The schema rejects the whole list, so its tables aren't kept.
-      current[key] = [];
-      return emptyTable();
-    }
-    const existing = current[key];
-    const isTable = typeof existing === "object" && existing !== null && !Array.isArray(existing);
-    const next = isTable ? existing : emptyTable();
-    current[key] = next;
-    current = next;
-  }
-  return current;
-}
-
-function readValue(
-  node: AST.TOMLContentNode,
-  path: string[],
-  locations: Map<string, SourceLocation>,
-): TomlValue {
-  if (node.type === "TOMLArray") return [];
-  if (node.type === "TOMLInlineTable") {
-    const table = emptyTable();
-    fillTable(table, node.body, path, locations);
-    return table;
-  }
-  // The schema would accept a Date as a table.
-  return node.value instanceof Date ? null : node.value;
 }
 
 function readIntervals(
@@ -318,7 +241,7 @@ function edgeAndTarget(at: RelativePosition): ["start" | "center" | "end", strin
 }
 
 /** How `data` and relative positions name an entry. */
-function entryReference(laneKey: string, key: string): string {
+export function entryReference(laneKey: string, key: string): string {
   return `${laneKey}.${key}`;
 }
 
@@ -327,7 +250,7 @@ function pathToAt(laneKey: string, key: string): string[] {
 }
 
 /** `final_act_begins` becomes "Final Act Begins". Existing capitals are kept. */
-function labelFromKey(key: string): string {
+export function labelFromKey(key: string): string {
   return key
     .split("_")
     .filter(Boolean)

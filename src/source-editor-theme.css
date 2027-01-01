@@ -9,6 +9,7 @@
   --pce-line-number: var(--d4-color-muted);
   --pce-guide-indent: var(--d4-color-line);
   --pce-invisibles: var(--d4-color-line);
+  --pce-ac-match: currentColor;
   --pce-widget-bg: var(--d4-color-surface-source);
   --pce-widget-bg-input: var(--d4-color-surface-source);
   --pce-widget-bg-hover: var(--d4-color-hover);

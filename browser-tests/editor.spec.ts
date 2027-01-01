@@ -138,12 +138,16 @@ async function stubFilePicker(page: Page) {
   await page.reload();
 }
 
-const savedFile = (page: Page, name: string) =>
-  page.evaluate(async (name) => {
-    const directory = await navigator.storage.getDirectory();
-    const handle = await directory.getFileHandle(name).catch(() => undefined);
-    return (await handle?.getFile())?.text();
-  }, name);
+async function expectSavedFile(page: Page, name: string, text: string) {
+  await expect(async () => {
+    const saved = await page.evaluate(async (name) => {
+      const directory = await navigator.storage.getDirectory();
+      const handle = await directory.getFileHandle(name);
+      return (await handle.getFile()).text();
+    }, name);
+    expect(saved).toBe(text);
+  }).toPass({ timeout: 5000 });
+}
 
 for (const [trigger, startSaveAs] of Object.entries(saveAsTriggers)) {
   test(`Save as from ${trigger} writes the source to a file`, async ({ page, browserName }) => {
@@ -154,7 +158,7 @@ for (const [trigger, startSaveAs] of Object.entries(saveAsTriggers)) {
     // Only Chromium has a file picker; the others download.
     if (browserName === "chromium") {
       await startSaveAs(page);
-      await expect.poll(() => savedFile(page, "star-wars-a-new-hope-redux.toml")).toBe(edited);
+      await expectSavedFile(page, "star-wars-a-new-hope-redux.toml", edited);
     } else {
       const download = page.waitForEvent("download");
       // Always name the file: WebKit does not fill in the prompt's default by itself.
@@ -196,10 +200,11 @@ test("a title with nothing usable in it, or no title, suggests timeline.toml", a
   const titleLine = `meta.title = "${STARTER_TITLE}"\n`;
 
   for (const replacement of ['meta.title = "?! / ❤️"\n', "meta = {}\n"]) {
-    await source(page).fill(starter.replace(titleLine, replacement));
+    const edited = starter.replace(titleLine, replacement);
+    await source(page).fill(edited);
     if (browserName === "chromium") {
       await clickSaveAs(page);
-      await expect.poll(() => savedFile(page, "timeline.toml")).toContain(replacement);
+      await expectSavedFile(page, "timeline.toml", edited);
     } else {
       const asked = answerNextDialog(page, "dismiss");
       await clickSaveAs(page);

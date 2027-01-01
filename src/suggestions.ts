@@ -1,0 +1,365 @@
+import { compileSchema } from "json-schema-library";
+import type { Completion, CompletionResult } from "prism-react-editor/autocomplete";
+import { entryReference, labelFromKey } from "./timeline";
+import schema from "./timeline.schema.json";
+import { parseBrokenToml } from "./toml";
+
+interface WordInTable {
+  from: number;
+  to: number;
+  text: string;
+  /** The tables the word is in, from the top of the file. */
+  tablePath: string[];
+}
+
+interface KeyWord extends WordInTable {
+  role: "key";
+  /** A dot or an equals sign already follows. */
+  isFollowed: boolean;
+  siblingKeys: string[];
+}
+
+interface ValueWord extends WordInTable {
+  role: "value";
+  key: string;
+  isQuoted: boolean;
+}
+
+interface HeaderWord extends WordInTable {
+  role: "header";
+}
+
+type Word = KeyWord | ValueWord | HeaderWord;
+
+interface PropertySchema {
+  $ref?: string;
+  description?: string;
+  type?: string | string[];
+  const?: unknown;
+  enum?: string[];
+  properties?: Record<string, PropertySchema>;
+}
+
+const timelineSchema = compileSchema(schema);
+const timelineProperties: Record<string, PropertySchema> = schema.properties;
+const ENTRY_REFERENCE = "#/$defs/entryReference";
+
+const valueDetails: Record<string, string> = {
+  interval: "Stretches of the story",
+  point: "Single positions",
+};
+
+export function suggest(
+  source: string,
+  cursor: number,
+  explicit = false,
+): CompletionResult | undefined {
+  const before = source.slice(0, source.lastIndexOf("\n", cursor - 1) + 1);
+  const lineStart = before.length;
+  const lineEnd = lineStart + source.slice(lineStart).search(/\r?\n|$/);
+  const line = source.slice(lineStart, lineEnd);
+
+  // The parser stops at an unfinished line, so the cursor's line is read by itself.
+  const word = findWord(before, line, cursor - lineStart);
+  if (!word) return undefined;
+  const file = parseBrokenToml(before + source.slice(lineEnd));
+
+  const { text, tablePath } = word;
+  const isLineStart = source.slice(lineStart, cursor).trim() === "";
+  const isNewText = text === "" && tablePath[0] === "data";
+  if (isLineStart && !isNewText && !explicit) return undefined;
+
+  const options = optionsFor(word, file);
+  const isComplete = options.some(({ label }) => label === text);
+  if (options.length === 0 || (isComplete && !explicit)) return undefined;
+  return { from: lineStart + word.from, to: lineStart + word.to, options };
+}
+
+function optionsFor(word: Word, file: unknown): Completion[] {
+  if (word.role === "key") return keyOptions(word, file);
+  return word.role === "value" ? valueOptions(word, file) : headerOptions(file);
+}
+
+// The empty group matches only when text over several lines isn't closed.
+const TEXT_OR_COMMENT =
+  /"""[^]*?(?:"""|($))|'''[^]*?(?:'''|($))|#.*|"(?:\\.|[^"\\\n])*"|'[^'\n]*'/g;
+const HEADER = /^[ \t]*\[(.*)\][ \t]*$/gm;
+
+function findWord(before: string, line: string, column: number): Word | undefined {
+  const isInText = [...before.matchAll(TEXT_OR_COMMENT)].some((match) => match.includes("", 1));
+  if (isInText) return undefined;
+  if (line.trimStart().startsWith("[")) return headerWord(line, column);
+  return lineWord(line, column, tableAbove(before));
+}
+
+function tableAbove(before: string): string[] {
+  const withoutLongText = before.replace(TEXT_OR_COMMENT, (match) =>
+    /^(#|"""|''')/.test(match) ? "" : match,
+  );
+  return splitKey([...withoutLongText.matchAll(HEADER)].at(-1)?.[1] ?? "");
+}
+
+function headerWord(line: string, column: number): HeaderWord | undefined {
+  const [, start = "", text = "", end = ""] =
+    /^(\s*\[\s*)([\w-]*)(\s*\]?)\s*(?:#.*)?$/.exec(line) ?? [];
+  const from = start.length;
+  const to = from + text.length;
+  if (from === 0 || column < from || column > to) return undefined;
+  return { role: "header", from, to: to + end.length, text, tablePath: [] };
+}
+
+/** A `key = value`, which can hold others in a `{ }`. */
+interface Assignment {
+  tablePath: string[];
+  start: number;
+  end: number;
+  equalsAt?: number;
+  isInList: boolean;
+}
+
+function lineWord(line: string, column: number, tablePath: string[]): Word | undefined {
+  const assignments = readAssignments(line, tablePath);
+  const current = assignments.findLast(({ start, end }) => start <= column && column <= end);
+  if (!current || current.isInList) return undefined;
+  const { equalsAt } = current;
+  const keyText = line.slice(current.start, equalsAt ?? current.end);
+  if (equalsAt !== undefined && column > equalsAt) {
+    const path = [...current.tablePath, ...splitKey(keyText)];
+    return valueWord(line.slice(0, current.end), column, equalsAt + 1, path);
+  }
+
+  if (/["']/.test(keyText)) return undefined;
+  const keyStart = current.start + keyText.search(/\S|$/);
+  const keyEnd = Math.max(column, current.start + keyText.trimEnd().length);
+  if (column < keyStart && keyStart < keyEnd) return undefined;
+
+  // Text is found by its entry's whole name or label, and a label can have dots.
+  const isData = current.tablePath[0] === "data";
+  const from = isData
+    ? Math.min(keyStart, column)
+    : Math.max(Math.min(keyStart, column), line.lastIndexOf(".", column - 1) + 1);
+  const nextDot = line.slice(0, keyEnd).indexOf(".", column);
+  const to = isData || nextDot === -1 ? keyEnd : nextDot;
+  const path = [...current.tablePath, ...splitKey(line.slice(current.start, from))];
+  return {
+    role: "key",
+    from,
+    to,
+    text: line.slice(from, to),
+    tablePath: path,
+    isFollowed: to < keyEnd || equalsAt !== undefined,
+    siblingKeys: assignments.flatMap((other) => {
+      if (other === current) return [];
+      const keys = splitKey(line.slice(other.start, other.equalsAt ?? other.end));
+      const full = [...other.tablePath, ...keys];
+      return path.every((key, index) => full[index] === key)
+        ? (full.slice(path.length)[0] ?? [])
+        : [];
+    }),
+  };
+}
+
+function valueWord(
+  line: string,
+  column: number,
+  start: number,
+  path: string[],
+): ValueWord | undefined {
+  const value = line.slice(start);
+  const trimmed = value.trim();
+  const [, quote = "", text = "", closing = ""] =
+    /^(["']?)([^"'{}[\]]*)(["']?)$/.exec(trimmed) ?? [];
+  if (trimmed !== quote + text + closing) return undefined;
+  const from = trimmed === "" ? column : start + value.indexOf(trimmed) + quote.length;
+  const to = from + text.length;
+  if (column < from || column > to) return undefined;
+  return {
+    role: "value",
+    from,
+    to,
+    text,
+    tablePath: path.slice(0, -1),
+    key: path.at(-1) ?? "",
+    isQuoted: quote !== "",
+  };
+}
+
+const TEXT_OR_CHARACTER = /"(?:\\.|[^"\\])*"?|'[^']*'?|./g;
+
+function readAssignments(line: string, tablePath: string[]): Assignment[] {
+  const first: Assignment = { tablePath, start: 0, end: line.length, isInList: false };
+  const assignments = [first];
+  const open = [first];
+  for (const { 0: token, index } of line.matchAll(TEXT_OR_CHARACTER)) {
+    const current = open.at(-1);
+    if (!current) break;
+    if (token === "#") {
+      for (const unclosed of open) unclosed.end = index;
+      break;
+    }
+    if (token === "=") current.equalsAt ??= index;
+    if (token === "{" || token === "[") {
+      const keys = splitKey(line.slice(current.start, current.equalsAt ?? index));
+      const inner = {
+        tablePath: [...current.tablePath, ...keys],
+        start: index + 1,
+        end: line.length,
+        isInList: current.isInList || token === "[",
+      };
+      assignments.push(inner);
+      open.push(inner);
+    }
+    if (token === "}" || token === "]") {
+      current.end = index;
+      open.pop();
+    }
+    if (token === "," && open.length > 1) {
+      current.end = index;
+      const { tablePath, isInList } = current;
+      const next = { tablePath, start: index + 1, end: line.length, isInList };
+      assignments.push(next);
+      open.splice(-1, 1, next);
+    }
+  }
+  return assignments;
+}
+
+function splitKey(key: string): string[] {
+  return (key.match(/"[^"]*"|'[^']*'|[^.\s]+/g) ?? []).map((part) =>
+    part.replace(/^["']|["']$/g, ""),
+  );
+}
+
+function keyOptions(word: KeyWord, file: unknown): Completion[] {
+  const { tablePath, isFollowed } = word;
+  if (tablePath[0] === "data") return textOptions(word, file);
+  if (/\s/.test(word.text)) return [];
+
+  const properties = tableSchema(tablePath, file)?.properties ?? {};
+  const table = tablePath.reduce<unknown>((parent, key) => asRecord(parent)[key], file);
+  const writtenKeys = [...Object.keys(asRecord(table)), ...word.siblingKeys];
+  const isRelativePosition = properties.start?.$ref === ENTRY_REFERENCE;
+  if (isRelativePosition && writtenKeys.some((key) => key in properties)) return [];
+
+  return Object.entries(properties).flatMap(([name, property]) => {
+    const option = fieldOption(name, property);
+    const holdsTable = property.type === "object";
+    if (!holdsTable && writtenKeys.includes(name)) return [];
+    if (isFollowed) return option;
+    if (!holdsTable) return withEquals(option, property);
+    if (tablePath.length > 0) return { ...option, insert: `${name}.` };
+    if (!property.properties) return headerOption(name, property, file, "[");
+    return Object.entries(property.properties)
+      .filter(([child]) => !Object.hasOwn(asRecord(asRecord(file)[name]), child))
+      .map(([child, field]) => withEquals(fieldOption(`${name}.${child}`, field), field));
+  });
+}
+
+function textOptions({ tablePath, isFollowed }: KeyWord, file: unknown): Completion[] {
+  const prefix = tablePath
+    .slice(1)
+    .map((key) => `${key}.`)
+    .join("");
+  const data = asRecord(asRecord(file).data);
+  return entryOptions(file).flatMap((option) => {
+    const [laneKey = "", key = ""] = option.label.split(".");
+    if (!option.label.startsWith(prefix) || Object.hasOwn(asRecord(data[laneKey]), key)) return [];
+    const name = { ...option, label: option.label.slice(prefix.length) };
+    return isFollowed ? name : withText(name);
+  });
+}
+
+function headerOptions(file: unknown): Completion[] {
+  return Object.entries(timelineProperties).flatMap(([name, property]) =>
+    property.type === "object" && !property.properties
+      ? headerOption(name, property, file, "")
+      : [],
+  );
+}
+
+/** Each lane has its own header, so `shape` can always have one more. */
+function headerOption(
+  name: string,
+  property: PropertySchema,
+  file: unknown,
+  opening: "[" | "",
+): Completion[] {
+  const isShape = name === "shape";
+  if (!isShape && Object.hasOwn(asRecord(file), name)) return [];
+  const insert = `${opening}${name}${isShape ? ".]" : "]\n"}`;
+  // Chrome leaves the cursor before a new line at the end of inserted text, unless told.
+  const tabStops = [isShape ? insert.length - 1 : insert.length];
+  return [{ ...fieldOption(name, property), insert, tabStops }];
+}
+
+function valueOptions({ tablePath, key, isQuoted }: ValueWord, file: unknown): Completion[] {
+  const property = tableSchema(tablePath, file)?.properties?.[key];
+  if (!property) return [];
+  const quoted = (option: Completion) =>
+    isQuoted ? option : { ...option, insert: `"${option.label}"` };
+  if (property.$ref === ENTRY_REFERENCE) {
+    return entryOptions(file)
+      .filter(({ icon }) => icon === "interval")
+      .map(quoted);
+  }
+  if (property.properties && property.type !== "object") {
+    if (isQuoted) return [];
+    return Object.entries(property.properties).map(([name, edge]) => ({
+      ...fieldOption(name, edge),
+      insert: `{ ${name} = "" }`,
+      tabStops: [`{ ${name} = "`.length],
+    }));
+  }
+  const values = property.enum ?? (property.const === undefined ? [] : [property.const]);
+  return values.flatMap((value) => {
+    const option = {
+      label: String(value),
+      detail: valueDetails[String(value)] ?? "",
+      icon: "value",
+    };
+    if (typeof value === "string") return quoted(option);
+    return isQuoted ? [] : option;
+  });
+}
+
+function entryOptions(file: unknown): Completion[] {
+  return Object.entries(asRecord(asRecord(file).shape)).flatMap(([laneKey, lane]) => {
+    const { type, entries } = asRecord(lane);
+    if (type !== "interval" && type !== "point") return [];
+    return Object.entries(asRecord(entries)).map(([key, entry]) => {
+      const { label } = asRecord(entry);
+      return {
+        label: entryReference(laneKey, key),
+        detail: typeof label === "string" ? label : labelFromKey(key),
+        icon: type,
+      };
+    });
+  });
+}
+
+function fieldOption(name: string, { description = "" }: PropertySchema): Completion {
+  return { label: name, detail: description, icon: "field" };
+}
+
+function withEquals(option: Completion, property: PropertySchema): Completion {
+  if (property.const !== undefined) {
+    return { ...option, insert: `${option.label} = ${JSON.stringify(property.const)}` };
+  }
+  return property.$ref ? withText(option) : { ...option, insert: `${option.label} = ` };
+}
+
+function withText(option: Completion): Completion {
+  const insert = `${option.label} = ""`;
+  return { ...option, insert, tabStops: [insert.length - 1] };
+}
+
+function tableSchema(tablePath: string[], file: unknown): PropertySchema | undefined {
+  const pointer = tablePath.map((key) =>
+    encodeURIComponent(key.replaceAll("~", "~0").replaceAll("/", "~1")),
+  );
+  return timelineSchema.getNode(["#", ...pointer].join("/"), file).node?.schema;
+}
+
+function asRecord(value: unknown): Record<string, unknown> {
+  return typeof value === "object" && value !== null ? { ...value } : {};
+}

@@ -141,3 +141,15 @@ entries.roomy = { at = 0.1 }
 acts.tight = "${"A long story in a short act. ".repeat(20)}"
 acts.roomy = "${"A long story in a long act. ".repeat(12)}"
 `;
+
+export const suggestions = (page: Page) =>
+  sourcePane(page).getByRole("listbox", { name: "Suggestions" });
+
+export const suggestion = (page: Page, name: string) =>
+  suggestions(page).getByRole("option", { name });
+
+export async function typeAfter(page: Page, start: string, typed: string) {
+  await source(page).fill(start);
+  await source(page).press("ControlOrMeta+End");
+  await page.keyboard.type(typed);
+}

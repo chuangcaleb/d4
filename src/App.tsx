@@ -8,7 +8,7 @@ import { ErrorList } from "./design-system/ErrorList";
 import { LinkButton } from "./design-system/LinkButton";
 import { ScrollRegion } from "./design-system/ScrollRegion";
 import { Select } from "./design-system/Select";
-import { drawPng } from "./drawExport";
+import { drawImage } from "./drawExport";
 import { ExportForm } from "./ExportForm";
 import { useExportOptions } from "./exportOptions";
 import { ExportSheet } from "./ExportSheet";
@@ -19,6 +19,7 @@ import type { SourceError } from "./timeline";
 import { TimelineDiagram } from "./TimelineDiagram";
 import { useDraft } from "./useDraft";
 import { usePanes } from "./usePanes";
+import { useSheetSize } from "./useSheetSize";
 
 const MAX_ERROR_COUNT = 9;
 
@@ -43,7 +44,8 @@ export function App() {
 
   const editor = useRef<PrismEditor>(null);
   const errorsPane = useRef<HTMLElement>(null);
-  const exportSheet = useRef<HTMLDivElement>(null);
+  const [exportSheet, setExportSheet] = useState<HTMLDivElement | null>(null);
+  const sheetSize = useSheetSize(exportSheet);
   const fileButton = useRef<HTMLButtonElement>(null);
 
   const cappedCount = errors.length > MAX_ERROR_COUNT ? `${MAX_ERROR_COUNT}+` : errors.length;
@@ -60,9 +62,9 @@ export function App() {
     fileButton.current?.focus();
   };
 
-  const draw = async () => {
-    if (!exportSheet.current) throw new Error("there is no Diagram to export");
-    return drawPng(exportSheet.current);
+  const draw = async (mimeType: string, scale: number) => {
+    if (!exportSheet) throw new Error("there is no Diagram to export");
+    return drawImage(exportSheet, mimeType, scale);
   };
 
   const openErrors = () => {
@@ -131,7 +133,13 @@ export function App() {
           hidden={!shows("export")}
         >
           {lastValidNotice}
-          <ExportForm form={exportOptions.form} draw={draw} collapsedCount={collapsedCount} />
+          <ExportForm
+            form={exportOptions.form}
+            options={exportOptions.options}
+            sheetSize={sheetSize}
+            collapsedCount={collapsedCount}
+            draw={draw}
+          />
         </section>
       )}
       <div
@@ -157,7 +165,7 @@ export function App() {
               <FitToSpace isFit={isFit} isCentered={isExporting}>
                 {isExporting ? (
                   <ExportSheet
-                    ref={exportSheet}
+                    ref={setExportSheet}
                     timeline={parsed.timeline}
                     options={exportOptions.options}
                     onCollapsedCount={setCollapsedCount}

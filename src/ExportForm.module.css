@@ -8,9 +8,14 @@
   justify-self: start;
 }
 
-.note {
+.note,
+.error {
   margin: 0;
   color: var(--d4-color-ink);
   font-family: var(--d4-font-ui);
   font-size: var(--d4-font-size-ui);
+}
+
+.error {
+  color: var(--d4-color-error);
 }

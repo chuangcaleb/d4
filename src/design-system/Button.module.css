@@ -58,6 +58,11 @@
   }
 }
 
+.primary:disabled {
+  background: var(--d4-color-muted);
+  cursor: default;
+}
+
 .primary:focus-visible {
   outline-offset: var(--d4-focus-size);
 }

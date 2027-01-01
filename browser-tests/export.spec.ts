@@ -52,8 +52,12 @@ async function downloadExport(page: Page) {
   await exportButton(page).click();
   const file = await download;
   const png = await readFile(await file.path());
-  const size = { width: png.readUInt32BE(16), height: png.readUInt32BE(20) };
-  return { name: file.suggestedFilename(), png, size };
+  const name = file.suggestedFilename();
+  // A PNG says its size in its header. A JPEG has to be decoded.
+  const size = name.endsWith(".png")
+    ? { width: png.readUInt32BE(16), height: png.readUInt32BE(20) }
+    : await (await decode(page, png)).evaluate(({ width, height }) => ({ width, height }));
+  return { name, png, size };
 }
 
 const decode = (page: Page, png: Buffer) =>
@@ -223,6 +227,121 @@ test("the note counts the collapsed Entries, and is absent when none are", async
   await expect(collapsedNote(page)).toHaveText(
     "1 entry is collapsed. Choose Expanded to show all text.",
   );
+});
+
+const shownSize = async (page: Page) => {
+  const text = await exportPane(page)
+    .getByText(/^Image size:/)
+    .textContent();
+  const [, width, height] = text?.match(/(\d+) × (\d+) pixels/) ?? [];
+  return { width: Number(width), height: Number(height) };
+};
+
+test("Size multiplies the image's pixels, and the shown size is the file's", async ({ page }) => {
+  await startExport(page);
+  await expect(exportOption(page, "Size")).toHaveText(/2×/);
+  const double = await downloadExport(page);
+  await expect.poll(() => shownSize(page)).toEqual(double.size);
+
+  for (const scale of [1, 3]) {
+    await chooseExportOption(page, "Size", `${scale}×`);
+    const { size } = await downloadExport(page);
+    expect(size).toEqual({
+      width: (double.size.width / PNG_SCALE) * scale,
+      height: (double.size.height / PNG_SCALE) * scale,
+    });
+    await expect.poll(() => shownSize(page)).toEqual(size);
+  }
+});
+
+test("JPEG saves a .jpg on the blue sheet, without a Background choice", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "light" });
+  await startExport(page);
+  await chooseExportOption(page, "Background", "Transparent");
+  await chooseExportOption(page, "Format", "JPEG");
+  await expect(exportOption(page, "Background")).toBeHidden();
+
+  const { name, png: jpeg } = await downloadExport(page);
+  expect(name).toBe("star-wars-a-new-hope.jpg");
+  expect(jpeg.subarray(0, 3)).toEqual(Buffer.from([0xff, 0xd8, 0xff]));
+  const corner = await cornerColour(page, jpeg);
+  for (const [channel, value] of colours.light.sheet.entries()) {
+    expect(Math.abs((corner[channel] ?? 0) - value)).toBeLessThanOrEqual(3);
+  }
+
+  await chooseExportOption(page, "Format", "PNG");
+  await expect(exportOption(page, "Background")).toHaveText(/Blue sheet/);
+});
+
+/** Makes the browser fail to draw on canvases taller than this, as it does past its limit. */
+const limitCanvasHeight = (page: Page, limit: number) =>
+  page.evaluate((limit) => {
+    const { getImageData } = CanvasRenderingContext2D.prototype;
+    CanvasRenderingContext2D.prototype.getImageData = function (...area) {
+      return this.canvas.height > limit ? new ImageData(1, 1) : getImageData.apply(this, area);
+    };
+  }, limit);
+
+test("sizes the browser can't draw are disabled, and the next largest is used", async ({
+  page,
+}) => {
+  await startExport(page);
+  const { size } = await downloadExport(page);
+  await closeExport(page).click();
+
+  await limitCanvasHeight(page, size.height - 1);
+  await source(page).press("ControlOrMeta+End");
+  await startExport(page);
+  await chooseExportOption(page, "Margin", "Wide");
+  await expect(exportOption(page, "Size")).toHaveText(/1×/);
+  await exportOption(page, "Size").click();
+  await expect(page.getByRole("option", { name: "3×" })).toBeDisabled();
+  await page.getByRole("option", { name: "3×" }).click({ force: true });
+  await page.keyboard.press("Escape");
+  await expect(exportOption(page, "Size")).toHaveText(/1×/);
+});
+
+test("a Diagram too large at every size says so and can't be exported", async ({ page }) => {
+  await limitCanvasHeight(page, 100);
+  await startExport(page);
+  await expect(exportPane(page)).toContainText("too large for this browser");
+  await expect(exportButton(page)).toBeDisabled();
+});
+
+test("a failed drawing says so", async ({ page }) => {
+  await page.evaluate(() => {
+    HTMLCanvasElement.prototype.toBlob = (done) => done(null);
+  });
+  await startExport(page);
+  await exportButton(page).click();
+  await expect(exportPane(page).getByRole("alert")).toHaveText(/Couldn't make the image/);
+});
+
+test("a very tall Expanded image is drawn to its bottom", async ({ page }) => {
+  const long = "A long story in a very short act. ".repeat(6);
+  await source(page).fill(
+    CROWDED.replace("at = 0.1 }", "at = 0.01 }").replace(
+      /acts.tight = "[^"]*"/,
+      `acts.tight = "${long}"`,
+    ),
+  );
+  await startExport(page);
+  await chooseExportOption(page, "Text", "Expanded");
+  await chooseExportOption(page, "Size", "1×");
+  const { png, size } = await downloadExport(page);
+  expect(size.height).toBeGreaterThan(8000);
+
+  const inked = await (
+    await decode(page, png)
+  ).evaluate(({ data, width, height }) => {
+    const sheet = Array.from(data.subarray(0, 3));
+    let count = 0;
+    for (let at = (height - 60) * width * 4; at < data.length; at += 4) {
+      if (sheet.some((value, channel) => Math.abs(value - (data[at + channel] ?? 0)) > 40)) count++;
+    }
+    return count;
+  });
+  expect(inked).toBeGreaterThan(100);
 });
 
 const CROWDED_IN_TWO_ALPHABETS = `meta.title = "Łódź"\n${CROWDED.replace("A long story in a long act", "Zażółć gęślą jaźń")}`;

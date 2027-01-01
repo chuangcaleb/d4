@@ -6,6 +6,7 @@ import styles from "./Select.module.css";
 interface SelectProps<Option extends string> {
   label: string;
   options: readonly Option[];
+  disabledOptions?: readonly Option[] | undefined;
   value: Option;
   onChange: (option: Option) => void;
   defaultOpen?: boolean;
@@ -17,6 +18,7 @@ interface SelectProps<Option extends string> {
 export function Select<Option extends string>({
   label,
   options,
+  disabledOptions = [],
   onChange,
   hasVisibleLabel = false,
   ...rootProps
@@ -53,7 +55,8 @@ export function Select<Option extends string>({
                 key={option}
                 value={option}
                 className={popup.item}
-                onClick={() => onChange(option)}
+                disabled={disabledOptions.includes(option)}
+                onClick={() => disabledOptions.includes(option) || onChange(option)}
               >
                 <Base.ItemText>{option}</Base.ItemText>
                 <Base.ItemIndicator className={styles.check}>✓</Base.ItemIndicator>

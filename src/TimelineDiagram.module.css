@@ -2,6 +2,8 @@
   color: var(--d4-color-ink-soft);
   font-family: var(--d4-font-ui);
   font-size: var(--d4-font-size-diagram);
+  /* Without this, the title's bar ends before Lanes that scroll sideways. */
+  min-inline-size: min-content;
 }
 
 .diagram :is(h2, h3, h4, p, ol) {
@@ -14,7 +16,10 @@
 }
 
 .diagram .title {
-  margin-block-end: var(--d4-space-xl);
+  margin-block-end: calc(2 * var(--d4-space-xl));
+  padding: var(--d4-space-xs) var(--d4-space-l);
+  background: var(--d4-color-muted);
+  color: var(--d4-color-surface-diagram);
   font-size: var(--d4-font-size-title);
   line-height: 1.2;
   overflow-wrap: anywhere;

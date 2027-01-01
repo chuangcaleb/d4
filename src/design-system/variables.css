@@ -1,6 +1,4 @@
-/* The colours, fonts and sizes to restyle the editor with. Override them on :root.
-   An exported file ignores those overrides, and ones that change sizes can crop it.
-   For exports to follow, change the values here. */
+/* Restyle the editor here. Overriding these on :root works too, except in exported files. */
 :root {
   color-scheme: light dark;
   --d4-color-page: light-dark(#bfcbcc, #1e2a2d);

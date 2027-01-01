@@ -54,7 +54,7 @@
   --d4-title-max: 32ch;
   --d4-error-popover-max: 40rem;
   --d4-layer-open-entry: 1;
-  --d4-layer-notice: 2;
+  --d4-layer-floating: 2;
   --d4-layer-popup: 10;
 }
 

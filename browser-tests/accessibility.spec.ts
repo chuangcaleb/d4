@@ -10,6 +10,7 @@ import {
   errorsPane,
   fileButton,
   less,
+  loadTemplate,
   menu,
   more,
   offeredViews,
@@ -19,6 +20,7 @@ import {
   suggestions,
   viewList,
   viewSelect,
+  zoomButton,
 } from "./web-editor";
 
 const WCAG_AA = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
@@ -103,6 +105,20 @@ for (const colorScheme of ["light", "dark"] as const) {
 
       await errorRows(page).first().hover();
       await expectAccessible(page, "pointing at an error");
+    });
+
+    test("the Diagram at Fit is accessible", async ({ page }) => {
+      await loadTemplate(page, "Save the Cat");
+      await showDiagram(page);
+      await zoomButton(page, "Fit").click();
+      await expect(zoomButton(page, "Actual size")).toBeVisible();
+      await expectAccessible(page, "Fit");
+
+      await showEditor(page);
+      await source(page).fill(CROWDED);
+      await showDiagram(page);
+      await expect(more(page, "Tight")).toBeVisible();
+      await expectAccessible(page, "Fit, with cut text");
     });
 
     test("an open Entry is accessible", async ({ page }) => {

@@ -10,6 +10,7 @@ import { ScrollRegion } from "./design-system/ScrollRegion";
 import { Select } from "./design-system/Select";
 import { Draft } from "./draft";
 import { FileMenu } from "./FileMenu";
+import { FitToSpace } from "./FitToSpace";
 import { updateParseState } from "./parseState";
 import { saveAs } from "./saveAs";
 import { goToError, SourceEditor } from "./SourceEditor";
@@ -53,6 +54,8 @@ export function App() {
   const fitsScreen = ({ panes }: View) => !isNarrow || panes.length === 1;
   const offeredViews = views.filter(fitsScreen);
   const view = offeredViews.find(({ name }) => name === chosenView) ?? views[0];
+
+  const [isFit, setIsFit] = useState(false);
 
   const { errors } = parsed;
   const [isErrorsOpen, setIsErrorsOpen] = useState(false);
@@ -147,17 +150,26 @@ export function App() {
         />
       </section>
       <div className={`${styles.pane} ${styles.diagram}`} hidden={!shows("diagram")}>
-        {errors.length > 0 && (
-          <p className={parsed.timeline ? styles.notice : styles.emptyNotice}>
-            {parsed.timeline
-              ? "Showing last valid rendered diagram."
-              : "No last diagram to render."}{" "}
-            <LinkButton onClick={openErrors}>Fix errors.</LinkButton>
-          </p>
-        )}
+        <div className={parsed.timeline && styles.floating}>
+          {errors.length > 0 && (
+            <p className={parsed.timeline ? styles.notice : styles.emptyNotice}>
+              {parsed.timeline
+                ? "Showing last valid rendered diagram."
+                : "No last diagram to render."}{" "}
+              <LinkButton onClick={openErrors}>Fix errors.</LinkButton>
+            </p>
+          )}
+          {parsed.timeline && (
+            <div className={styles.zoom}>
+              <Button onClick={() => setIsFit(!isFit)}>{isFit ? "Actual size" : "Fit"}</Button>
+            </div>
+          )}
+        </div>
         {parsed.timeline && (
           <ScrollRegion label="Diagram" className={styles.scroller}>
-            <TimelineDiagram timeline={parsed.timeline} />
+            <FitToSpace isFit={isFit}>
+              <TimelineDiagram timeline={parsed.timeline} />
+            </FitToSpace>
           </ScrollRegion>
         )}
       </div>

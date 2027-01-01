@@ -190,6 +190,8 @@ function VisibleBlock({
   );
 }
 
+const heightBeforeScaling = (element: HTMLElement) => parseFloat(getComputedStyle(element).height);
+
 function fitText(space: HTMLElement): { lines: number; isCut: boolean }[] {
   let room = space.clientHeight;
   let lineHeight = 1;
@@ -197,7 +199,7 @@ function fitText(space: HTMLElement): { lines: number; isCut: boolean }[] {
     const text = entry.querySelector("p");
     if (!text) return 0;
     lineHeight = parseFloat(getComputedStyle(text).lineHeight);
-    room -= entry.getBoundingClientRect().height - text.getBoundingClientRect().height;
+    room -= heightBeforeScaling(entry) - heightBeforeScaling(text);
     return Math.round(text.scrollHeight / lineHeight);
   });
   const available = Math.floor(room / lineHeight + ROUNDING_TOLERANCE_LINES);

@@ -24,6 +24,11 @@ export const diagramPane = (page: Page) =>
 
 export const credit = (page: Page) => diagramPane(page).getByText("Made with d4.chuangcaleb.com");
 
+export type Zoom = "Fit" | "Actual size";
+
+export const zoomButton = (page: Page, zoom: Zoom) =>
+  page.getByRole("button", { name: zoom, exact: true });
+
 export const laneHeadings = (page: Page) => page.getByRole("heading", { level: 3 });
 
 export const more = (page: Page, name: string) =>
@@ -153,3 +158,29 @@ export async function typeAfter(page: Page, start: string, typed: string) {
   await source(page).press("ControlOrMeta+End");
   await page.keyboard.type(typed);
 }
+
+export const textFitProblems = (page: Page) =>
+  diagramPane(page)
+    .getByRole("listitem")
+    .evaluateAll((items) => {
+      if (items.length === 0) return ["no Entries"];
+      return items.flatMap((item) => {
+        const problems: string[] = [];
+        const texts = [...item.querySelectorAll("p")];
+        for (const text of texts) {
+          const button = text.parentElement?.querySelector("button");
+          const isCut = text.scrollHeight > text.clientHeight + 1;
+          if (isCut && button?.checkVisibility({ visibilityProperty: true }) !== true) {
+            problems.push(`cut without More: ${text.textContent}`);
+          }
+        }
+        const last = texts.at(-1)?.getBoundingClientRect().bottom ?? 0;
+        const isInterval = item.closest("section")?.dataset["type"] === "interval";
+        const next = item.nextElementSibling?.querySelector("h4")?.getBoundingClientRect().top;
+        if (next !== undefined && last > next + 1) problems.push(`overlaps: ${item.textContent}`);
+        if (isInterval && last > item.getBoundingClientRect().bottom + 1) {
+          problems.push(`spills over: ${item.textContent}`);
+        }
+        return problems;
+      });
+    });

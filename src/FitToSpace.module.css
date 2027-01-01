@@ -1,0 +1,15 @@
+.fit {
+  position: relative;
+  block-size: 100%;
+}
+
+.content {
+  min-inline-size: min-content;
+  transform-origin: 0 0;
+}
+
+/* In flow, its height before scaling would still scroll in Firefox. */
+.fit .content {
+  position: absolute;
+  inline-size: 100%;
+}

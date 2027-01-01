@@ -69,12 +69,30 @@ html:has(.app) {
   padding: var(--d4-diagram-padding);
 }
 
-.notice {
+.floating {
   position: absolute;
-  z-index: var(--d4-layer-notice);
-  inset-block-end: var(--d4-diagram-padding);
-  inset-inline-start: var(--d4-diagram-padding);
-  margin-inline-end: var(--d4-diagram-padding);
+  z-index: var(--d4-layer-floating);
+  inset: auto var(--d4-diagram-padding) var(--d4-diagram-padding);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--d4-space-l);
+  pointer-events: none;
+}
+
+.floating > * {
+  pointer-events: auto;
+}
+
+.zoom {
+  margin-inline-start: auto;
+  background: var(--d4-color-surface-diagram);
+  box-shadow:
+    0 0 0 var(--d4-line-size) var(--d4-color-ink),
+    var(--d4-popup-shadow);
+}
+
+.notice {
   padding: var(--d4-space-m) var(--d4-space-l);
   background: var(--d4-color-page);
   box-shadow:
@@ -111,7 +129,8 @@ html:has(.app) {
 .scroller {
   flex: 1;
   padding: var(--d4-diagram-padding);
-  padding-block-end: var(--d4-control-size);
+  /* Keeps the zoom button off the end of the diagram. */
+  padding-block-end: calc(var(--d4-control-size) + 2 * var(--d4-diagram-padding));
   overscroll-behavior: contain;
 }
 

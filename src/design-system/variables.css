@@ -17,7 +17,7 @@
   /* Over the page, too dark for red text: use ink. */
   --d4-color-hover: color-mix(in srgb, var(--d4-color-ink) 14%, transparent);
   --d4-color-current-line: color-mix(in srgb, var(--d4-color-ink) 4%, transparent);
-  --d4-color-hatch: color-mix(in srgb, var(--d4-color-ink) 10%, transparent);
+  --d4-color-hatch: color-mix(in srgb, var(--d4-color-ink) 16%, transparent);
   --d4-color-selection: color-mix(in srgb, var(--d4-color-accent) 35%, transparent);
   --d4-color-error: light-dark(#a3112b, #ff9ca8);
   --d4-color-dim: rgb(0 0 0 / 0.45); /* over the page behind a full-width popup */

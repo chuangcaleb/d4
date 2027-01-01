@@ -10,6 +10,11 @@
   cursor: pointer;
 }
 
+.summary {
+  display: inline-block;
+  user-select: none;
+}
+
 /* Extends the touch target without taking space from the text. */
 .link::after {
   content: "";

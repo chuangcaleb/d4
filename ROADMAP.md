@@ -9,7 +9,6 @@
 Ideas, not commitments. Don't design for them early.
 
 - publish public $schema
-- complete validation rules
 - Image and HTML export
 - Map diagrams
 - JS library for rendering in custom websites

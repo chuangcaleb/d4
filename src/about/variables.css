@@ -4,4 +4,5 @@
   --d4-about-sheet-max-size: 60rem;
   --d4-about-text-max-size: 74ch;
   --d4-about-section-space: 4.5rem;
+  --d4-font-size-inline-code: 0.9em; /* the source font runs larger than Courier Prime */
 }

@@ -140,16 +140,16 @@ body:has(.about) {
   color: var(--d4-color-muted);
 }
 
-/* Body font, so it reads as part of the sentence. */
 .readme :not(pre) > code {
   padding-inline: var(--d4-space-xs);
   background: var(--d4-color-page);
-  font: inherit;
+  font-family: var(--d4-font-source);
+  font-size: var(--d4-font-size-inline-code);
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
 }
 
-/* Muted text on the page colour is below AA. */
+/* Muted on the page colour fails AA. */
 .readme blockquote code {
   color: var(--d4-color-ink);
 }

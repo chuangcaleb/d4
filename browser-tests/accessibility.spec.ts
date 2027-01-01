@@ -14,7 +14,9 @@ import {
   more,
   offeredViews,
   showDiagram,
+  showEditor,
   source,
+  suggestions,
   viewList,
   viewSelect,
 } from "./web-editor";
@@ -50,6 +52,14 @@ for (const colorScheme of ["light", "dark"] as const) {
       // Without motion, no colour is measured while a popup fades in.
       await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
       await page.goto("/");
+    });
+
+    test("autosuggest is accessible", async ({ page }) => {
+      await showEditor(page);
+      await source(page).fill("");
+      await source(page).press("Control+Space");
+      await expect(suggestions(page)).toBeVisible();
+      await expectAccessible(page, "autosuggest");
     });
 
     test("every view is accessible, with popups closed and open", async ({ page }) => {

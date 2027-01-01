@@ -1,0 +1,78 @@
+/* Restyles prism-react-editor/autocomplete.css, so its selectors are repeated here. */
+.pce-ac-wrapper > .pce-ac-tooltip {
+  font-size: var(--d4-font-size-ui);
+  background: var(--d4-color-surface-popup);
+  border-color: var(--d4-color-line);
+  border-radius: 0;
+  box-shadow: var(--d4-popup-shadow);
+  overscroll-behavior: contain;
+}
+
+/* The widget assumes rows are 1.4 times the list's font size when it first opens. */
+.pce-ac-tooltip > ul {
+  margin: 0;
+  font-size: var(--d4-font-size-suggestion-row);
+}
+
+.pce-ac-row {
+  gap: var(--d4-space-m);
+  padding-inline: var(--d4-space-m);
+}
+
+.pce-ac-row[hidden] {
+  display: none;
+}
+
+.pce-ac-row > * {
+  font-size: var(--d4-font-size-source);
+}
+
+.pce-ac-row[aria-selected] {
+  background: var(--d4-color-ink);
+  color: var(--d4-color-surface-popup);
+}
+
+.pce-ac-label {
+  flex-shrink: 0;
+}
+
+.pce-ac-label span {
+  color: inherit;
+  font-weight: 700;
+}
+
+.pce-ac-details {
+  flex-shrink: 1;
+  min-inline-size: 0;
+  opacity: 1;
+}
+
+.pce-ac-icon {
+  flex: none;
+  inline-size: var(--d4-icon-size);
+  block-size: var(--d4-icon-size);
+  background: currentColor;
+  mask: var(--icon) center / contain no-repeat;
+}
+
+.pce-ac-icon-interval {
+  --icon: url("./icons/interval.svg");
+}
+
+.pce-ac-icon-point {
+  --icon: url("./icons/point.svg");
+}
+
+.pce-ac-icon-field {
+  --icon: url("./icons/field.svg");
+}
+
+.pce-ac-icon-value {
+  --icon: url("./icons/value.svg");
+}
+
+@media (hover: hover) {
+  .pce-ac-row:not([aria-selected]):hover {
+    background: var(--d4-color-hover);
+  }
+}

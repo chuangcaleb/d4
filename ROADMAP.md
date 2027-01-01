@@ -13,7 +13,6 @@ Ideas, not commitments. Don't design for them early.
 - Image and HTML export
 - Map diagrams
 - JS library for rendering in custom websites
-- Editor autocomplete through JSON Schema
 - Obsidian/Markdown renderer
 - Custom appearance options in YAML
 - Themes

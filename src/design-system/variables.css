@@ -28,6 +28,7 @@
   --d4-font-size-small: 0.875rem;
   --d4-font-size-diagram: 0.875rem;
   --d4-font-size-source: 0.8125rem;
+  --d4-font-size-suggestion-row: calc(var(--d4-control-size) / 1.4); /* sets the row's height */
   --d4-space-xs: 0.25rem;
   --d4-space-s: 0.375rem;
   --d4-space-m: 0.5rem;

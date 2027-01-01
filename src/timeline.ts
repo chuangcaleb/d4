@@ -300,7 +300,7 @@ function edgeAndTarget(at: RelativePosition): ["start" | "center" | "end", strin
 }
 
 /** How `data` and relative positions name an entry. */
-function entryReference(laneKey: string, key: string): string {
+export function entryReference(laneKey: string, key: string): string {
   return `${laneKey}.${key}`;
 }
 
@@ -309,7 +309,7 @@ function pathToAt(laneKey: string, key: string): string[] {
 }
 
 /** `final_act_begins` becomes "Final Act Begins". Existing capitals are kept. */
-function labelFromKey(key: string): string {
+export function labelFromKey(key: string): string {
   return key
     .split("_")
     .filter(Boolean)

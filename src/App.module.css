@@ -70,26 +70,26 @@ html:has(.app) {
 }
 
 .corners {
-  position: absolute;
-  z-index: var(--d4-layer-floating);
-  inset: auto var(--d4-diagram-padding) var(--d4-diagram-padding);
   display: flex;
-  flex-wrap: wrap;
   align-items: end;
   gap: var(--d4-space-l);
+  margin: var(--d4-space-xl);
+}
+
+.overDiagram {
+  position: absolute;
+  z-index: var(--d4-layer-over-diagram);
+  inset: auto 0 0;
   pointer-events: none;
 }
 
-.corners > * {
+.overDiagram > * {
   pointer-events: auto;
 }
 
-/* Takes its own space, so nothing covers a diagram that can't scroll. */
-.below {
-  position: relative;
+.belowDiagram {
   order: 1;
-  inset: auto;
-  margin: 0 var(--d4-diagram-padding) var(--d4-diagram-padding);
+  margin-block-start: 0;
 }
 
 .zoom {
@@ -137,11 +137,14 @@ html:has(.app) {
 .scroller {
   flex: 1;
   padding: var(--d4-diagram-padding);
-  /* Keeps the zoom button off the end of the diagram. */
-  --below-diagram: calc(var(--d4-control-size) + 2 * var(--d4-diagram-padding));
-  padding-block-end: var(--below-diagram);
-  scroll-padding-block-end: var(--below-diagram);
+  padding-block-end: var(--d4-control-size);
+  /* Scrolls a "More" focused by keyboard clear of the zoom button. */
+  scroll-padding-block-end: calc(var(--d4-control-size) + var(--d4-space-xl));
   overscroll-behavior: contain;
+}
+
+.belowDiagram + .scroller {
+  padding-block-end: 0;
 }
 
 .below + .scroller {

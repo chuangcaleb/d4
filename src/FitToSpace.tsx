@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import styles from "./FitToSpace.module.css";
 
 interface FitToSpaceProps {
@@ -7,33 +7,30 @@ interface FitToSpaceProps {
 }
 
 export function FitToSpace({ isFit, children }: FitToSpaceProps) {
-  const outerRef = useRef<HTMLDivElement>(null);
-  const innerRef = useRef<HTMLDivElement>(null);
-  const [scale, setScale] = useState(1);
-
-  useLayoutEffect(() => {
-    const outer = outerRef.current;
-    const inner = innerRef.current;
-    if (!isFit || !outer || !inner) return;
-    const measure = () => {
-      const isHidden = inner.offsetHeight === 0;
-      if (isHidden) return;
-      setScale(
-        Math.min(1, outer.clientWidth / inner.offsetWidth, outer.clientHeight / inner.offsetHeight),
-      );
-    };
-    measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(outer);
-    observer.observe(inner);
-    return () => observer.disconnect();
-  }, [isFit]);
-
   return (
-    <div ref={outerRef} className={isFit ? styles.fit : undefined}>
-      <div ref={innerRef} className={styles.content} style={isFit ? { scale } : {}}>
+    <div className={isFit ? styles.fit : undefined}>
+      <div ref={isFit ? keepFitting : null} className={styles.content}>
         {children}
       </div>
     </div>
   );
+}
+
+function keepFitting(content: HTMLElement | null) {
+  if (!content?.parentElement) return;
+  const space = content.parentElement;
+  const observer = new ResizeObserver(() => {
+    const scale = Math.min(
+      1,
+      space.clientWidth / content.offsetWidth,
+      space.clientHeight / content.offsetHeight,
+    );
+    content.style.scale = String(scale);
+  });
+  observer.observe(space);
+  observer.observe(content);
+  return () => {
+    observer.disconnect();
+    content.style.scale = "";
+  };
 }

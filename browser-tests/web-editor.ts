@@ -24,10 +24,10 @@ export const diagramPane = (page: Page) =>
 
 export const credit = (page: Page) => diagramPane(page).getByText("Made with d4.chuangcaleb.com");
 
-export type Zoom = "Fit" | "Actual size";
+export type Zoom = "Fit" | "Actual";
 
-export const zoomButton = (page: Page, zoom: Zoom) =>
-  page.getByRole("button", { name: zoom, exact: true });
+export const zoomButton = (page: Page, current: Zoom) =>
+  page.getByRole("button", { name: `Zoom: ${current}`, exact: true });
 
 export const laneHeadings = (page: Page) => page.getByRole("heading", { level: 3 });
 

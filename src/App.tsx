@@ -56,6 +56,7 @@ export function App() {
   const view = offeredViews.find(({ name }) => name === chosenView) ?? views[0];
 
   const [isFit, setIsFit] = useState(false);
+  const zoom = isFit ? "Fit" : "Actual";
 
   const { errors } = parsed;
   const [isErrorsOpen, setIsErrorsOpen] = useState(false);
@@ -154,12 +155,16 @@ export function App() {
       <div className={`${styles.pane} ${styles.diagram}`} hidden={!shows("diagram")}>
         {parsed.timeline ? (
           <>
-            <div className={isFit ? `${styles.corners} ${styles.below}` : styles.corners}>
+            <div
+              className={`${styles.corners} ${isFit ? styles.belowDiagram : styles.overDiagram}`}
+            >
               {errors.length > 0 && (
                 <p className={styles.notice}>Showing last valid rendered diagram. {fixErrors}</p>
               )}
               <div className={styles.zoom}>
-                <Button onClick={() => setIsFit(!isFit)}>{isFit ? "Actual size" : "Fit"}</Button>
+                <Button aria-label={`Zoom: ${zoom}`} onClick={() => setIsFit(!isFit)}>
+                  {zoom}
+                </Button>
               </div>
             </div>
             <ScrollRegion label="Diagram" className={styles.scroller}>

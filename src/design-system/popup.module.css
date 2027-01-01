@@ -1,6 +1,6 @@
 /* Shared by everything that opens a popup, so a change to the phone layout happens once. */
 .positioner {
-  z-index: var(--d4-layer-over-page);
+  z-index: var(--d4-layer-popover);
   outline: 0;
 }
 

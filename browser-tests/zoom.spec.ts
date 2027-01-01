@@ -135,3 +135,18 @@ test("the zoom button and error notice never cover each other or the last Entrie
   const noticeAtFit = await roundedBox(errorNotice(page));
   expect((await roundedBox(credit(page))).bottom).toBeLessThanOrEqual(noticeAtFit.top);
 });
+
+test.describe("on a touch screen", () => {
+  test.use({ hasTouch: true });
+
+  test("the zoom button looks compact, with a 44px touch area", async ({ page }) => {
+    await showDiagram(page);
+    const { left, top, bottom } = await roundedBox(zoomButton(page, "Actual"));
+    expect(bottom - top).toBe(32);
+
+    await page.touchscreen.tap(left + 5, top - 5);
+    await expect(zoomButton(page, "Fit")).toBeVisible();
+    await page.touchscreen.tap(left + 30, bottom + 5);
+    await expect(zoomButton(page, "Actual")).toBeVisible();
+  });
+});

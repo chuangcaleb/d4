@@ -100,6 +100,18 @@ html:has(.app) {
     var(--d4-popup-shadow);
 }
 
+.zoom > button {
+  position: relative;
+  min-block-size: calc(2 * var(--d4-space-xl));
+}
+
+/* Extends the touch target without making the button look taller. */
+.zoom > button::after {
+  content: "";
+  position: absolute;
+  inset: calc((100% - var(--d4-control-size)) / 2) 0;
+}
+
 .notice {
   padding: var(--d4-space-m) var(--d4-space-l);
   background: var(--d4-color-page);

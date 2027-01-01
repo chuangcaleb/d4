@@ -91,8 +91,8 @@ test("Fit follows the pane's size", async ({ page }) => {
     const pane = await roundedBox(diagramPane(page));
     const { right } = await roundedBox(title(page));
     const { bottom } = await roundedBox(credit(page));
-    // The pane's own padding is 24px, and 80px at the bottom for the button.
-    const spare = [pane.right - 24 - right, pane.bottom - 80 - bottom];
+    const padding = 24;
+    const spare = [pane.right - padding - right, pane.bottom - padding - bottom];
     expect(Math.min(...spare.map(Math.abs)), JSON.stringify(size)).toBeLessThanOrEqual(1);
   }
 });
@@ -111,7 +111,7 @@ test("Fit follows the Source, and its text still fits its Entries", async ({ pag
   expect(await textFitProblems(page)).toEqual([]);
 });
 
-test("the error notice leaves the zoom button where it was, uncovered", async ({ page }) => {
+test("the error notice covers neither the zoom button nor the Diagram at Fit", async ({ page }) => {
   if (!isNarrow(page)) await page.setViewportSize({ width: 768, height: 740 });
   await showDiagram(page);
   const before = await roundedBox(zoomButton(page, "Fit"));
@@ -123,4 +123,8 @@ test("the error notice leaves the zoom button where it was, uncovered", async ({
   const button = await roundedBox(zoomButton(page, "Fit"));
   expect(button).toEqual(before);
   expect(notice.bottom <= button.top || notice.right <= button.left).toBe(true);
+
+  await zoomButton(page, "Fit").click();
+  await expectWholeDiagram(page);
+  expect((await roundedBox(credit(page))).bottom).toBeLessThanOrEqual(notice.top);
 });

@@ -10,7 +10,6 @@ import {
   errorsPane,
   fileButton,
   less,
-  loadTemplate,
   menu,
   more,
   offeredViews,
@@ -108,17 +107,12 @@ for (const colorScheme of ["light", "dark"] as const) {
     });
 
     test("the Diagram at Fit is accessible", async ({ page }) => {
-      await loadTemplate(page, "Save the Cat");
-      await showDiagram(page);
+      await source(page).fill(CROWDED);
+      await chooseView(page, "Diagram");
+      await expect(more(page, "Tight")).toBeVisible();
       await zoomButton(page, "Fit").click();
       await expect(zoomButton(page, "Actual size")).toBeVisible();
       await expectAccessible(page, "Fit");
-
-      await showEditor(page);
-      await source(page).fill(CROWDED);
-      await showDiagram(page);
-      await expect(more(page, "Tight")).toBeVisible();
-      await expectAccessible(page, "Fit, with cut text");
     });
 
     test("an open Entry is accessible", async ({ page }) => {

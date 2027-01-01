@@ -107,6 +107,8 @@ export function App() {
     if (editor.current) goToError(editor.current, parsed.source, error);
   };
 
+  const fixErrors = <LinkButton onClick={openErrors}>Fix errors.</LinkButton>;
+
   return (
     <div className={styles.app} style={{ "--pane-count": panes.length }}>
       <header className={styles.header}>
@@ -150,27 +152,24 @@ export function App() {
         />
       </section>
       <div className={`${styles.pane} ${styles.diagram}`} hidden={!shows("diagram")}>
-        <div className={parsed.timeline && styles.floating}>
-          {errors.length > 0 && (
-            <p className={parsed.timeline ? styles.notice : styles.emptyNotice}>
-              {parsed.timeline
-                ? "Showing last valid rendered diagram."
-                : "No last diagram to render."}{" "}
-              <LinkButton onClick={openErrors}>Fix errors.</LinkButton>
-            </p>
-          )}
-          {parsed.timeline && (
-            <div className={styles.zoom}>
-              <Button onClick={() => setIsFit(!isFit)}>{isFit ? "Actual size" : "Fit"}</Button>
+        {parsed.timeline ? (
+          <>
+            <div className={isFit ? `${styles.corners} ${styles.below}` : styles.corners}>
+              {errors.length > 0 && (
+                <p className={styles.notice}>Showing last valid rendered diagram. {fixErrors}</p>
+              )}
+              <div className={styles.zoom}>
+                <Button onClick={() => setIsFit(!isFit)}>{isFit ? "Actual size" : "Fit"}</Button>
+              </div>
             </div>
-          )}
-        </div>
-        {parsed.timeline && (
-          <ScrollRegion label="Diagram" className={styles.scroller}>
-            <FitToSpace isFit={isFit}>
-              <TimelineDiagram timeline={parsed.timeline} />
-            </FitToSpace>
-          </ScrollRegion>
+            <ScrollRegion label="Diagram" className={styles.scroller}>
+              <FitToSpace isFit={isFit}>
+                <TimelineDiagram timeline={parsed.timeline} />
+              </FitToSpace>
+            </ScrollRegion>
+          </>
+        ) : (
+          <p className={styles.emptyNotice}>No last diagram to render. {fixErrors}</p>
         )}
       </div>
       {shows("errors") && (

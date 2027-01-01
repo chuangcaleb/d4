@@ -69,7 +69,7 @@ html:has(.app) {
   padding: var(--d4-diagram-padding);
 }
 
-.floating {
+.corners {
   position: absolute;
   z-index: var(--d4-layer-floating);
   inset: auto var(--d4-diagram-padding) var(--d4-diagram-padding);
@@ -80,13 +80,21 @@ html:has(.app) {
   pointer-events: none;
 }
 
-.floating > * {
+.corners > * {
   pointer-events: auto;
+}
+
+/* Takes its own space, so nothing covers a diagram that can't scroll. */
+.below {
+  position: relative;
+  order: 1;
+  inset: auto;
+  margin: 0 var(--d4-diagram-padding) var(--d4-diagram-padding);
 }
 
 .zoom {
   margin-inline-start: auto;
-  background: var(--d4-color-surface-diagram);
+  background: var(--d4-color-surface-popup);
   box-shadow:
     0 0 0 var(--d4-line-size) var(--d4-color-ink),
     var(--d4-popup-shadow);
@@ -130,8 +138,14 @@ html:has(.app) {
   flex: 1;
   padding: var(--d4-diagram-padding);
   /* Keeps the zoom button off the end of the diagram. */
-  padding-block-end: calc(var(--d4-control-size) + 2 * var(--d4-diagram-padding));
+  --below-diagram: calc(var(--d4-control-size) + 2 * var(--d4-diagram-padding));
+  padding-block-end: var(--below-diagram);
+  scroll-padding-block-end: var(--below-diagram);
   overscroll-behavior: contain;
+}
+
+.below + .scroller {
+  padding-block-end: var(--d4-diagram-padding);
 }
 
 @media (width < 768px) {

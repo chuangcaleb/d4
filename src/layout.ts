@@ -29,11 +29,12 @@ export interface Layout {
   lanes: { lane: Lane; blocks: Block[] }[];
 }
 
-export function computeLayout(timeline: Timeline): Layout {
-  const lanes = timeline.lanes.map((lane) => ({
-    lane,
-    blocks: lane.type === "interval" ? intervalBlocks(lane.entries) : pointBlocks(lane.entries),
-  }));
+export function computeLayout(timeline: Timeline, isExpanded = false): Layout {
+  const lanes = timeline.lanes.map((lane) => {
+    const blocks =
+      lane.type === "interval" ? intervalBlocks(lane.entries) : pointBlocks(lane.entries);
+    return { lane, blocks: isExpanded ? blocks.map(reserveText) : blocks };
+  });
 
   const positions = lanes
     .flatMap(({ blocks }) => blocks)
@@ -44,6 +45,9 @@ export function computeLayout(timeline: Timeline): Layout {
 
   return { positions, lanes };
 }
+
+const reserveText = (block: Block): Block =>
+  block.reserves === "text past the end" ? block : { ...block, reserves: "text" };
 
 function intervalBlocks(intervals: Interval[]): Block[] {
   return intervals.map((interval) => ({

@@ -1,8 +1,19 @@
+.backdrop {
+  inline-size: min-content;
+}
+
+.paper {
+  background: var(--d4-color-paper);
+}
+
+.blue {
+  background: var(--d4-color-surface-diagram);
+}
+
 .sheet {
   /* Lane sizes, not the title, set the width. */
   inline-size: min-content;
   padding: var(--d4-diagram-padding);
-  background: var(--d4-color-surface-diagram);
   /* Keeps letter widths, so line breaks too, the same at every pixel density. */
   text-rendering: geometricPrecision;
 }

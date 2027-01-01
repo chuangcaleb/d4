@@ -29,6 +29,7 @@ import {
   roundedBox,
   source,
   startExport,
+  textFitProblems,
   title,
   viewList,
   viewSelect,
@@ -147,6 +148,82 @@ for (const [theme, chosen] of [
     await expect(preview(page)).toHaveCSS("background-color", `rgb(${sheet.join(", ")})`);
   });
 }
+
+test("Margin sets the space around the Diagram, and keeps the background", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "light" });
+  await startExport(page);
+  const normal = await downloadExport(page);
+
+  for (const [margin, pixels] of [
+    ["Narrow", 12],
+    ["Wide", 48],
+  ] as const) {
+    await chooseExportOption(page, "Margin", margin);
+    const { png, size } = await downloadExport(page);
+    const extra = (pixels - MARGIN) * 2 * PNG_SCALE;
+    expect(size).toEqual({
+      width: normal.size.width + extra,
+      height: normal.size.height + extra,
+    });
+    expect(await cornerColour(page, png)).toEqual([...colours.light.sheet, 255]);
+  }
+});
+
+test("a Transparent background leaves the margin empty", async ({ page }) => {
+  await startExport(page);
+  await chooseExportOption(page, "Background", "Transparent");
+  const { png } = await downloadExport(page);
+  expect(await cornerColour(page, png)).toEqual([0, 0, 0, 0]);
+  if (isNarrow(page)) await chooseExportView(page, "Diagram");
+  await expect(preview(page)).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+});
+
+test("hiding the title removes it from the preview and the file", async ({ page }) => {
+  await startExport(page);
+  const shown = await downloadExport(page);
+  await chooseExportOption(page, "Title", "Hide");
+  await expect(preview(page).getByRole("heading", { level: 2 })).toHaveCount(0);
+  expect((await downloadExport(page)).size.height).toBeLessThan(shown.size.height);
+});
+
+const collapsedNote = (page: Page) => exportPane(page).getByText(/collapsed/);
+
+test("Expanded shows every Entry's whole text, and the note about collapsed ones goes", async ({
+  page,
+}) => {
+  await source(page).fill(CROWDED.replace("at = 0.1 }", "at = 0.01 }"));
+  await startExport(page);
+  await expect(collapsedNote(page)).toHaveText(
+    "2 entries are collapsed. Choose Expanded to show all text.",
+  );
+  const collapsed = await downloadExport(page);
+
+  await chooseExportOption(page, "Text", "Expanded");
+  await expect(collapsedNote(page)).toBeHidden();
+  const expanded = await downloadExport(page);
+  expect(expanded.size.height).toBeGreaterThan(collapsed.size.height * 2);
+
+  if (isNarrow(page)) await chooseExportView(page, "Diagram");
+  await expect.poll(() => textFitProblems(page)).toEqual([]);
+  expect(
+    await preview(page)
+      .locator("p")
+      .evaluateAll((texts) => texts.filter((p) => p.scrollHeight > p.clientHeight + 1).length),
+  ).toBe(0);
+});
+
+test("the note counts the collapsed Entries, and is absent when none are", async ({ page }) => {
+  await source(page).fill(CROWDED.replaceAll(/"A long story[^"]*"/g, '"Short."'));
+  await startExport(page);
+  await expect(collapsedNote(page)).toBeHidden();
+  await closeExport(page).click();
+
+  await source(page).fill(CROWDED.replace(/"A long story in a long act[^"]*"/, '"Short."'));
+  await startExport(page);
+  await expect(collapsedNote(page)).toHaveText(
+    "1 entry is collapsed. Choose Expanded to show all text.",
+  );
+});
 
 const CROWDED_IN_TWO_ALPHABETS = `meta.title = "Łódź"\n${CROWDED.replace("A long story in a long act", "Zażółć gęślą jaźń")}`;
 

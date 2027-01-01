@@ -39,6 +39,7 @@ export function App() {
   const zoom = isFit ? "Fit" : "Actual";
 
   const exportOptions = useExportOptions();
+  const [collapsedCount, setCollapsedCount] = useState(0);
 
   const editor = useRef<PrismEditor>(null);
   const errorsPane = useRef<HTMLElement>(null);
@@ -130,7 +131,7 @@ export function App() {
           hidden={!shows("export")}
         >
           {lastValidNotice}
-          <ExportForm form={exportOptions.form} draw={draw} />
+          <ExportForm form={exportOptions.form} draw={draw} collapsedCount={collapsedCount} />
         </section>
       )}
       <div
@@ -159,6 +160,7 @@ export function App() {
                     ref={exportSheet}
                     timeline={parsed.timeline}
                     options={exportOptions.options}
+                    onCollapsedCount={setCollapsedCount}
                   />
                 ) : (
                   <TimelineDiagram timeline={parsed.timeline} />

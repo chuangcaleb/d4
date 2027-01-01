@@ -1,4 +1,12 @@
-import { useId, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+} from "react";
 import { LinkSummary } from "./design-system/LinkButton";
 import {
   MIN_ENTRY_HEIGHT_REM,
@@ -22,14 +30,22 @@ interface TimelineDiagramProps {
   timeline: Timeline;
   hasCredit?: boolean;
   hasMore?: boolean;
+  /** Shows every Entry's whole text, however tall that makes the Diagram. */
+  isExpanded?: boolean;
+  hasTitle?: boolean;
+  onCollapsedCount?: ((count: number) => void) | undefined;
 }
 
 export function TimelineDiagram({
   timeline,
   hasCredit = true,
   hasMore = true,
+  isExpanded = false,
+  hasTitle = true,
+  onCollapsedCount,
 }: TimelineDiagramProps) {
-  const layout = computeLayout(timeline);
+  const layout = computeLayout(timeline, isExpanded);
+  const reportCollapsed = useCollapsedTotal(onCollapsedCount);
   const grid = gridRows(layout.positions);
   const style = {
     "--line-height": `${LINE_HEIGHT_REM}rem`,
@@ -39,7 +55,7 @@ export function TimelineDiagram({
   } satisfies CSSProperties;
   return (
     <div className={hasMore ? styles.diagram : `${styles.diagram} ${styles.withoutMore}`}>
-      {timeline.title && <h2 className={styles.title}>{timeline.title}</h2>}
+      {hasTitle && timeline.title && <h2 className={styles.title}>{timeline.title}</h2>}
       <div className={styles.timeline} style={style}>
         {layout.lanes.map(({ lane, blocks }, index) => (
           <LaneDiagram
@@ -48,11 +64,26 @@ export function TimelineDiagram({
             blocks={blocks}
             grid={grid}
             column={`lane${index}`}
+            isExpanded={isExpanded}
+            onCollapsed={reportCollapsed}
           />
         ))}
         {hasCredit && <p className={styles.credit}>Made with d4.chuangcaleb.com</p>}
       </div>
     </div>
+  );
+}
+
+type ReportCollapsed = (block: string, count: number) => void;
+
+function useCollapsedTotal(onTotal: ((total: number) => void) | undefined): ReportCollapsed {
+  const counts = useRef(new Map<string, number>());
+  return useCallback(
+    (block, count) => {
+      counts.current.set(block, count);
+      onTotal?.([...counts.current.values()].reduce((total, each) => total + each, 0));
+    },
+    [onTotal],
   );
 }
 
@@ -89,17 +120,27 @@ function LaneDiagram({
   blocks,
   grid,
   column,
+  isExpanded,
+  onCollapsed,
 }: {
   lane: Lane;
   blocks: Block[];
   grid: Grid;
   column: string;
+  isExpanded: boolean;
+  onCollapsed: ReportCollapsed;
 }) {
   return (
     <section className={styles.lane} data-type={lane.type} style={{ gridColumn: column }}>
       <h3 className={styles.laneLabel}>{lane.label}</h3>
       {blocks.map((block) => (
-        <InvisibleSizer key={block.start} type={lane.type} block={block} grid={grid} />
+        <InvisibleSizer
+          key={block.start}
+          type={lane.type}
+          block={block}
+          grid={grid}
+          isExpanded={isExpanded}
+        />
       ))}
       <ol>
         {blocks.map((block) => (
@@ -108,6 +149,8 @@ function LaneDiagram({
             type={lane.type}
             entries={block.entries}
             gridRow={block.canPassEnd ? grid.areaPastEnd(block) : grid.area(block)}
+            isExpanded={isExpanded}
+            onCollapsed={onCollapsed}
           />
         ))}
       </ol>
@@ -126,10 +169,21 @@ function LaneDiagram({
   );
 }
 
-function InvisibleSizer({ type, block, grid }: { type: Lane["type"]; block: Block; grid: Grid }) {
+function InvisibleSizer({
+  type,
+  block,
+  grid,
+  isExpanded,
+}: {
+  type: Lane["type"];
+  block: Block;
+  grid: Grid;
+  isExpanded: boolean;
+}) {
   if (block.reserves === "nothing") return null;
   const isPastEnd = block.reserves === "text past the end";
-  const maxLines = block.reserves === "labels" ? 0 : isPastEnd ? undefined : MIN_TEXT_LINES;
+  const showsAll = isExpanded || isPastEnd;
+  const maxLines = block.reserves === "labels" ? 0 : showsAll ? undefined : MIN_TEXT_LINES;
   return (
     <div
       className={`${styles.reserved} ${styles[type]}`}
@@ -146,10 +200,14 @@ function VisibleBlock({
   type,
   entries,
   gridRow,
+  isExpanded,
+  onCollapsed,
 }: {
   type: Lane["type"];
   entries: Entry[];
   gridRow: string;
+  isExpanded: boolean;
+  onCollapsed: ReportCollapsed;
 }) {
   const availableSpace = useRef<HTMLLIElement>(null);
   const [fit, setFit] = useState<{ lines: number; isCollapsible: boolean }[]>([]);
@@ -157,7 +215,7 @@ function VisibleBlock({
 
   useLayoutEffect(() => {
     const space = availableSpace.current;
-    if (!space) return;
+    if (!space || isExpanded) return;
     const measure = () => setFit(fitText(space));
     measure();
     const observer = new ResizeObserver(measure);
@@ -166,7 +224,16 @@ function VisibleBlock({
     for (const text of space.querySelectorAll(`.${styles.heading}, summary`))
       observer.observe(text);
     return () => observer.disconnect();
-  }, [entries]);
+  }, [entries, isExpanded]);
+
+  const fitted = isExpanded ? [] : fit;
+  const collapsed = entries.filter(
+    (entry, index) => entry.text && fitted[index]?.isCollapsible,
+  ).length;
+  useEffect(() => {
+    onCollapsed(blockName, collapsed);
+    return () => onCollapsed(blockName, 0);
+  }, [blockName, collapsed, onCollapsed]);
 
   return (
     <li ref={availableSpace} className={styles[type]} style={{ gridRow }}>
@@ -175,8 +242,8 @@ function VisibleBlock({
           <EntryText
             key={entry.key}
             entry={entry}
-            maxLines={fit[index]?.lines}
-            isCollapsible={Boolean(entry.text) && fit[index]?.isCollapsible}
+            maxLines={fitted[index]?.lines}
+            isCollapsible={Boolean(entry.text) && fitted[index]?.isCollapsible}
             blockName={blockName}
           />
         ))}

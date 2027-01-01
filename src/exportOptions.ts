@@ -1,16 +1,31 @@
 import { useForm, useWatch } from "react-hook-form";
 import { fileStem } from "./fileStem";
 
-export const CHOICES = {
-  colours: ["Light", "Dark"],
-} as const;
+export interface ExportOptions {
+  text: "Collapsed" | "Expanded";
+  colours: "Light" | "Dark";
+  background: "Blue sheet" | "Transparent";
+  margin: "Narrow" | "Normal" | "Wide";
+  title: "Show" | "Hide";
+  fileName: string;
+}
 
-export type ExportOptions = {
-  [Option in keyof typeof CHOICES]: (typeof CHOICES)[Option][number];
-} & { fileName: string };
+export type Choice = Exclude<keyof ExportOptions, "fileName">;
+
+export const CHOICES: { [Name in Choice]: readonly ExportOptions[Name][] } = {
+  text: ["Collapsed", "Expanded"],
+  colours: ["Light", "Dark"],
+  background: ["Blue sheet", "Transparent"],
+  margin: ["Narrow", "Normal", "Wide"],
+  title: ["Show", "Hide"],
+};
 
 const defaultOptions = (title: string | undefined): ExportOptions => ({
+  text: "Collapsed",
   colours: matchMedia("(prefers-color-scheme: dark)").matches ? "Dark" : "Light",
+  background: "Blue sheet",
+  margin: "Normal",
+  title: "Show",
   fileName: fileStem(title),
 });
 

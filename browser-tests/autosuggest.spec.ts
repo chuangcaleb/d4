@@ -98,13 +98,13 @@ test("a long list wraps to its last row, which is announced as the last", async 
   const keys = Array.from({ length: 18 }, (_, index) => `beat_${index + 1}`);
   const points = keys.map((key, index) => `      ${key}: { at: 0.${index + 10} }\n`).join("");
   await typeAfter(page, `shape:\n  m:\n    type: point\n    entries:\n${points}data:\n  `, "m");
-  await expect(suggestion(page, "m.beat_10")).toBeVisible();
+  const selected = suggestions(page).getByRole("option", { selected: true });
+  await expect(selected).toHaveText(/Beat 1$/);
   await page.keyboard.press("ArrowUp");
 
-  const last = suggestion(page, "m.beat_18");
-  await expect(last).toBeInViewport({ ratio: 0.99 });
-  await expect(last).toHaveAttribute("aria-posinset", "18");
-  await expect(last).toHaveAttribute("aria-selected", "true");
+  await expect(selected).toHaveText(/Beat 18$/);
+  await expect(selected).toHaveAttribute("aria-posinset", "18");
+  await expect(selected).toBeInViewport({ ratio: 0.99 });
 });
 
 test("a new line in data lists the entries without text", async ({ page }) => {

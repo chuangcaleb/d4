@@ -2,7 +2,8 @@
 
 ## Next, in order
 
-1. Presets
+1. Diagram export: PNG, JPEG, SVG, HTML and PDF
+2. Presets
 
 ## Later
 

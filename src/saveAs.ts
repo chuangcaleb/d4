@@ -1,4 +1,4 @@
-import { fileName } from "./fileName";
+import { fileStem } from "./fileStem";
 
 declare global {
   interface Window {
@@ -14,7 +14,7 @@ const MIME_TYPE = "application/yaml";
 const REVOKE_DELAY_MS = 60_000;
 
 export async function saveAs(source: string, title: string | undefined): Promise<boolean> {
-  const suggestedName = `${fileName(title)}.yaml`;
+  const suggestedName = `${fileStem(title)}.yaml`;
   if (!window.showSaveFilePicker) return downloadAs(source, suggestedName);
   try {
     const handle = await window.showSaveFilePicker({

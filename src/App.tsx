@@ -82,7 +82,7 @@ export function App() {
 
   const save = async () => {
     const { source } = draft;
-    // `parsed` trails the typing, so read the title from what is being saved.
+    // `parsed` trails the typing.
     const { timeline } = updateParseState(parsed, source);
     if (await saveAs(source, timeline?.title)) draft.markSaved(source);
   };

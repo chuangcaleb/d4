@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Dialog, type Page } from "@playwright/test";
 import {
   chooseView,
   clickSaveAs,
@@ -36,12 +36,12 @@ async function typeAfterTitle(page: Page, text: string) {
   await page.keyboard.type(text);
 }
 
-/** Answers the next dialog and resolves to its message. */
+/** Answers the next dialog and resolves to it. */
 function answerNextDialog(page: Page, answer: "accept" | "dismiss", text?: string) {
-  return new Promise<string>((resolve) => {
+  return new Promise<Dialog>((resolve) => {
     page.once("dialog", async (dialog) => {
       await (answer === "accept" ? dialog.accept(text) : dialog.dismiss());
-      resolve(dialog.message());
+      resolve(dialog);
     });
   });
 }
@@ -61,12 +61,12 @@ test("unsaved changes are kept or replaced as the author answers", async ({ page
 
   const refused = answerNextDialog(page, "dismiss");
   await loadTemplate(page, "Save the Cat");
-  expect(await refused).toBe(QUESTION);
+  expect((await refused).message()).toBe(QUESTION);
   await expect(source(page)).toHaveValue(edited);
 
   const agreed = answerNextDialog(page, "accept");
   await loadTemplate(page, "Save the Cat");
-  expect(await agreed).toBe(QUESTION);
+  expect((await agreed).message()).toBe(QUESTION);
   await expect(source(page)).toHaveValue(SAVE_THE_CAT_SOURCE);
 });
 
@@ -120,12 +120,12 @@ test("the draft survives a reload, still unsaved", async ({ page }) => {
   await expect(source(page)).toHaveValue(edited);
   const asked = answerNextDialog(page, "dismiss");
   await loadTemplate(page, "Save the Cat");
-  expect(await asked).toBe(QUESTION);
+  expect((await asked).message()).toBe(QUESTION);
 });
 
 const saveAsTriggers = { "the button": clickSaveAs, "Cmd/Ctrl+S": pressSaveHotkey };
 
-/** The native file picker cannot be driven, so it returns a file in the browser's private storage. */
+/** Playwright cannot drive the native picker. */
 async function stubFilePicker(page: Page) {
   await page.addInitScript(() => {
     if (!("showSaveFilePicker" in window)) return;
@@ -158,15 +158,12 @@ for (const [trigger, startSaveAs] of Object.entries(saveAsTriggers)) {
       await expect.poll(() => savedFile(page, "star-wars-a-new-hope-redux.yaml")).toBe(edited);
     } else {
       const download = page.waitForEvent("download");
-      let suggested: string | undefined;
-      page.once("dialog", (dialog) => {
-        suggested = dialog.defaultValue();
-        // Always name the file: WebKit does not fill in the prompt's default by itself.
-        void dialog.accept("my-story");
-      });
+      // Always name the file: WebKit does not fill in the prompt's default by itself.
+      const asked = answerNextDialog(page, "accept", "my-story");
       await startSaveAs(page);
+      expect((await asked).message()).toBe("Save as");
+      expect((await asked).defaultValue()).toBe("star-wars-a-new-hope-redux.yaml");
       const file = await download;
-      expect(suggested).toBe("star-wars-a-new-hope-redux.yaml");
       expect(file.suggestedFilename()).toBe("my-story.yaml");
       expect(await readFile(await file.path(), "utf8")).toBe(edited);
     }
@@ -201,20 +198,15 @@ test("a title with nothing usable in it, or no title, suggests timeline.yaml", a
   const starter = await source(page).inputValue();
   const titleLine = `  title: "${STARTER_TITLE}"\n`;
 
-  for (const replacement of ['  title: "?! / …"\n', "  {}\n"]) {
+  for (const replacement of ['  title: "?! / ❤️"\n', "  {}\n"]) {
     await source(page).fill(starter.replace(titleLine, replacement));
     if (browserName === "chromium") {
       await clickSaveAs(page);
       await expect.poll(() => savedFile(page, "timeline.yaml")).toContain(replacement);
     } else {
-      const suggested = new Promise<string>((resolve) => {
-        page.once("dialog", (dialog) => {
-          resolve(dialog.defaultValue());
-          void dialog.dismiss();
-        });
-      });
+      const asked = answerNextDialog(page, "dismiss");
       await clickSaveAs(page);
-      expect(await suggested).toBe("timeline.yaml");
+      expect((await asked).defaultValue()).toBe("timeline.yaml");
     }
   }
 });

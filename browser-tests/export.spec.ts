@@ -329,31 +329,44 @@ test("a failed drawing says so", async ({ page }) => {
   await expect(exportPane(page).getByRole("alert")).toHaveText(/Couldn't make the image/);
 });
 
-test("a very tall Expanded image is drawn to its bottom", async ({ page }) => {
+test("a very tall Expanded image is drawn from top to bottom at the largest size offered", async ({
+  page,
+}) => {
+  test.slow();
   const long = "A long story in a very short act. ".repeat(6);
   await source(page).fill(
-    CROWDED.replace("at = 0.1 }", "at = 0.01 }").replace(
+    CROWDED.replace("at = 0.1 }", "at = 0.005 }").replace(
       /acts.tight = "[^"]*"/,
       `acts.tight = "${long}"`,
     ),
   );
   await startExport(page);
   await chooseExportOption(page, "Text", "Expanded");
-  await chooseExportOption(page, "Size", "1×");
+  await exportOption(page, "Size").click();
+  await page.getByRole("option", { disabled: false }).last().click();
   const { png, size } = await downloadExport(page);
-  expect(size.height).toBeGreaterThan(8000);
+  expect(size.height).toBeGreaterThan(16_000);
 
-  const inked = await (
-    await decode(page, png)
-  ).evaluate(({ data, width, height }) => {
-    const sheet = Array.from(data.subarray(0, 3));
-    let count = 0;
-    for (let at = (height - 60) * width * 4; at < data.length; at += 4) {
-      if (sheet.some((value, channel) => Math.abs(value - (data[at + channel] ?? 0)) > 40)) count++;
-    }
-    return count;
-  });
-  expect(inked).toBeGreaterThan(100);
+  // Only the two ends are decoded: a canvas for the whole file may be past the browser's limit.
+  const inked = await page.evaluate(async (base64) => {
+    const image = new Image();
+    image.src = `data:image/png;base64,${base64}`;
+    await image.decode();
+    const strip = 200;
+    return [0, image.height - strip].map((top) => {
+      const canvas = new OffscreenCanvas(image.width, strip);
+      const context = canvas.getContext("2d");
+      if (!context) throw new Error("no canvas");
+      context.drawImage(image, 0, -top);
+      const { data } = context.getImageData(0, 0, image.width, strip);
+      let count = 0;
+      for (let at = 0; at < data.length; at += 4) {
+        if ([0, 1, 2].some((c) => Math.abs((data[c] ?? 0) - (data[at + c] ?? 0)) > 40)) count++;
+      }
+      return count;
+    });
+  }, png.toString("base64"));
+  for (const count of inked) expect(count).toBeGreaterThan(100);
 });
 
 const CROWDED_IN_TWO_ALPHABETS = `meta.title = "Łódź"\n${CROWDED.replace("A long story in a long act", "Zażółć gęślą jaźń")}`;

@@ -18,7 +18,7 @@ const suggestTimeline: CompletionSource = ({ pos, explicit }, { value }) => {
   return result && { ...result, options: rank(result.options, value.slice(result.from, pos)) };
 };
 
-registerCompletions(["yaml"], { sources: [suggestTimeline] });
+registerCompletions(["toml"], { sources: [suggestTimeline] });
 
 function rank(options: Completion[], query: string): Completion[] {
   return options.flatMap((option, index) => {
@@ -39,17 +39,17 @@ export function Autosuggest() {
       return chooseSideAndLimitHeight(editor);
     },
   });
-  useEffect(() => openAfterColonOrIndent(editor), [editor]);
+  useEffect(() => openAfterPunctuation(editor), [editor]);
   return null;
 }
 
-function openAfterColonOrIndent({ textarea, extensions }: PrismEditor) {
+function openAfterPunctuation({ textarea, extensions }: PrismEditor) {
   if (!textarea) return;
   let timer: number | undefined;
   const open = (event: Event) => {
     const isInsert = event instanceof InputEvent && !/^(delete|history)/.test(event.inputType);
     const before = textarea.value.slice(0, textarea.selectionStart);
-    if (!isInsert || !/(: |\n +)$/.test(before)) return;
+    if (!isInsert || !/(= |["'.[])$/.test(before)) return;
     // Wait for the widget to close. A paste can send many events.
     clearTimeout(timer);
     timer = window.setTimeout(() => extensions.autoComplete?.startQuery());

@@ -1,0 +1,21 @@
+version = 1
+kind = "timeline"
+meta.title = "Cars"
+
+[shape.halves]
+type = "interval"
+entries.h1 = { at = 0, label = "H1 - Reaction" }
+entries.h2 = { at = 0.5, label = "H2 - Proaction" }
+
+[shape.points]
+type = "point"
+entries.inciting_incident = { at = 0.125 }
+entries.midpoint = { at.end = "halves.h1" }
+entries.climax = { at = 0.875 }
+
+[data]
+halves.h1 = "McQueen's pride is revealed to be punishing"
+points.inciting_incident = "McQueen ignores pile-up to tie the race"
+points.midpoint = 'Doc: "Trophies are just a bunch of empty cups"'
+halves.h2 = "McQueen's humility is revealed to be rewarding"
+points.climax = "McQueen throws for The King"

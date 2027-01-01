@@ -14,9 +14,8 @@ Ideas, not commitments. Don't design for them early.
 - Map diagrams
 - JS library for rendering in custom websites
 - Obsidian/Markdown renderer
-- Custom appearance options in YAML
+- Custom appearance options in TOML
 - Themes
 - Icons on entries, from several icon sets, with licences that allow it
 - Horizontal Timeline
 - Warn about intervals too short to show their label
-- Allow blank text in `data`, shown the same way as an entry with no text

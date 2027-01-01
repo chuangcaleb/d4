@@ -25,8 +25,12 @@
     "data": {
       "description": "Content of the story",
       "type": "object",
-      "propertyNames": { "$ref": "#/$defs/entryReference" },
-      "additionalProperties": { "type": "string" }
+      "propertyNames": { "$ref": "#/$defs/key" },
+      "additionalProperties": {
+        "type": "object",
+        "propertyNames": { "$ref": "#/$defs/key" },
+        "additionalProperties": { "type": "string" }
+      }
     }
   },
   "$defs": {
@@ -47,7 +51,9 @@
           "description": "The lane's intervals or points",
           "type": "object",
           "minProperties": 1,
-          "propertyNames": { "$ref": "#/$defs/key" }
+          "propertyNames": { "$ref": "#/$defs/key" },
+          "additionalProperties": true,
+          "$comment": "additionalProperties is explicit because Tombi, a TOML linter, otherwise warns about every entry."
         }
       },
       "allOf": [

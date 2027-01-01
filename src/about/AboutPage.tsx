@@ -1,15 +1,15 @@
 // Rendered to HTML by the build, so effects and event handlers here never run. See main.ts.
 import { highlightText } from "prism-react-editor/prism";
-import "prism-react-editor/prism/languages/yaml";
+import "prism-react-editor/prism/languages/toml";
 import { Button, PrimaryLink } from "../design-system/Button";
 import { ScrollRegion } from "../design-system/ScrollRegion";
 import "../source-editor-theme.css";
 import { readTimeline } from "../timeline";
 import { TimelineDiagram } from "../TimelineDiagram";
 import styles from "./AboutPage.module.css";
-import httyd from "./examples/httyd.yaml?raw";
-import cars from "./examples/cars.yaml?raw";
-import starWars from "./examples/star-wars.yaml?raw";
+import httyd from "./examples/httyd.toml?raw";
+import cars from "./examples/cars.toml?raw";
+import starWars from "./examples/star-wars.toml?raw";
 import { readme, REPOSITORY } from "./readme";
 import "./variables.css";
 
@@ -74,7 +74,7 @@ function Examples() {
         {examples.map(({ name, source }, index) => (
           <div key={name} id={exampleId(index)} className={styles.example} hidden={index > 0}>
             <ScrollRegion label={`${name} source`} className={styles.source}>
-              <pre dangerouslySetInnerHTML={{ __html: highlightText(source.trimEnd(), "yaml") }} />
+              <pre dangerouslySetInnerHTML={{ __html: highlightText(source.trimEnd(), "toml") }} />
             </ScrollRegion>
             <ScrollRegion label={`${name} diagram`} className={styles.diagram}>
               <TimelineDiagram timeline={readTimeline(source)} hasCredit={false} />

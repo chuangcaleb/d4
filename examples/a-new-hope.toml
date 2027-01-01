@@ -1,0 +1,40 @@
+#:schema ../src/timeline.schema.json
+
+version = 1
+kind = "timeline"
+meta.title = "Star Wars: A New Hope"
+
+[shape.story_circle]
+label = "Story Circle Stages"
+type = "interval"
+entries.you = { at = 0 }
+entries.need = { at = 0.125, label = "Want" }
+entries.go = { at = 0.25 }
+entries.search = { at = 0.375 }
+entries.find = { at = 0.5 }
+entries.take = { at = 0.625 }
+entries.return = { at = 0.75 }
+entries.change = { at = 0.875 }
+
+[shape.moments]
+label = "Moments"
+type = "point"
+entries.hook = { at = 0.01, label = "Hook" }
+entries.midpoint = { at = 0.5 }
+entries.final_act_begins = { at.start = "story_circle.return" }
+entries.climax = { at.center = "story_circle.change" }
+entries.resolution = { at.end = "story_circle.change" }
+
+[data]
+story_circle.you = "Luke stuck farming on Tatooine, yearning for adventure"
+moments.hook = "Darth Vader captures Princess Leia; droids escape with plans"
+story_circle.need = "Obi-Wan and Leia needs to deliver Death Star plans"
+story_circle.go = "With uncle & aunt murdered, Luke leaves home"
+story_circle.search = "Lukes training, and Destroyer assault on the Falcon"
+moments.midpoint = "Heroes run towards and into Death Star for princess"
+story_circle.find = "Rescuing Leia and avoiding danger"
+moments.final_act_begins = "Vader kills Obi-Wan, Falcon narrowly escapes"
+story_circle.return = "Rebels formulate plan at rebel base on Yavin IV"
+story_circle.change = "Luke must become a brave Jedi"
+moments.climax = 'Luke "uses The Force" to destroy the Death Star'
+moments.resolution = "Luke awarded medals for his \"hero's journey\""

@@ -3,7 +3,7 @@ import { parseArgs } from "node:util";
 import { chromium } from "@playwright/test";
 import { SOURCE_KEY } from "../src/draft.ts";
 
-const USAGE = "Usage: pnpm screenshot <url> [--width 360,1280] [--source file.yaml]";
+const USAGE = "Usage: pnpm screenshot <url> [--width 360,1280] [--source file.toml]";
 const SCREENSHOT_FOLDER = "screenshots";
 
 const { positionals, values } = parseArgs({

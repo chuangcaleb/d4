@@ -168,10 +168,7 @@ export function App() {
           tabIndex={-1}
           className={`${styles.pane} ${styles.errors}`}
         >
-          <ErrorList
-            errors={errors.map((error) => ({ ...error, onSelect: () => goTo(error) }))}
-            hint={parsed.hint}
-          />
+          <ErrorList errors={errors.map((error) => ({ ...error, onSelect: () => goTo(error) }))} />
         </section>
       )}
     </div>

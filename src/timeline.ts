@@ -1,18 +1,7 @@
 import { Ajv2020, type ErrorObject } from "ajv/dist/2020.js";
-import {
-  isAlias,
-  isMap,
-  isNode,
-  isPair,
-  isScalar,
-  LineCounter,
-  parseDocument,
-  stringify,
-  visit,
-  type Document,
-  type Node,
-} from "yaml";
+import { ParseError } from "toml-eslint-parser";
 import schema from "./timeline.schema.json";
+import { parseToml, type ParsedToml, type SourceLocation } from "./toml";
 
 interface EntryBase {
   key: string;
@@ -40,11 +29,6 @@ export interface Timeline {
   lanes: Lane[];
 }
 
-interface SourceLocation {
-  line: number;
-  column: number;
-}
-
 export interface SourceError extends Partial<SourceLocation> {
   text: string;
 }
@@ -53,11 +37,8 @@ export interface SourceError extends Partial<SourceLocation> {
 export class TimelineError extends Error {
   override name = "TimelineError";
 
-  constructor(
-    readonly errors: SourceError[],
-    readonly hint?: string,
-  ) {
-    super([...errors.map(textWithLocation), ...(hint ? [hint] : [])].join("\n"));
+  constructor(readonly errors: SourceError[]) {
+    super(errors.map(textWithLocation).join("\n"));
   }
 }
 
@@ -82,7 +63,7 @@ interface TimelineFile {
   kind: "timeline";
   meta?: { title?: string };
   shape: Record<string, FileLane>;
-  data?: Record<string, string>;
+  data?: Record<string, Record<string, string>>;
 }
 
 const matchesSchema = new Ajv2020({
@@ -93,22 +74,17 @@ const matchesSchema = new Ajv2020({
 
 const NOT_BLANK = schema.$defs.label.pattern;
 
-const QUOTES_HINT = "If this is text, put it in quotes or use |-";
-
-const SECOND_DOCUMENT = "a second YAML document starts here, but a file holds only one timeline";
-
 /** Two resolved positions closer than this are the same position. */
 export const SAME_POSITION = 1e-9;
 
 /** Reads a timeline file, checks it, and resolves every position to a number. */
 export function readTimeline(source: string): Timeline {
-  const { file, errorAt } = parseYaml(source);
+  const { file, errorAt } = parseFile(source);
   if (!matchesSchema(file)) {
     throw new TimelineError(schemaErrors(matchesSchema.errors ?? [], errorAt));
   }
 
   const errors: SourceError[] = [];
-  const text = new Map(Object.entries(file.data ?? {}));
   const intervals = new Map<string, Interval>();
   const intervalsInBrokenLanes = new Set<string>();
   const pointReferences = new Set<string>();
@@ -122,16 +98,18 @@ export function readTimeline(source: string): Timeline {
     }
     const laneErrors = intervalErrors(laneKey, lane.entries, errorAt);
     errors.push(...laneErrors);
-    for (const interval of readIntervals(laneKey, lane.entries, text)) {
+    for (const interval of readIntervals(lane.entries, file.data?.[laneKey])) {
       const reference = entryReference(laneKey, interval.key);
       intervals.set(reference, interval);
       if (laneErrors.length > 0) intervalsInBrokenLanes.add(reference);
     }
   }
 
-  for (const reference of text.keys()) {
-    if (!intervals.has(reference) && !pointReferences.has(reference)) {
-      errors.push(errorAt(["data", reference], `no entry "${reference}" in shape`));
+  for (const [laneKey, texts] of Object.entries(file.data ?? {})) {
+    for (const key of Object.keys(texts)) {
+      if (file.shape[laneKey]?.entries[key]) continue;
+      const reference = entryReference(laneKey, key);
+      errors.push(errorAt(["data", laneKey, key], `no entry "${reference}" in shape`));
     }
   }
 
@@ -154,9 +132,14 @@ export function readTimeline(source: string): Timeline {
   const lanes = Object.entries(file.shape).map(([key, lane]): Lane => {
     const label = lane.label ?? labelFromKey(key);
     if (lane.type === "interval") {
-      return { type: "interval", key, label, entries: readIntervals(key, lane.entries, text) };
+      return {
+        type: "interval",
+        key,
+        label,
+        entries: readIntervals(lane.entries, file.data?.[key]),
+      };
     }
-    const entries = readPoints(key, lane.entries, text, resolve);
+    const entries = readPoints(key, lane.entries, file.data?.[key], resolve);
     errors.push(...samePositionErrors(key, entries, errorAt));
     return { type: "point", key, label, entries };
   });
@@ -165,101 +148,36 @@ export function readTimeline(source: string): Timeline {
   return { title: file.meta?.title, lanes };
 }
 
-function parseYaml(source: string): { file: unknown; errorAt: ErrorAt } {
-  const lineCounter = new LineCounter();
-  const document = parseDocument(source, { lineCounter, schema: "core", prettyErrors: false });
-  const distinctErrors = new Map(
-    document.errors.map((error) => [`${error.pos[0]} ${error.message}`, error]),
-  );
-  if (distinctErrors.size > 0) {
-    throw new TimelineError(
-      [...distinctErrors.values()].map(({ code, message, pos }) => {
-        const { line, col } = lineCounter.linePos(pos[0]);
-        const text = code === "MULTIPLE_DOCS" ? SECOND_DOCUMENT : message;
-        return { text, line, column: col };
-      }),
-      QUOTES_HINT,
-    );
-  }
-
-  const locationOf = (key: unknown): SourceLocation | undefined => {
-    if (!isNode(key) || !key.range) return undefined;
-    const { line, col } = lineCounter.linePos(key.range[0]);
-    return { line, column: col };
-  };
-
-  const unsupported = unsupportedFeatureErrors(document, locationOf);
-  if (unsupported.length > 0) {
-    throw new TimelineError(unsupported, QUOTES_HINT);
-  }
-
-  const nearestKeyLocation = (path: string[]): SourceLocation | undefined => {
-    let nearestKey: unknown;
-    let node: unknown = document.contents;
-    for (const key of path) {
-      const pair = isMap(node) ? node.items.find((item) => keyName(item.key) === key) : undefined;
-      if (!pair) break;
-      nearestKey = pair.key;
-      node = pair.value;
-    }
-    return locationOf(nearestKey);
-  };
-
+function parseFile(source: string): { file: unknown; errorAt: ErrorAt } {
+  const { table, firstLocations } = parseOrThrow(source);
   return {
-    file: document.toJS(),
+    file: table,
     errorAt: (path, description, childKey) => ({
-      text: textAt(path, description),
-      ...nearestKeyLocation(childKey === undefined ? path : [...path, childKey]),
+      text: path.length > 0 ? `${path.join(".")}: ${description}` : description,
+      ...firstLocations.get(JSON.stringify(childKey === undefined ? path : [...path, childKey])),
     }),
   };
 }
 
-function unsupportedFeatureErrors(
-  document: Document.Parsed,
-  locationOf: (key: unknown) => SourceLocation | undefined,
-): SourceError[] {
-  const errors: SourceError[] = [];
-  visit(document, {
-    Node(_key, node, ancestors) {
-      const keys = ancestors.filter(isPair).map(({ key }) => key);
-      for (const feature of unsupportedFeatures(node, document)) {
-        errors.push({
-          text: textAt(keys.map(keyName), `${feature} is not supported`),
-          ...locationOf(keys.at(-1)),
-        });
-      }
-    },
-  });
-  return errors;
-}
-
-function unsupportedFeatures(node: Node, document: Document.Parsed): string[] {
-  if (isAlias(node)) return [`alias "*${node.source}"`];
-  const features: string[] = [];
-  if (node.anchor) features.push(`anchor "&${node.anchor}"`);
-  if (node.tag) features.push(`tag "${document.directives.tagString(node.tag)}"`);
-  return features;
-}
-
-function textAt(path: string[], description: string): string {
-  return path.length > 0 ? `${path.join(".")}: ${description}` : description;
-}
-
-function keyName(key: unknown): string {
-  if (isScalar(key)) return String(key.value ?? "");
-  return stringify(key, { collectionStyle: "flow", verifyAliasOrder: false }).trim();
+function parseOrThrow(source: string): ParsedToml {
+  try {
+    return parseToml(source);
+  } catch (error) {
+    if (!(error instanceof ParseError)) throw error;
+    const { message, lineNumber, column } = error;
+    throw new TimelineError([{ text: message, line: lineNumber, column: column + 1 }]);
+  }
 }
 
 function readIntervals(
-  laneKey: string,
   entries: FileIntervals,
-  text: Map<string, string>,
+  texts: Record<string, string> | undefined,
 ): Interval[] {
   const ordered = Object.entries(entries);
   return ordered.map(([key, { at, label }], index) => ({
     key,
     label: label ?? labelFromKey(key),
-    text: text.get(entryReference(laneKey, key)),
+    text: texts?.[key],
     start: at,
     end: ordered[index + 1]?.[1].at ?? 1,
   }));
@@ -293,7 +211,7 @@ function intervalErrors(laneKey: string, entries: FileIntervals, errorAt: ErrorA
 function readPoints(
   laneKey: string,
   entries: FilePoints,
-  text: Map<string, string>,
+  texts: Record<string, string> | undefined,
   resolve: (at: number | RelativePosition, path: string[]) => number | undefined,
 ): Point[] {
   return Object.entries(entries)
@@ -303,7 +221,7 @@ function readPoints(
       return {
         key,
         label: label ?? labelFromKey(key),
-        text: text.get(entryReference(laneKey, key)),
+        text: texts?.[key],
         position,
       };
     })
@@ -370,12 +288,10 @@ function pathFromJsonPointer(pointer: string): string[] {
 }
 
 function describe(error: ErrorObject): string {
-  const { keyword, params, message, propertyName, data, instancePath } = error;
-  if (data === null) return instancePath ? "is blank" : "file is empty";
+  const { keyword, params, message, propertyName } = error;
   if (propertyName !== undefined) {
-    const format = params.pattern?.includes("\\.") ? "lane.entry, each made of" : "made of";
     return (
-      `bad key "${propertyName}", must be ${format} ` +
+      `bad key "${propertyName}", must be made of ` +
       `letters (A to Z), digits and underscores, starting with a letter`
     );
   }

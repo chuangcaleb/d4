@@ -34,7 +34,7 @@
   --pce-line-number: var(--d4-color-ink);
 }
 
-.token:is(.atrule, .key, .number, .boolean) {
+.token:is(.table, .key, .number, .boolean) {
   color: var(--d4-color-accent);
 }
 

@@ -35,7 +35,7 @@ export function FileMenu({ onLoad, onSaveAs }: FileMenuProps) {
       <input
         ref={fileInput}
         type="file"
-        accept=".yaml,.yml"
+        accept=".toml"
         hidden
         onChange={(event) => void openFile(event)}
       />

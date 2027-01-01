@@ -22,7 +22,7 @@ import {
   viewSelect,
 } from "./web-editor";
 
-const brokenFile = fileURLToPath(new URL("./fixtures/broken.yaml", import.meta.url));
+const brokenFile = fileURLToPath(new URL("./fixtures/broken.toml", import.meta.url));
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/");
@@ -51,11 +51,11 @@ test("errors are underlined, counted and announced, until they are fixed", async
 test("the count stops at 9+", async ({ page }) => {
   const valid = await source(page).inputValue();
   const unknownFields = (count: number) =>
-    Array.from({ length: count }, (_, index) => `unknown${index}: 1\n`).join("");
+    Array.from({ length: count }, (_, index) => `unknown${index} = 1\n`).join("");
 
-  await source(page).fill(valid + unknownFields(9));
+  await source(page).fill(unknownFields(9) + valid);
   await expect(errorCount(page)).toHaveText("9 errors");
-  await source(page).fill(valid + unknownFields(10));
+  await source(page).fill(unknownFields(10) + valid);
   await expect(errorCount(page)).toHaveText("9+ errors");
 });
 
@@ -102,15 +102,15 @@ test("clicking an error goes to its location in the source", async ({ page }) =>
   const cursor = await source(page).evaluate((element: HTMLTextAreaElement) =>
     element.value.slice(element.selectionStart),
   );
-  expect(cursor).toBe("shape: nonsense");
+  expect(cursor).toBe('shape = "nonsense"');
   await expect(errorsPane(page)).toBeVisible({ visible: !isNarrow(page) });
   await expect(viewSelect(page)).toHaveText(isNarrow(page) ? /Source/ : /Side by side/);
 });
 
 test("clicking an error far along a line scrolls to it", async ({ page }) => {
   const valid = await source(page).inputValue();
-  const at = `{ ${" ".repeat(300)}extra: 1, at: 0 }`;
-  await source(page).fill(valid.replace("you: { at: 0 }", `you: ${at}`));
+  const at = `{ ${" ".repeat(300)}extra = 1, at = 0 }`;
+  await source(page).fill(valid.replace("you = { at = 0 }", `you = ${at}`));
   await errorCount(page).click();
   await errorRows(page).click();
   await expect(errorMarks(page)).toBeInViewport();
@@ -126,7 +126,7 @@ test("line numbers are red as soon as a broken draft loads", async ({ page }) =>
 
 test("clicking an error far down scrolls to it", async ({ page }) => {
   const valid = await source(page).inputValue();
-  await source(page).fill(`${valid}${"#\n".repeat(200)}extra: 1\n${"#\n".repeat(50)}`);
+  await source(page).fill(`${valid}${"#\n".repeat(200)}extra = 1\n${"#\n".repeat(50)}`);
   await errorCount(page).click();
   await errorRows(page).click();
   await expect(errorMarks(page)).toBeInViewport();
@@ -146,6 +146,7 @@ test("fixing the last error closes the pane, and a new one doesn't reopen it", a
 });
 
 test("pointing at an underline shows its error until the pointer leaves", async ({ page }) => {
+  test.skip(isNarrow(page), "Phones have no pointer to hover with: authors use the Errors pane.");
   await breakSource(page);
   const mark = await roundedBox(errorMarks(page).first());
   await page.mouse.move(mark.left + 4, mark.top + 4);

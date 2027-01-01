@@ -4,7 +4,7 @@
 
 - `pnpm check`: format, lint, types and unit tests. The pre-commit hook runs it.
 - `pnpm test:browser`: Playwright tests of the web editor in Chromium, Firefox and WebKit. Run `pnpm exec playwright install` once first. If its port is taken, set `TEST_PORT` to a free one.
-- `pnpm screenshot <url>`: light and dark screenshots of a running page on a phone and a desktop width, saved in `screenshots/`. Add `--source file.yaml` to open that timeline.
+- `pnpm screenshot <url>`: light and dark screenshots of a running page on a phone and a desktop width, saved in `screenshots/`. Add `--source file.toml` to open that timeline.
 - `pnpm clean:worktrees`: removes merged worktrees that nothing is using, and their branches.
 - `pnpm dev`, then open `/gallery.html`: the component gallery of the design system. It is not deployed.
 

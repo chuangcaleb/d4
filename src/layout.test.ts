@@ -1,11 +1,11 @@
 import { describe, expect, test } from "vitest";
-import saveTheCat from "../examples/save-the-cat.yaml?raw";
+import saveTheCat from "../examples/save-the-cat.toml?raw";
 import { computeLayout, shareLines } from "./layout";
 import { readTimeline } from "./timeline";
 
 const blocksOfLane = (type: "interval" | "point", ats: Record<string, number>) => {
-  const entries = Object.entries(ats).map(([key, at]) => `${key}: { at: ${at} }`);
-  const source = `version: 1\nkind: timeline\nshape: { lane: { type: ${type}, entries: { ${entries.join(", ")} } } }`;
+  const entries = Object.entries(ats).map(([key, at]) => `entries.${key} = { at = ${at} }`);
+  const source = `version = 1\nkind = "timeline"\n[shape.lane]\ntype = "${type}"\n${entries.join("\n")}`;
   const { positions, lanes } = computeLayout(readTimeline(source));
   const blocks = (lanes[0]?.blocks ?? []).map(({ entries, ...block }) => ({
     keys: entries.map(({ key }) => key).join("+"),

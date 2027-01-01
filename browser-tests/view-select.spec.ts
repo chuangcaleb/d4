@@ -86,7 +86,7 @@ test.describe("by touch", () => {
 
 test("switching views keeps the cursor and undo history", async ({ page }) => {
   const original = await source(page).inputValue();
-  const cursor = original.indexOf("title:");
+  const cursor = original.indexOf("title =");
   await source(page).evaluate((textarea: HTMLTextAreaElement, at) => {
     textarea.focus();
     textarea.setSelectionRange(at, at);

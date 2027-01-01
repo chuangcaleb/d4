@@ -12,7 +12,7 @@ test("valid text shows its timeline without an error", () => {
 
 test("text with an error keeps the last valid timeline", () => {
   const before = updateParseState(undefined, valid);
-  const after = updateParseState(before, "version: 2");
+  const after = updateParseState(before, "version = 2");
   expect(after.timeline).toBe(before.timeline);
   expect(after.errors).not.toHaveLength(0);
 });

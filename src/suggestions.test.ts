@@ -1,17 +1,16 @@
 import { expect, test } from "vitest";
 import { suggest } from "./suggestions";
 
-const SHAPE = `shape:
-  acts:
-    type: interval
-    entries:
-      one: { at: 0 }
-      two: { at: 0.5, label: The Ordeal }
-  turns:
-    type: point
-    entries:
-      midpoint: { at: 0.5 }
+const SHAPE = `[shape.acts]
+type = "interval"
+entries.one = { at = 0 }
+entries.two = { at = 0.5, label = "The Ordeal" }
+
+[shape.turns]
+type = "point"
+entries.midpoint = { at = 0.5 }
 `;
+const DATA = `${SHAPE}[data]\n`;
 
 function suggestAt(sourceWithCursor: string, explicit = false) {
   const cursor = sourceWithCursor.indexOf("|");
@@ -21,49 +20,47 @@ function suggestAt(sourceWithCursor: string, explicit = false) {
 const textsAt = (marked: string, explicit = false) =>
   suggestAt(marked, explicit)?.options.map(({ label }) => label);
 
-function accept(marked: string, text: string) {
+function acceptAndMarkCursor(marked: string, text: string) {
   const result = suggestAt(marked);
   const option = result?.options.find((candidate) => candidate.label === text);
   if (!result || !option) throw new Error(`"${text}" is not suggested`);
   const source = marked.replace("|", "");
-  return source.slice(0, result.from) + (option.insert ?? text) + source.slice(result.to);
+  const { insert = text, tabStops: [cursor = insert.length] = [] } = option;
+  const inserted = `${insert.slice(0, cursor)}|${insert.slice(cursor)}`;
+  return source.slice(0, result.from) + inserted + source.slice(result.to);
 }
 
 test("data suggests the entries without text, in file order", () => {
-  expect(suggestAt(`${SHAPE}data:\n  acts.one: Hi\n  a|\n`)?.options).toMatchObject([
+  expect(suggestAt(`${DATA}acts.one = "Hi"\na|\n`)?.options).toMatchObject([
     { icon: "interval", label: "acts.two", detail: "The Ordeal" },
     { icon: "point", label: "turns.midpoint", detail: "Midpoint" },
   ]);
 });
 
-test("a relative position suggests only intervals, from any lane", () => {
-  const source = SHAPE + "      end: { at: { start: | } }\n";
-  expect(textsAt(source)).toEqual(["acts.one", "acts.two"]);
+test("one lane's data suggests only that lane's entries", () => {
+  expect(textsAt(`${SHAPE}[data.acts]\none = "Hi"\n|`, true)).toEqual(["two"]);
 });
 
+test("a relative position suggests only intervals, from any lane", () => {
+  expect(textsAt(`${SHAPE}entries.end = { at.start = "|" }\n`)).toEqual(["acts.one", "acts.two"]);
+});
+
+const LANE = '[shape.acts]\ntype = "point"\n';
+
 test.each([
-  ["at the top", "version: 1\n|", ["kind", "meta", "shape", "data"]],
-  ["in a lane", "shape:\n  acts:\n    type: point\n    |\n", ["label", "entries"]],
-  ["before a comment", "shape:\n  acts:\n    t| # note\n", ["type", "label", "entries"]],
-  [
-    "in an entry",
-    "shape:\n  acts:\n    type: point\n    entries:\n      a: { | }",
-    ["at", "label"],
-  ],
-  ["for a type", "shape:\n  acts:\n    type: |\n", ["interval", "point"]],
-  [
-    "for a point's at",
-    "shape:\n  acts:\n    type: point\n    entries:\n      a: { at: | }",
-    ["start", "center", "end"],
-  ],
-  [
-    "for an interval's at",
-    "shape:\n  acts:\n    type: interval\n    entries:\n      a: { at: | }",
-    undefined,
-  ],
+  ["at the top", "version = 1\n|", ["kind", "meta.title", "shape", "data"]],
+  ["in a header", "[|]\n[data]\n", ["shape"]],
+  ["in a lane with entries", `${LANE}entries.a = { at = 0 }\n|\n`, ["label", "entries"]],
+  ["before a comment", "[shape.acts]\nt| # note\n", ["type", "label", "entries"]],
+  ["in an entry", `${LANE}entries.a = { | }`, ["at", "label"]],
+  ["beside another field", `${LANE}entries.a = { at = 0, | }`, ["label"]],
+  ["for a type", "[shape.acts]\ntype = |\n", ["interval", "point"]],
+  ["for a point's at", `${LANE}entries.a = { at = | }`, ["start", "center", "end"]],
+  ["after a point's at", `${LANE}entries.a = { at.| }`, ["start", "center", "end"]],
+  ["for an interval's at", `${SHAPE}[shape.acts.entries]\nc = { at = | }`, undefined],
   [
     "beside a relative position",
-    "shape:\n  acts:\n    type: point\n    entries:\n      a: { at: { start: acts.one, | } }",
+    `${LANE}entries.a = { at = { start = "acts.one", | } }`,
     undefined,
   ],
 ])("suggests what the schema allows %s", (_name, source, expected) => {
@@ -71,43 +68,85 @@ test.each([
 });
 
 test.each([
-  ["a key and its colon", "acts.tw|", "acts.two: "],
-  ["a whole label from its middle", "The| Ordeal: Hi", "acts.two: Hi"],
-])("accepting replaces %s", (_name, line, expected) => {
-  expect(accept(`${SHAPE}data:\n  ${line}`, "acts.two")).toBe(`${SHAPE}data:\n  ${expected}`);
+  ["an entry's key", `${DATA}acts.tw|`, "acts.two", `${DATA}acts.two = "|"`],
+  [
+    "a whole label from its middle",
+    `${DATA}The| Ordeal = "Hi"`,
+    "acts.two",
+    `${DATA}acts.two| = "Hi"`,
+  ],
+  ["a fully typed key", `${DATA}acts.two|`, "acts.two", `${DATA}acts.two = "|"`],
+  [
+    "a label with an apostrophe",
+    `${SHAPE}entries.call = { at = 0.9, label = "Hero's Call" }\n[data]\nHero's C|`,
+    "turns.call",
+    `${SHAPE}entries.call = { at = 0.9, label = "Hero's Call" }\n[data]\nturns.call = "|"`,
+  ],
+  ["a field with one possible value", "k|", "kind", 'kind = "timeline"|'],
+  ["a field that holds text", "ti|", "meta.title", 'meta.title = "|"'],
+  ["a lane's header", "s|", "shape", "[shape.|]"],
+  ["a bracket already opened", "[d|]", "data", "[data]\n|"],
+  ["a lane's entries", "[shape.acts]\nen|", "entries", "[shape.acts]\nentries.|"],
+  [
+    "a value without quotes",
+    "[shape.acts]\ntype = in|",
+    "interval",
+    '[shape.acts]\ntype = "interval"|',
+  ],
+  [
+    "a value in quotes",
+    '[shape.acts]\ntype = "in|"',
+    "interval",
+    '[shape.acts]\ntype = "interval|"',
+  ],
+  [
+    "a position",
+    `${LANE}entries.a = { at = | }`,
+    "end",
+    `${LANE}entries.a = { at = { end = "|" } }`,
+  ],
+])("accepting completes %s", (_name, source, text, expected) => {
+  expect(acceptAndMarkCursor(source, text)).toBe(expected);
 });
 
 test.each([
-  ["a field that holds a map starts one", "s|", "shape", "shape:\n\t"],
-  ["a field above its map keeps the map", "sh|\n  acts:", "shape", "shape:\n  acts:"],
-  ["a field with one possible value is filled in", "k|", "kind", "kind: timeline"],
-])("%s", (_name, source, text, expected) => {
-  expect(accept(source, text)).toBe(expected);
-});
-
-test.each([
-  ["a comment", `${SHAPE}data:\n  # acts, a|\n`],
-  ["an entry's text", `${SHAPE}data:\n  acts.one: Hello, a|\n`],
-  ["text over several lines", `${SHAPE}data:\n  acts.one: >-\n    a|`],
-  ["an empty line outside data", "shape:\n  acts:\n    |"],
-  ["front of another field", `${SHAPE}      end: { l| at: 0.9 }\n`],
-  ["a list", "- |\n"],
-  ["front of a map", `${SHAPE}      end: |{ at: 0.9 }\n`],
-  ["a finished value", "shape:\n  acts:\n    type: point|\n"],
+  ["a comment", `${DATA}# acts, a|\n`],
+  ["an entry's text", `${DATA}acts.one = "Hello, a|"\n`],
+  ["text over several lines", `${DATA}acts.one = """\na|`],
+  ["front of a line", "[shape.acts]\n|type"],
+  ["an empty line", `${DATA}|\n`],
+  ["front of another field", `${SHAPE}entries.end = { l| at = 0.9 }\n`],
+  ["a table over several lines", `${SHAPE}entries.end = { # note\na|\n}`],
+  ["a list", `${DATA}acts = [a|]\n`],
+  ["front of a table", `${SHAPE}entries.end = |{ at = 0.9 }\n`],
+  ["a finished value", `[shape.acts]\ntype = "point"|\n`],
+  ["a finished value's quotes", `[shape.acts]\ntype = "point|"\n`],
 ])("nothing is suggested in %s", (_name, source) => {
   expect(suggestAt(source)).toBeUndefined();
 });
 
+test("text over several lines hides no key or header around it", () => {
+  const long = '"""\n[shape.acts]\n"""';
+  const source = `${DATA.trimEnd()} # note\nacts.one = ${long}\na| = ${long}\nturns.midpoint = "Hi"\n`;
+  expect(textsAt(source, true)).toEqual(["acts.two"]);
+});
+
 test("a label with a comma is matched whole", () => {
-  const before = `${SHAPE}data:\n  `;
-  expect(suggestAt(`${before}The End, A|`)?.from).toBe(before.length);
+  expect(suggestAt(`${DATA}The End, A|`)?.from).toBe(DATA.length);
 });
 
 test("a key that isn't a valid URL part doesn't stop suggestions", () => {
-  expect(textsAt("shape:\n  50%:\n    t|")).toEqual(["type", "label", "entries"]);
+  expect(textsAt('[shape."50%"]\nt|')).toEqual(["type", "label", "entries"]);
 });
 
-test("an error elsewhere doesn't stop suggestions", () => {
-  const source = `${SHAPE}      end: { at: { start: acts.\ndata:\n  acts.one: *sigh\n  a|\n  turns.end: *sigh\n`;
-  expect(textsAt(source)).toEqual(["acts.two", "turns.midpoint"]);
+test("errors elsewhere don't stop suggestions", () => {
+  const source = `${SHAPE}entries.end = { at = { start = "acts.
+entries.later = { at = 0.9 }
+[data]
+acts.one = Hi
+a|
+turns.end = """Hi
+turns.later = "Hi"
+`;
+  expect(textsAt(source)).toEqual(["acts.one", "acts.two", "turns.midpoint"]);
 });

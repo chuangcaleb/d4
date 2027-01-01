@@ -129,7 +129,7 @@ function Gallery() {
       </Component>
 
       <Component name="Error list">
-        <Example state="With and without a line, and a hint. Tab to an error for focus.">
+        <Example state="With and without a line. Tab to an error for focus.">
           <ErrorList
             errors={[
               { text: 'missing "version"', onSelect: nothing },
@@ -139,7 +139,6 @@ function Gallery() {
                 onSelect: nothing,
               },
             ]}
-            hint="A hint about all of them."
           />
         </Example>
       </Component>

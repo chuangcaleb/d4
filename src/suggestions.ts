@@ -8,14 +8,12 @@ interface WordInTable {
   from: number;
   to: number;
   text: string;
-  /** The tables the word is in, from the top of the file. */
   tablePath: string[];
 }
 
 interface KeyWord extends WordInTable {
   role: "key";
-  /** A dot or an equals sign already follows. */
-  isFollowed: boolean;
+  hasDotOrEqualsAfter: boolean;
   siblingKeys: string[];
 }
 
@@ -54,15 +52,15 @@ export function suggest(
   cursor: number,
   explicit = false,
 ): CompletionResult | undefined {
-  const before = source.slice(0, source.lastIndexOf("\n", cursor - 1) + 1);
+  const before = source.slice(0, source.slice(0, cursor).lastIndexOf("\n") + 1);
   const lineStart = before.length;
-  const lineEnd = lineStart + source.slice(lineStart).search(/\r?\n|$/);
-  const line = source.slice(lineStart, lineEnd);
+  const [line = ""] = source.slice(lineStart).split("\n", 1);
 
   // The parser stops at an unfinished line, so the cursor's line is read by itself.
   const word = findWord(before, line, cursor - lineStart);
   if (!word) return undefined;
-  const file = parseBrokenToml(before + source.slice(lineEnd));
+  const after = shortenTexts(source.slice(lineStart)).replace(/^.*/, "");
+  const file = parseBrokenToml(shortenTexts(before) + after);
 
   const { text, tablePath } = word;
   const isLineStart = source.slice(lineStart, cursor).trim() === "";
@@ -70,7 +68,7 @@ export function suggest(
   if (isLineStart && !isNewText && !explicit) return undefined;
 
   const options = optionsFor(word, file);
-  const isComplete = options.some(({ label }) => label === text);
+  const isComplete = options.some(({ label, insert = label }) => insert === text);
   if (options.length === 0 || (isComplete && !explicit)) return undefined;
   return { from: lineStart + word.from, to: lineStart + word.to, options };
 }
@@ -80,23 +78,27 @@ function optionsFor(word: Word, file: unknown): Completion[] {
   return word.role === "value" ? valueOptions(word, file) : headerOptions(file);
 }
 
-// The empty group matches only when text over several lines isn't closed.
+// An empty group marks text over several lines that isn't closed.
 const TEXT_OR_COMMENT =
-  /"""[^]*?(?:"""|($))|'''[^]*?(?:'''|($))|#.*|"(?:\\.|[^"\\\n])*"|'[^'\n]*'/g;
-const HEADER = /^[ \t]*\[(.*)\][ \t]*$/gm;
+  /"""(?:\\[^]|[^\\])*?(?:"""|($))|'''[^]*?(?:'''|($))|#.*|"(?:\\.|[^"\\\n])*"|'[^'\n]*'/g;
+const HEADER = /^[ \t]*\[([^#\n]*)\][ \t]*(?:#.*)?$/gm;
+const UNFINISHED_LINE = /^[^#]*[{,]\s*(?:#.*)?$/;
+
+/** Puts text over several lines on one line. */
+function shortenTexts(source: string): string {
+  return source.replace(TEXT_OR_COMMENT, (match, ...groups) => {
+    if (!/^("""|''')/.test(match)) return match;
+    return groups.includes("") ? match.slice(3) : '""';
+  });
+}
 
 function findWord(before: string, line: string, column: number): Word | undefined {
   const isInText = [...before.matchAll(TEXT_OR_COMMENT)].some((match) => match.includes("", 1));
-  if (isInText) return undefined;
+  const lineAbove = before.trimEnd().split("\n").at(-1) ?? "";
+  if (isInText || UNFINISHED_LINE.test(lineAbove)) return undefined;
   if (line.trimStart().startsWith("[")) return headerWord(line, column);
-  return lineWord(line, column, tableAbove(before));
-}
-
-function tableAbove(before: string): string[] {
-  const withoutLongText = before.replace(TEXT_OR_COMMENT, (match) =>
-    /^(#|"""|''')/.test(match) ? "" : match,
-  );
-  return splitKey([...withoutLongText.matchAll(HEADER)].at(-1)?.[1] ?? "");
+  const header = [...shortenTexts(before).matchAll(HEADER)].at(-1)?.[1] ?? "";
+  return lineWord(line, column, splitKey(header));
 }
 
 function headerWord(line: string, column: number): HeaderWord | undefined {
@@ -125,10 +127,11 @@ function lineWord(line: string, column: number, tablePath: string[]): Word | und
   const keyText = line.slice(current.start, equalsAt ?? current.end);
   if (equalsAt !== undefined && column > equalsAt) {
     const path = [...current.tablePath, ...splitKey(keyText)];
+    if (path[0] === "data") return undefined;
     return valueWord(line.slice(0, current.end), column, equalsAt + 1, path);
   }
 
-  if (/["']/.test(keyText)) return undefined;
+  if (QUOTED_KEY.test(keyText)) return undefined;
   const keyStart = current.start + keyText.search(/\S|$/);
   const keyEnd = Math.max(column, current.start + keyText.trimEnd().length);
   if (column < keyStart && keyStart < keyEnd) return undefined;
@@ -147,7 +150,7 @@ function lineWord(line: string, column: number, tablePath: string[]): Word | und
     to,
     text: line.slice(from, to),
     tablePath: path,
-    isFollowed: to < keyEnd || equalsAt !== undefined,
+    hasDotOrEqualsAfter: to < keyEnd || equalsAt !== undefined,
     siblingKeys: assignments.flatMap((other) => {
       if (other === current) return [];
       const keys = splitKey(line.slice(other.start, other.equalsAt ?? other.end));
@@ -184,7 +187,9 @@ function valueWord(
   };
 }
 
-const TEXT_OR_CHARACTER = /"(?:\\.|[^"\\])*"?|'[^']*'?|./g;
+// An apostrophe after a letter is part of a label, as in `Hero's Call`.
+const QUOTED_KEY = /"|(?<!\w)'/;
+const TEXT_OR_CHARACTER = /"(?:\\.|[^"\\])*"?|(?<!\w)'[^']*'?|./g;
 
 function readAssignments(line: string, tablePath: string[]): Assignment[] {
   const first: Assignment = { tablePath, start: 0, end: line.length, isInList: false };
@@ -231,7 +236,7 @@ function splitKey(key: string): string[] {
 }
 
 function keyOptions(word: KeyWord, file: unknown): Completion[] {
-  const { tablePath, isFollowed } = word;
+  const { tablePath, hasDotOrEqualsAfter } = word;
   if (tablePath[0] === "data") return textOptions(word, file);
   if (/\s/.test(word.text)) return [];
 
@@ -245,7 +250,7 @@ function keyOptions(word: KeyWord, file: unknown): Completion[] {
     const option = fieldOption(name, property);
     const holdsTable = property.type === "object";
     if (!holdsTable && writtenKeys.includes(name)) return [];
-    if (isFollowed) return option;
+    if (hasDotOrEqualsAfter) return option;
     if (!holdsTable) return withEquals(option, property);
     if (tablePath.length > 0) return { ...option, insert: `${name}.` };
     if (!property.properties) return headerOption(name, property, file, "[");
@@ -255,7 +260,7 @@ function keyOptions(word: KeyWord, file: unknown): Completion[] {
   });
 }
 
-function textOptions({ tablePath, isFollowed }: KeyWord, file: unknown): Completion[] {
+function textOptions({ tablePath, hasDotOrEqualsAfter }: KeyWord, file: unknown): Completion[] {
   const prefix = tablePath
     .slice(1)
     .map((key) => `${key}.`)
@@ -265,7 +270,7 @@ function textOptions({ tablePath, isFollowed }: KeyWord, file: unknown): Complet
     const [laneKey = "", key = ""] = option.label.split(".");
     if (!option.label.startsWith(prefix) || Object.hasOwn(asRecord(data[laneKey]), key)) return [];
     const name = { ...option, label: option.label.slice(prefix.length) };
-    return isFollowed ? name : withText(name);
+    return hasDotOrEqualsAfter ? name : withText(name);
   });
 }
 

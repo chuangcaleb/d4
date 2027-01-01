@@ -76,6 +76,13 @@ test.each([
     "acts.two",
     `${DATA}acts.two| = "Hi"`,
   ],
+  ["a fully typed key", `${DATA}acts.two|`, "acts.two", `${DATA}acts.two = "|"`],
+  [
+    "a label with an apostrophe",
+    `${SHAPE}entries.call = { at = 0.9, label = "Hero's Call" }\n[data]\nHero's C|`,
+    "turns.call",
+    `${SHAPE}entries.call = { at = 0.9, label = "Hero's Call" }\n[data]\nturns.call = "|"`,
+  ],
   ["a field with one possible value", "k|", "kind", 'kind = "timeline"|'],
   ["a field that holds text", "ti|", "meta.title", 'meta.title = "|"'],
   ["a lane's header", "s|", "shape", "[shape.|]"],
@@ -109,12 +116,19 @@ test.each([
   ["text over several lines", `${DATA}acts.one = """\na|`],
   ["an empty line outside data", "[shape.acts]\n|"],
   ["front of another field", `${SHAPE}entries.end = { l| at = 0.9 }\n`],
+  ["a table over several lines", `${SHAPE}entries.end = { # note\na|\n}`],
   ["a list", `${DATA}acts = [a|]\n`],
   ["front of a table", `${SHAPE}entries.end = |{ at = 0.9 }\n`],
   ["a finished value", `[shape.acts]\ntype = "point"|\n`],
   ["a finished value's quotes", `[shape.acts]\ntype = "point|"\n`],
 ])("nothing is suggested in %s", (_name, source) => {
   expect(suggestAt(source)).toBeUndefined();
+});
+
+test("text over several lines hides no key or header around it", () => {
+  const long = '"""\n[shape.acts]\n"""';
+  const source = `${DATA.trimEnd()} # note\nacts.one = ${long}\na| = ${long}\nturns.midpoint = "Hi"\n`;
+  expect(textsAt(source, true)).toEqual(["acts.two"]);
 });
 
 test("a label with a comma is matched whole", () => {
@@ -131,7 +145,8 @@ entries.later = { at = 0.9 }
 [data]
 acts.one = Hi
 a|
-turns.end = "Hi
+turns.end = """Hi
+turns.later = "Hi"
 `;
-  expect(textsAt(source)).toEqual(["acts.one", "acts.two", "turns.midpoint", "turns.later"]);
+  expect(textsAt(source)).toEqual(["acts.one", "acts.two", "turns.midpoint"]);
 });

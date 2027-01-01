@@ -1,4 +1,4 @@
-import { ParseError, parseTOML, type AST, type TOMLVersionOption } from "toml-eslint-parser";
+import { ParseError, parseTOML, type AST } from "toml-eslint-parser";
 
 export { ParseError };
 
@@ -13,28 +13,35 @@ export interface ParsedToml {
   locations: Map<string, SourceLocation>;
 }
 
-export function parseToml(source: string, tomlVersion: TOMLVersionOption = "1.1"): ParsedToml {
+export function parseToml(source: string): ParsedToml {
   const table = emptyTable();
   const locations = new Map<string, SourceLocation>();
-  fillTable(table, parseTOML(source, { tomlVersion }).body[0].body, [], locations);
+  fillTable(table, parseTOML(source).body[0].body, [], locations);
   return { table, locations };
 }
 
 /** Leaves out the lines that stop the parser. */
 export function parseBrokenToml(source: string): TomlTable {
-  const lines = source.split("\n");
-  // TOML 1.1 lets an unclosed `{` run on, which would blame the lines after it.
-  for (let version: TOMLVersionOption = "1.1"; ; version = "1.0") {
-    try {
-      return parseToml(lines.join("\n"), version).table;
-    } catch (error) {
-      if (!(error instanceof ParseError)) throw error;
-      if (version === "1.1") continue;
-      const { lineNumber } = error;
-      const broken = lines.findLastIndex((line, index) => index < lineNumber && line.trim() !== "");
-      if (broken === -1) return emptyTable();
-      lines[broken] = "";
-    }
+  const whole = tryParse(source);
+  if (!(whole instanceof ParseError)) return whole;
+
+  const lines = source
+    .split("\n")
+    .map((line) => (tryParse(line) instanceof ParseError ? "" : line));
+  // What is left can only clash with a line above it.
+  for (;;) {
+    const result = tryParse(lines.join("\n"));
+    if (!(result instanceof ParseError)) return result;
+    lines[result.lineNumber - 1] = "";
+  }
+}
+
+function tryParse(source: string): TomlTable | ParseError {
+  try {
+    return parseToml(source).table;
+  } catch (error) {
+    if (error instanceof ParseError) return error;
+    throw error;
   }
 }
 

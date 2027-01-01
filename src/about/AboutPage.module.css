@@ -140,9 +140,18 @@ body:has(.about) {
   color: var(--d4-color-muted);
 }
 
-.readme code {
+.readme :not(pre) > code {
+  padding-inline: var(--d4-space-xs);
+  background: var(--d4-color-page);
   font-family: var(--d4-font-source);
-  font-size: var(--d4-font-size-source);
+  font-size: var(--d4-font-size-inline-code);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+/* Muted on the page colour fails AA. */
+.readme blockquote code {
+  color: var(--d4-color-ink);
 }
 
 .readme a {

@@ -1,0 +1,32 @@
+.printout {
+  display: none;
+}
+
+@media print {
+  html:has(> body > .printout),
+  body:has(> .printout) {
+    overflow: visible;
+    margin: 0;
+    background: none;
+  }
+
+  body:has(> .printout) > :not(.printout) {
+    display: none;
+  }
+
+  /* Takes no room in the flow, so nothing can spill onto a second page. */
+  .printout {
+    display: block;
+    position: fixed;
+    inset: 0;
+  }
+
+  .printout img {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: contain;
+    object-position: top;
+    print-color-adjust: exact;
+  }
+}

@@ -86,16 +86,16 @@ export const viewList = (page: Page) => page.getByRole("listbox");
 export const viewOption = (page: Page, view: View) =>
   page.getByRole("option", { name: view, exact: true });
 
-async function chooseFromViewList(page: Page, name: string) {
-  await viewSelect(page).click();
+async function chooseFromList(page: Page, select: Locator, name: string) {
+  await select.click();
   await page.getByRole("option", { name, exact: true }).click();
   await expect(viewList(page)).toBeHidden();
 }
 
-export const chooseView = (page: Page, view: View) => chooseFromViewList(page, view);
+export const chooseView = (page: Page, view: View) => chooseFromList(page, viewSelect(page), view);
 
 export const chooseExportView = (page: Page, view: "Export" | "Diagram") =>
-  chooseFromViewList(page, view);
+  chooseFromList(page, viewSelect(page), view);
 
 export async function openFile(page: Page, path: string) {
   const chooser = page.waitForEvent("filechooser");
@@ -114,6 +114,12 @@ export const exportButton = (page: Page) =>
 
 export const closeExport = (page: Page) =>
   page.getByRole("button", { name: "Close export", exact: true });
+
+export const formatSelect = (page: Page) =>
+  exportPane(page).getByRole("combobox", { name: "Format", exact: true });
+
+export const chooseFormat = (page: Page, format: "PNG" | "PDF") =>
+  chooseFromList(page, formatSelect(page), format);
 
 export const fileNameField = (page: Page) =>
   exportPane(page).getByRole("textbox", { name: "File name", exact: true });

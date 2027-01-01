@@ -3,6 +3,7 @@ import { expect, test, type Page } from "@playwright/test";
 import {
   breakSource,
   chooseExportView,
+  chooseFormat,
   chooseView,
   closeExport,
   credit,
@@ -17,6 +18,7 @@ import {
   fileButton,
   fileNameField,
   fixErrors,
+  formatSelect,
   headerTitle,
   isNarrow,
   loadTemplate,
@@ -373,6 +375,17 @@ test.describe("with a native save dialog", () => {
     }).toPass({ timeout: 5000 });
   });
 
+  test("a PDF goes to the print dialog, named from the title", async ({ page }) => {
+    await chooseFormat(page, "PDF");
+    await recordPrinting(page);
+    page.on("dialog", () => {
+      throw new Error("no file to pick");
+    });
+    await exportButton(page).click();
+    await expect(askedToPrint(page)).toHaveAttribute("data-printed", "star-wars-a-new-hope");
+    await expect(fileNameField(page)).toHaveCount(0);
+  });
+
   test("cancelling doesn't draw or show an error, and the Export pane stays open", async ({
     page,
   }) => {
@@ -386,4 +399,68 @@ test.describe("with a native save dialog", () => {
     await expect(exportPane(page)).toBeVisible();
     expect(errors).toEqual([]);
   });
+});
+
+/** No test can drive the print dialog, so this records the asking and leaves the dialog open. */
+const recordPrinting = (page: Page) =>
+  page.evaluate(() => {
+    window.print = () => {
+      document.body.dataset["printed"] = document.title;
+    };
+  });
+
+const closePrintDialog = (page: Page) =>
+  page.evaluate(() => dispatchEvent(new Event("afterprint")));
+
+const askedToPrint = (page: Page) => page.locator("body[data-printed]");
+
+const printout = (page: Page) => page.getByRole("img", { name: "Diagram", exact: true });
+
+test("a PDF export asks to print the Diagram alone, and leaves the Export pane as it was", async ({
+  page,
+}) => {
+  await startExport(page);
+  await chooseFormat(page, "PDF");
+  await recordPrinting(page);
+  const title = await page.title();
+  await exportButton(page).click();
+  await expect(askedToPrint(page)).toHaveAttribute("data-printed", "star-wars-a-new-hope");
+
+  await expect(printout(page)).toBeHidden();
+  await page.emulateMedia({ media: "print" });
+  await expect(printout(page)).toBeVisible();
+  await expect(exportPane(page)).toBeHidden();
+  await expect(headerTitle(page)).toBeHidden();
+  await expect(credit(page)).toBeHidden();
+
+  await page.emulateMedia({ media: "screen" });
+  await closePrintDialog(page);
+  await expect(page.locator("img")).toHaveCount(0);
+  expect(await page.title()).toBe(title);
+  await expect(formatSelect(page)).toHaveText(/PDF/);
+  await expect(fileNameField(page)).toHaveValue("star-wars-a-new-hope");
+});
+
+test("the File name field names the print job", async ({ page }) => {
+  await startExport(page);
+  await chooseFormat(page, "PDF");
+  await expect(fileNameField(page)).toHaveAccessibleDescription(".pdf");
+  await fileNameField(page).fill("My-story.pdf");
+  await recordPrinting(page);
+  await exportButton(page).click();
+  await expect(askedToPrint(page)).toHaveAttribute("data-printed", "My-story");
+});
+
+test("a tall Diagram prints on one page", async ({ page, browserName }) => {
+  test.skip(browserName !== "chromium", "Only Chromium can make a PDF.");
+  await loadTemplate(page, "Save the Cat");
+  await expect(headerTitle(page)).toHaveText(/Save the Cat/);
+  await startExport(page);
+  await chooseFormat(page, "PDF");
+  await recordPrinting(page);
+  await exportButton(page).click();
+  await expect(askedToPrint(page)).toBeAttached();
+
+  const pdf = await page.pdf({ preferCSSPageSize: true });
+  expect(pdf.toString("latin1").match(/\/Type\s*\/Page\b/g)).toHaveLength(1);
 });

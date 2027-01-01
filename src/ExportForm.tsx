@@ -1,23 +1,35 @@
 import { useState, type FormEvent } from "react";
 import { PrimaryButton } from "./design-system/Button";
+import { Select } from "./design-system/Select";
 import { TextField } from "./design-system/TextField";
+import { drawPng } from "./drawExport";
 import styles from "./ExportForm.module.css";
 import { fileStem } from "./fileStem";
+import { printDiagram } from "./printDiagram";
 import { download, hasNativeSaveDialog, saveWithNativeDialog, type FileType } from "./saveFile";
 
 const PNG: FileType = { description: "PNG image", mimeType: "image/png", extension: ".png" };
+const EXTENSIONS = { PNG: PNG.extension, PDF: ".pdf" } as const;
+type Format = keyof typeof EXTENSIONS;
+const FORMATS: readonly Format[] = ["PNG", "PDF"];
 
 interface ExportFormProps {
   title: string | undefined;
-  draw: () => Promise<Blob>;
+  findSheet: () => HTMLElement;
 }
 
-export function ExportForm({ title, draw }: ExportFormProps) {
+export function ExportForm({ title, findSheet }: ExportFormProps) {
+  const [format, setFormat] = useState<Format>("PNG");
   const [typedName, setTypedName] = useState<string>();
   const name = typedName ?? fileStem(title);
+  // A PDF is saved from the print dialog, so the native save dialog never asks for its name.
+  const hasNameField = !hasNativeSaveDialog();
 
   const save = async () => {
-    if (hasNativeSaveDialog()) await saveWithNativeDialog(name, PNG, draw);
+    const draw = () => drawPng(findSheet());
+    if (format === "PDF") {
+      await printDiagram(findSheet(), name.replace(/\.pdf$/i, ""));
+    } else if (hasNativeSaveDialog()) await saveWithNativeDialog(name, PNG, draw);
     else download(name, PNG, await draw());
   };
 
@@ -29,10 +41,14 @@ export function ExportForm({ title, draw }: ExportFormProps) {
         void save();
       }}
     >
-      {!hasNativeSaveDialog() && (
+      <div className={styles.choice}>
+        <span aria-hidden="true">Format</span>
+        <Select label="Format" options={FORMATS} value={format} onChange={setFormat} />
+      </div>
+      {hasNameField && (
         <TextField
           label="File name"
-          suffix={PNG.extension}
+          suffix={EXTENSIONS[format]}
           value={name}
           onChange={({ target }) => setTypedName(target.value)}
           required

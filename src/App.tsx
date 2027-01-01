@@ -8,7 +8,6 @@ import { ErrorList } from "./design-system/ErrorList";
 import { LinkButton } from "./design-system/LinkButton";
 import { ScrollRegion } from "./design-system/ScrollRegion";
 import { Select } from "./design-system/Select";
-import { drawPng } from "./drawExport";
 import { ExportForm } from "./ExportForm";
 import { ExportSheet } from "./ExportSheet";
 import { FileMenu } from "./FileMenu";
@@ -55,9 +54,9 @@ export function App() {
     fileButton.current?.focus();
   };
 
-  const draw = async () => {
+  const findSheet = () => {
     if (!exportSheet.current) throw new Error("there is no Diagram to export");
-    return drawPng(exportSheet.current);
+    return exportSheet.current;
   };
 
   const openErrors = () => {
@@ -126,7 +125,7 @@ export function App() {
           hidden={!shows("export")}
         >
           {lastValidNotice}
-          <ExportForm title={parsed.timeline?.title} draw={draw} />
+          <ExportForm title={parsed.timeline?.title} findSheet={findSheet} />
         </section>
       )}
       <div

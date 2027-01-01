@@ -137,12 +137,12 @@ for (const colorScheme of ["light", "dark"] as const) {
       await expectAccessible(page, "Export pane with errors");
     });
 
-    test("an open Entry is accessible", async ({ page }) => {
+    test("an expanded Entry is accessible", async ({ page }) => {
       await source(page).fill(CROWDED);
       await chooseView(page, "Diagram");
       await more(page, "Tight").click();
       await expect(less(page, "Tight")).toBeVisible();
-      await expectAccessible(page, "open Entry");
+      await expectAccessible(page, "expanded Entry");
     });
   });
 }

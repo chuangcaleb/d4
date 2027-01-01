@@ -173,7 +173,7 @@
 }
 
 .block:has([open]) {
-  z-index: var(--d4-layer-over-entries);
+  z-index: var(--d4-layer-expanded-entry);
   inset-block-end: auto;
   min-block-size: 100%;
   background: var(--d4-color-surface-diagram);

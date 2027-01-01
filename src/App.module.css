@@ -90,7 +90,7 @@ html:has(.app) {
 
 .overDiagram {
   position: absolute;
-  z-index: var(--d4-layer-over-diagram);
+  z-index: var(--d4-layer-pinned);
   inset: auto 0 0;
   pointer-events: none;
 }
@@ -114,6 +114,18 @@ html:has(.app) {
 
 .export .notice {
   box-shadow: 0 0 0 var(--d4-line-size) var(--d4-color-error);
+}
+
+.zoom > button {
+  position: relative;
+  min-block-size: calc(2 * var(--d4-space-xl));
+}
+
+/* Extends the touch target without making the button look taller. */
+.zoom > button::after {
+  content: "";
+  position: absolute;
+  inset: calc((100% - var(--d4-control-size)) / 2) 0;
 }
 
 .notice {

@@ -125,41 +125,48 @@ test("the draft survives a reload, still unsaved", async ({ page }) => {
 
 const saveAsTriggers = { "the button": clickSaveAs, "Cmd/Ctrl+S": pressSaveHotkey };
 
+/** The native file picker cannot be driven, so it returns a file in the browser's private storage. */
+async function stubFilePicker(page: Page) {
+  await page.addInitScript(() => {
+    if (!("showSaveFilePicker" in window)) return;
+    Object.assign(window, {
+      showSaveFilePicker: async ({ suggestedName }: { suggestedName: string }) => {
+        const directory = await navigator.storage.getDirectory();
+        return directory.getFileHandle(suggestedName, { create: true });
+      },
+    });
+  });
+  await page.reload();
+}
+
+const savedFile = (page: Page, name: string) =>
+  page.evaluate(async (name) => {
+    const directory = await navigator.storage.getDirectory();
+    const handle = await directory.getFileHandle(name).catch(() => undefined);
+    return (await handle?.getFile())?.text();
+  }, name);
+
 for (const [trigger, startSaveAs] of Object.entries(saveAsTriggers)) {
   test(`Save as from ${trigger} writes the source to a file`, async ({ page, browserName }) => {
-    // The native file picker cannot be driven, so it returns a file in the browser's private storage.
-    await page.addInitScript(() => {
-      if (!("showSaveFilePicker" in window)) return;
-      Object.assign(window, {
-        showSaveFilePicker: async ({ suggestedName }: { suggestedName: string }) => {
-          const directory = await navigator.storage.getDirectory();
-          return directory.getFileHandle(suggestedName, { create: true });
-        },
-      });
-    });
-    await page.reload();
+    await stubFilePicker(page);
     await typeAfterTitle(page, " redux");
     const edited = await source(page).inputValue();
 
     // Only Chromium has a file picker; the others download.
     if (browserName === "chromium") {
       await startSaveAs(page);
-      await expect
-        .poll(() =>
-          page.evaluate(async () => {
-            const directory = await navigator.storage.getDirectory();
-            const handle = await directory.getFileHandle("timeline.yaml").catch(() => undefined);
-            return (await handle?.getFile())?.text();
-          }),
-        )
-        .toBe(edited);
+      await expect.poll(() => savedFile(page, "star-wars-a-new-hope-redux.yaml")).toBe(edited);
     } else {
       const download = page.waitForEvent("download");
-      // Always name the file: WebKit does not fill in the prompt's default by itself.
-      const asked = answerNextDialog(page, "accept", "my-story.yaml");
+      let suggested: string | undefined;
+      page.once("dialog", (dialog) => {
+        suggested = dialog.defaultValue();
+        // Always name the file: WebKit does not fill in the prompt's default by itself.
+        void dialog.accept("my-story");
+      });
       await startSaveAs(page);
-      expect(await asked).toBe("Save as");
       const file = await download;
+      expect(suggested).toBe("star-wars-a-new-hope-redux.yaml");
       expect(file.suggestedFilename()).toBe("my-story.yaml");
       expect(await readFile(await file.path(), "utf8")).toBe(edited);
     }
@@ -175,3 +182,39 @@ for (const [trigger, startSaveAs] of Object.entries(saveAsTriggers)) {
     expect(dialogs).toEqual([]);
   });
 }
+
+test("a name typed with a YAML extension is kept", async ({ page, browserName }) => {
+  test.skip(browserName === "chromium", "The native file picker names the file.");
+  for (const name of ["my-story.yml", "My-Story.YAML"]) {
+    const download = page.waitForEvent("download");
+    void answerNextDialog(page, "accept", name);
+    await clickSaveAs(page);
+    expect((await download).suggestedFilename()).toBe(name);
+  }
+});
+
+test("a title with nothing usable in it, or no title, suggests timeline.yaml", async ({
+  page,
+  browserName,
+}) => {
+  await stubFilePicker(page);
+  const starter = await source(page).inputValue();
+  const titleLine = `  title: "${STARTER_TITLE}"\n`;
+
+  for (const replacement of ['  title: "?! / …"\n', "  {}\n"]) {
+    await source(page).fill(starter.replace(titleLine, replacement));
+    if (browserName === "chromium") {
+      await clickSaveAs(page);
+      await expect.poll(() => savedFile(page, "timeline.yaml")).toContain(replacement);
+    } else {
+      const suggested = new Promise<string>((resolve) => {
+        page.once("dialog", (dialog) => {
+          resolve(dialog.defaultValue());
+          void dialog.dismiss();
+        });
+      });
+      await clickSaveAs(page);
+      expect(await suggested).toBe("timeline.yaml");
+    }
+  }
+});

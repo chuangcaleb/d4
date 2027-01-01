@@ -33,6 +33,7 @@ async function drawSvg(sheet: HTMLElement) {
   copy.style.height = `${height}px`;
 
   const svg = document.createElementNS(SVG_NAMESPACE, "svg");
+  svg.style.fontSize = getComputedStyle(document.documentElement).fontSize;
   svg.setAttribute("width", String(width));
   svg.setAttribute("height", String(height));
   svg.dataset["colorScheme"] = matchMedia("(prefers-color-scheme: dark)").matches

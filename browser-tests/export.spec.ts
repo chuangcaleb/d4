@@ -33,7 +33,6 @@ import {
   zoomButton,
 } from "./web-editor";
 
-const MARGIN = 24;
 const PNG_SCALE = 2;
 const STORY_CIRCLE = { width: 1540, lines: 9 };
 
@@ -112,41 +111,45 @@ const CROWDED_IN_TWO_ALPHABETS = `meta.title = "Łódź"\n${CROWDED.replace("A l
 test.describe("at two pixels per CSS pixel", () => {
   test.use({ deviceScaleFactor: PNG_SCALE });
 
-  test("the file is what the preview shows, with the same margin on every side", async ({
-    page,
-  }) => {
-    test.skip(isNarrow(page), "The whole preview only fits on a screen wider than a phone.");
-    await page.setViewportSize({ width: 1600, height: 1600 });
-    await source(page).fill(CROWDED_IN_TWO_ALPHABETS);
-    await expect(title(page)).toHaveText("Łódź");
-    await startExport(page);
-    await zoomButton(page, "Fit").click();
-    const { png, size } = await downloadExport(page);
+  for (const rootFontSize of [16, 20]) {
+    test(`the file is what the preview shows, when text is ${rootFontSize}px by default`, async ({
+      page,
+    }) => {
+      test.skip(isNarrow(page), "The whole preview only fits on a screen wider than a phone.");
+      await page.setViewportSize({ width: 1600, height: 1600 });
+      await page.addStyleTag({ content: `html { font-size: ${rootFontSize}px }` });
+      await source(page).fill(CROWDED_IN_TWO_ALPHABETS);
+      await expect(title(page)).toHaveText("Łódź");
+      await startExport(page);
+      await zoomButton(page, "Fit").click();
+      const { png, size } = await downloadExport(page);
 
-    const top = await title(page).boundingBox();
-    const bottom = await credit(page).boundingBox();
-    if (!top || !bottom) throw new Error("the preview is not on screen");
-    const clip = {
-      x: top.x - MARGIN,
-      y: top.y - MARGIN,
-      width: size.width / PNG_SCALE,
-      height: size.height / PNG_SCALE,
-    };
-    expect(Math.abs(top.width + 2 * MARGIN - clip.width)).toBeLessThanOrEqual(1);
-    expect(Math.abs(bottom.y + bottom.height - top.y + 2 * MARGIN - clip.height)).toBeLessThan(2);
+      const top = await title(page).boundingBox();
+      const bottom = await credit(page).boundingBox();
+      if (!top || !bottom) throw new Error("the preview is not on screen");
+      const margin = 1.5 * rootFontSize;
+      const clip = {
+        x: top.x - margin,
+        y: top.y - margin,
+        width: size.width / PNG_SCALE,
+        height: size.height / PNG_SCALE,
+      };
+      expect(Math.abs(top.width + 2 * margin - clip.width)).toBeLessThanOrEqual(1);
+      expect(Math.abs(bottom.y + bottom.height - top.y + 2 * margin - clip.height)).toBeLessThan(2);
 
-    const preview = await decode(page, await page.screenshot({ clip }));
-    const differing = await (
-      await decode(page, png)
-    ).evaluate((file, preview) => {
-      let count = 0;
-      for (let at = 0; at < file.data.length; at += 4) {
-        if (Math.abs((file.data[at] ?? 0) - (preview.data[at] ?? 0)) > 64) count++;
-      }
-      return count / (file.data.length / 4);
-    }, preview);
-    expect(differing).toBeLessThan(0.01);
-  });
+      const preview = await decode(page, await page.screenshot({ clip }));
+      const differing = await (
+        await decode(page, png)
+      ).evaluate((file, preview) => {
+        let count = 0;
+        for (let at = 0; at < file.data.length; at += 4) {
+          if (Math.abs((file.data[at] ?? 0) - (preview.data[at] ?? 0)) > 64) count++;
+        }
+        return count / (file.data.length / 4);
+      }, preview);
+      expect(differing).toBeLessThan(0.01);
+    });
+  }
 });
 
 test("a phone and a desktop give the same image size", async ({ page, browser, browserName }) => {

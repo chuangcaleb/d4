@@ -148,7 +148,7 @@ function VisibleBlock({
 }) {
   const availableSpace = useRef<HTMLLIElement>(null);
   const [fit, setFit] = useState<{ lines: number; isCut: boolean }[]>([]);
-  const openOneAtATime = useId();
+  const blockName = useId();
 
   useLayoutEffect(() => {
     const space = availableSpace.current;
@@ -172,7 +172,7 @@ function VisibleBlock({
             entry={entry}
             maxLines={fit[index]?.lines}
             isCut={Boolean(entry.text) && fit[index]?.isCut}
-            detailsName={openOneAtATime}
+            blockName={blockName}
           />
         ))}
       </div>
@@ -201,20 +201,20 @@ function EntryText({
   entry,
   maxLines,
   isCut = false,
-  detailsName,
+  blockName,
 }: {
   entry: Entry;
   maxLines: number | undefined;
   isCut?: boolean | undefined;
-  detailsName?: string;
+  blockName?: string;
 }) {
   return (
     <div className={styles.entry}>
       <div className={styles.heading}>
         <h4>{entry.label}</h4>{" "}
         <details
-          name={detailsName}
-          className={isCut ? styles.more : `${styles.more} ${styles.unneeded}`}
+          name={blockName}
+          className={isCut ? styles.more : `${styles.more} ${styles.notCut}`}
         >
           <LinkSummary
             onKeyDown={(event) => {
@@ -245,7 +245,7 @@ function EntryText({
   );
 }
 
-function ActionName({ action, label }: { action: string; label: string }) {
+function ActionName({ action, label }: { action: "More" | "Less"; label: string }) {
   return (
     <>
       <span aria-hidden="true">{action}</span>

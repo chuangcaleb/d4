@@ -4,7 +4,7 @@ import { createRoot } from "react-dom/client";
 import { Button, PrimaryLink } from "../design-system/Button";
 import { ErrorList } from "../design-system/ErrorList";
 import { ErrorPopover } from "../design-system/ErrorPopover";
-import { LinkButton } from "../design-system/LinkButton";
+import { LinkButton, LinkSummary } from "../design-system/LinkButton";
 import { Menu, MenuGroup, MenuItem, MenuLink, MenuSeparator } from "../design-system/Menu";
 import { Select } from "../design-system/Select";
 import styles from "./gallery.module.css";
@@ -124,6 +124,9 @@ function Gallery() {
         <Example state="On the diagram surface. Point at it for hover, and Tab to it for focus.">
           <div className={styles.diagram}>
             <LinkButton>Link button</LinkButton>
+            <details>
+              <LinkSummary>Link summary</LinkSummary>
+            </details>
           </div>
         </Example>
       </Component>

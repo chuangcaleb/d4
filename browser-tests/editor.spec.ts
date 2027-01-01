@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Dialog, type Page } from "@playwright/test";
 import {
   chooseView,
   clickSaveAs,
@@ -36,12 +36,11 @@ async function typeAfterTitle(page: Page, text: string) {
   await page.keyboard.type(text);
 }
 
-/** Answers the next dialog and resolves to its message. */
 function answerNextDialog(page: Page, answer: "accept" | "dismiss", text?: string) {
-  return new Promise<string>((resolve) => {
+  return new Promise<Dialog>((resolve) => {
     page.once("dialog", async (dialog) => {
       await (answer === "accept" ? dialog.accept(text) : dialog.dismiss());
-      resolve(dialog.message());
+      resolve(dialog);
     });
   });
 }
@@ -61,12 +60,12 @@ test("unsaved changes are kept or replaced as the author answers", async ({ page
 
   const refused = answerNextDialog(page, "dismiss");
   await loadTemplate(page, "Save the Cat");
-  expect(await refused).toBe(QUESTION);
+  expect((await refused).message()).toBe(QUESTION);
   await expect(source(page)).toHaveValue(edited);
 
   const agreed = answerNextDialog(page, "accept");
   await loadTemplate(page, "Save the Cat");
-  expect(await agreed).toBe(QUESTION);
+  expect((await agreed).message()).toBe(QUESTION);
   await expect(source(page)).toHaveValue(SAVE_THE_CAT_SOURCE);
 });
 
@@ -120,45 +119,49 @@ test("the draft survives a reload, still unsaved", async ({ page }) => {
   await expect(source(page)).toHaveValue(edited);
   const asked = answerNextDialog(page, "dismiss");
   await loadTemplate(page, "Save the Cat");
-  expect(await asked).toBe(QUESTION);
+  expect((await asked).message()).toBe(QUESTION);
 });
 
 const saveAsTriggers = { "the button": clickSaveAs, "Cmd/Ctrl+S": pressSaveHotkey };
 
+/** Playwright cannot drive the native picker. */
+async function stubFilePicker(page: Page) {
+  await page.addInitScript(() => {
+    if (!("showSaveFilePicker" in window)) return;
+    Object.assign(window, {
+      showSaveFilePicker: async ({ suggestedName }: { suggestedName: string }) => {
+        const directory = await navigator.storage.getDirectory();
+        return directory.getFileHandle(suggestedName, { create: true });
+      },
+    });
+  });
+  await page.reload();
+}
+
+const savedFile = (page: Page, name: string) =>
+  page.evaluate(async (name) => {
+    const directory = await navigator.storage.getDirectory();
+    const handle = await directory.getFileHandle(name).catch(() => undefined);
+    return (await handle?.getFile())?.text();
+  }, name);
+
 for (const [trigger, startSaveAs] of Object.entries(saveAsTriggers)) {
   test(`Save as from ${trigger} writes the source to a file`, async ({ page, browserName }) => {
-    // The native file picker cannot be driven, so it returns a file in the browser's private storage.
-    await page.addInitScript(() => {
-      if (!("showSaveFilePicker" in window)) return;
-      Object.assign(window, {
-        showSaveFilePicker: async ({ suggestedName }: { suggestedName: string }) => {
-          const directory = await navigator.storage.getDirectory();
-          return directory.getFileHandle(suggestedName, { create: true });
-        },
-      });
-    });
-    await page.reload();
+    await stubFilePicker(page);
     await typeAfterTitle(page, " redux");
     const edited = await source(page).inputValue();
 
     // Only Chromium has a file picker; the others download.
     if (browserName === "chromium") {
       await startSaveAs(page);
-      await expect
-        .poll(() =>
-          page.evaluate(async () => {
-            const directory = await navigator.storage.getDirectory();
-            const handle = await directory.getFileHandle("timeline.yaml").catch(() => undefined);
-            return (await handle?.getFile())?.text();
-          }),
-        )
-        .toBe(edited);
+      await expect.poll(() => savedFile(page, "star-wars-a-new-hope-redux.yaml")).toBe(edited);
     } else {
       const download = page.waitForEvent("download");
       // Always name the file: WebKit does not fill in the prompt's default by itself.
-      const asked = answerNextDialog(page, "accept", "my-story.yaml");
+      const asked = answerNextDialog(page, "accept", "my-story");
       await startSaveAs(page);
-      expect(await asked).toBe("Save as");
+      expect((await asked).message()).toBe("Save as");
+      expect((await asked).defaultValue()).toBe("star-wars-a-new-hope-redux.yaml");
       const file = await download;
       expect(file.suggestedFilename()).toBe("my-story.yaml");
       expect(await readFile(await file.path(), "utf8")).toBe(edited);
@@ -175,3 +178,34 @@ for (const [trigger, startSaveAs] of Object.entries(saveAsTriggers)) {
     expect(dialogs).toEqual([]);
   });
 }
+
+test("a name typed with a YAML extension is kept", async ({ page, browserName }) => {
+  test.skip(browserName === "chromium", "The native file picker names the file.");
+  for (const name of ["my-story.yml", "My-Story.YAML"]) {
+    const download = page.waitForEvent("download");
+    void answerNextDialog(page, "accept", name);
+    await clickSaveAs(page);
+    expect((await download).suggestedFilename()).toBe(name);
+  }
+});
+
+test("a title with nothing usable in it, or no title, suggests timeline.yaml", async ({
+  page,
+  browserName,
+}) => {
+  await stubFilePicker(page);
+  const starter = await source(page).inputValue();
+  const titleLine = `  title: "${STARTER_TITLE}"\n`;
+
+  for (const replacement of ['  title: "?! / ❤️"\n', "  {}\n"]) {
+    await source(page).fill(starter.replace(titleLine, replacement));
+    if (browserName === "chromium") {
+      await clickSaveAs(page);
+      await expect.poll(() => savedFile(page, "timeline.yaml")).toContain(replacement);
+    } else {
+      const asked = answerNextDialog(page, "dismiss");
+      await clickSaveAs(page);
+      expect((await asked).defaultValue()).toBe("timeline.yaml");
+    }
+  }
+});

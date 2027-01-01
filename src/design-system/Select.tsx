@@ -10,20 +10,36 @@ interface SelectProps<Option extends string> {
   onChange: (option: Option) => void;
   defaultOpen?: boolean;
   modal?: boolean;
+  /** Shows the label beside a bordered button, as a form field. */
+  hasVisibleLabel?: boolean;
 }
 
 export function Select<Option extends string>({
   label,
   options,
   onChange,
+  hasVisibleLabel = false,
   ...rootProps
 }: SelectProps<Option>) {
+  const trigger = (
+    <Base.Trigger
+      render={<Button className={hasVisibleLabel ? styles.bordered : undefined} />}
+      aria-label={hasVisibleLabel ? undefined : label}
+    >
+      <Base.Value />
+      <Base.Icon>▾</Base.Icon>
+    </Base.Trigger>
+  );
   return (
     <Base.Root {...rootProps} onValueChange={(option) => option !== null && onChange(option)}>
-      <Base.Trigger render={<Button />} aria-label={label}>
-        <Base.Value />
-        <Base.Icon>▾</Base.Icon>
-      </Base.Trigger>
+      {hasVisibleLabel ? (
+        <div className={styles.field}>
+          <Base.Label>{label}</Base.Label>
+          {trigger}
+        </div>
+      ) : (
+        trigger
+      )}
       <Base.Portal>
         <Base.Positioner
           className={popup.positioner}

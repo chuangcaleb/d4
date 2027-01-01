@@ -2,6 +2,7 @@ import { readFile } from "node:fs/promises";
 import { expect, test, type Page } from "@playwright/test";
 import {
   breakSource,
+  chooseExportOption,
   chooseExportView,
   chooseView,
   closeExport,
@@ -13,6 +14,7 @@ import {
   errorNotice,
   errorsPane,
   exportButton,
+  exportOption,
   exportPane,
   fileButton,
   fileNameField,
@@ -38,6 +40,9 @@ const PNG_SCALE = 2;
 const STORY_CIRCLE = { width: 1540, lines: 9 };
 
 /** Chromium's own dialog can't be driven, so most tests take the download other browsers get. */
+/** The sheet has no role to find it by. */
+const preview = (page: Page) => diagramPane(page).locator("[data-sheet]");
+
 const withoutNativeDialog = (page: Page) =>
   page.addInitScript(() => Reflect.deleteProperty(window, "showSaveFilePicker"));
 
@@ -115,6 +120,31 @@ for (const colorScheme of ["light", "dark"] as const) {
     );
     const opaqueSheet = [...sheet, 255];
     expect(found).toEqual({ corners: [opaqueSheet, opaqueSheet], ...STORY_CIRCLE });
+  });
+}
+
+const cornerColour = async (page: Page, png: Buffer) =>
+  (await decode(page, png)).evaluate(({ data }) => Array.from(data.subarray(0, 4)));
+
+for (const [theme, chosen] of [
+  ["light", "Dark"],
+  ["dark", "Light"],
+] as const) {
+  test(`choosing ${chosen} colours in a ${theme} browser changes the preview and the file`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ colorScheme: theme });
+    await startExport(page);
+    await expect(exportOption(page, "Colours")).not.toHaveText(new RegExp(chosen));
+    await chooseExportOption(page, "Colours", chosen);
+
+    const colorScheme = chosen === "Dark" ? "dark" : "light";
+    const { sheet } = colours[colorScheme];
+    const { png } = await downloadExport(page);
+    expect(await cornerColour(page, png)).toEqual([...sheet, 255]);
+
+    if (isNarrow(page)) await chooseExportView(page, "Diagram");
+    await expect(preview(page)).toHaveCSS("background-color", `rgb(${sheet.join(", ")})`);
   });
 }
 

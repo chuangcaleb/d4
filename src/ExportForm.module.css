@@ -1,6 +1,9 @@
 .form {
   display: grid;
-  justify-items: start;
   gap: var(--d4-space-l);
   max-inline-size: var(--d4-form-max);
+}
+
+.form > button {
+  justify-self: start;
 }

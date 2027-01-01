@@ -40,9 +40,6 @@ async function drawSvg(sheet: HTMLElement) {
   svg.style.fontSize = FIXED_ROOT_FONT_SIZE;
   svg.setAttribute("width", String(width));
   svg.setAttribute("height", String(height));
-  svg.dataset["colorScheme"] = matchMedia("(prefers-color-scheme: dark)").matches
-    ? "dark"
-    : "light";
   const style = document.createElementNS(SVG_NAMESPACE, "style");
   style.textContent = [baseCss, variablesCss, await embedFonts(fontCss), diagramCss, sheetCss].join(
     "\n",

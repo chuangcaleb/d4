@@ -37,7 +37,6 @@ jobs:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
-      # README.md is not docs-only: the About Page is built from it.
       - id: detect
         env:
           BASE: ${{ github.event_name == 'push' && github.event.before || 'HEAD^1' }}

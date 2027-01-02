@@ -2,7 +2,7 @@
 
 Plaintext format and web editor for narrative structure diagrams.
 
-> **Status:** minimum viable product (MVP). See the [roadmap](ROADMAP.md) for what comes next.
+> **Status:** minimum viable product (MVP). See [ROADMAP.md](ROADMAP.md).
 
 ## Problem
 
@@ -28,7 +28,7 @@ Writing in plaintext means no weird/proprietary format, it's fully portable, and
 
 [WIP] But instead of defining the `shape` every time, you will get `presets` — pre-defined `shape` configurations for popular frameworks, so all you need to do is fill in the blanks in `data`.
 
-We use [TOML](https://toml.io) as the base language grammar. It's easy to author: dots name an entry, as in `acts.setup`, and indentation never matters.
+We use [TOML](https://toml.io) as the base grammar syntax, especially for its nested dot access.
 
 See [Timeline format](docs/format.md) for the schema format, so far.
 
@@ -45,10 +45,10 @@ The web editor offers a user-friendly interface to author and preview your diagr
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for development and deployment.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for development and deployment. Contributions are welcome!
 
 ## License
 
-[MIT](LICENSE), except the font.
+[MIT](LICENSE).
 
-The web editor's font, [Courier Prime](https://github.com/quoteunquoteapps/CourierPrime), is copyright 2015 The Courier Prime Project Authors and licensed under the [SIL Open Font License 1.1](public/fonts/courier-prime/OFL.txt), not MIT.
+The web editor's font, [Courier Prime](https://github.com/quoteunquoteapps/CourierPrime), is copyright 2015 The Courier Prime Project Authors and licensed under the [SIL Open Font License 1.1](public/fonts/courier-prime/OFL.txt).

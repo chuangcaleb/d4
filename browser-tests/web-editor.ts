@@ -112,6 +112,15 @@ export const exportPane = (page: Page) => page.getByRole("region", { name: "Expo
 export const exportButton = (page: Page) =>
   exportPane(page).getByRole("button", { name: "Export", exact: true });
 
+export const exportOption = (page: Page, label: string) =>
+  exportPane(page).getByRole("combobox", { name: label, exact: true });
+
+export async function chooseExportOption(page: Page, label: string, choice: string) {
+  await exportOption(page, label).click();
+  await page.getByRole("option", { name: choice, exact: true }).click();
+  await expect(viewList(page)).toBeHidden();
+}
+
 export const closeExport = (page: Page) =>
   page.getByRole("button", { name: "Close export", exact: true });
 
@@ -208,3 +217,12 @@ export const textFitProblems = (page: Page) =>
         return problems;
       });
     });
+
+/** Makes the browser fail to draw on canvases taller than this, as it does past its limit. */
+export const limitCanvasHeight = (page: Page, limit: number) =>
+  page.evaluate((limit) => {
+    const { getImageData } = CanvasRenderingContext2D.prototype;
+    CanvasRenderingContext2D.prototype.getImageData = function (...area) {
+      return this.canvas.height > limit ? new ImageData(1, 1) : getImageData.apply(this, area);
+    };
+  }, limit);

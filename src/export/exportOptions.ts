@@ -1,0 +1,43 @@
+import { useForm, useWatch } from "react-hook-form";
+import { fileStem } from "../fileStem";
+
+export interface ExportOptions {
+  format: "PNG" | "JPEG";
+  text: "Collapsed" | "Expanded";
+  colours: "Light" | "Dark";
+  margin: "Narrow" | "Normal" | "Wide";
+  size: "1×" | "2×" | "3×";
+  title: "Show" | "Hide";
+  fileName: string;
+}
+
+export type Choice = Exclude<keyof ExportOptions, "fileName">;
+
+export const CHOICES: { [Name in Choice]: readonly ExportOptions[Name][] } = {
+  format: ["PNG", "JPEG"],
+  text: ["Collapsed", "Expanded"],
+  colours: ["Light", "Dark"],
+  margin: ["Narrow", "Normal", "Wide"],
+  size: ["1×", "2×", "3×"],
+  title: ["Show", "Hide"],
+};
+
+const defaultOptions = (title: string | undefined): ExportOptions => ({
+  format: "PNG",
+  text: "Collapsed",
+  colours: matchMedia("(prefers-color-scheme: dark)").matches ? "Dark" : "Light",
+  margin: "Normal",
+  size: "2×",
+  title: "Show",
+  fileName: fileStem(title),
+});
+
+export const SCALES: Record<ExportOptions["size"], number> = { "1×": 1, "2×": 2, "3×": 3 };
+
+export function useExportOptions() {
+  const form = useForm<ExportOptions>({ defaultValues: defaultOptions(undefined) });
+  const watched = useWatch({ control: form.control });
+  const options: ExportOptions = { ...form.getValues(), ...watched };
+  const reset = (title: string | undefined) => form.reset(defaultOptions(title));
+  return { form, options, reset };
+}

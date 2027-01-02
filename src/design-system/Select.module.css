@@ -1,3 +1,19 @@
 .check {
   margin-inline-start: auto;
 }
+
+.field {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--d4-space-l);
+  color: var(--d4-color-ink);
+  font-family: var(--d4-font-ui);
+  font-size: var(--d4-font-size-ui);
+}
+
+.bordered {
+  min-inline-size: var(--d4-select-min);
+  justify-content: space-between;
+  border: var(--d4-line-size) solid var(--d4-color-ink);
+}

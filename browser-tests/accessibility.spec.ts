@@ -7,11 +7,13 @@ import {
   CROWDED,
   errorCount,
   errorNotice,
+  exportOption,
   errorRows,
   errorsPane,
   chooseExportView,
   exportPane,
   isNarrow,
+  limitCanvasHeight,
   startExport,
   fileButton,
   less,
@@ -131,6 +133,19 @@ for (const colorScheme of ["light", "dark"] as const) {
       }
       await closeExport(page).click();
 
+      await source(page).fill(CROWDED);
+      await limitCanvasHeight(page, 0);
+      await startExport(page);
+      await expect(exportPane(page)).toContainText("too large for this browser");
+      await expect(exportPane(page)).toContainText("collapsed");
+      await expectAccessible(page, "Export pane with notes");
+      await exportOption(page, "Size").click();
+      await expect(viewList(page)).toBeVisible();
+      await expectAccessible(page, "Size list with disabled sizes");
+      await page.keyboard.press("Escape");
+      await closeExport(page).click();
+
+      await showEditor(page);
       await breakSource(page);
       await startExport(page);
       await expect(exportPane(page)).toContainText("Fix errors.");

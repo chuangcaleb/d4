@@ -145,7 +145,12 @@ export function readTimeline(source: string): Timeline {
   });
 
   if (errors.length > 0) throw new TimelineError(inFileOrder(errors));
-  return { title: file.meta?.title, lanes };
+  return { title: file.meta?.title, lanes: lanesToShow(lanes) };
+}
+
+function lanesToShow(lanes: Lane[]): Lane[] {
+  const withData = lanes.filter((lane) => lane.entries.some((entry) => entry.text !== undefined));
+  return withData.length > 0 ? withData : lanes;
 }
 
 function parseFile(source: string): { file: unknown; errorAt: ErrorAt } {

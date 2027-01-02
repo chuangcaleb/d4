@@ -56,6 +56,8 @@ The shorter examples below leave out `version` and `kind`, but your file needs t
 
 Each entry has an `at`, and optionally a `label`.
 
+One exception to showing every lane: [a lane with no entries in `data` is hidden once another lane has one](#text).
+
 ## Positions
 
 Positions run from `0`, the beginning of the story, to `1`, the end. `0.5` is halfway.
@@ -107,7 +109,11 @@ entries.return_home = { at = 0.9, label = "Return with the Elixir" }
 
 `data` gives entries their text, using `lane.entry` keys. Each key must match an entry in `shape`. Order doesn't matter, so you can group text by lane or follow the story across lanes.
 
-If you haven't written an entry's text yet, leave the entry out or give it empty text: `acts.setup = ""`. Both show "No text yet". A label or title can't be blank.
+If you haven't written an entry's text yet, leave the entry out or give it empty text: `acts.setup = ""`. Both show "No text yet" while the lane is shown. A label or title can't be blank.
+
+Once any entry is in `data`, a lane with no entries there is hidden. This lets you keep one `shape` for many stories, and skip a lane by leaving its entries out. Empty text counts, so `acts.setup = ""` keeps the `acts` lane shown. While `data` has no entries at all, every lane is shown.
+
+A hidden lane is still checked for errors, and points can still refer to its intervals.
 
 Text, labels and the title always need quotes. Inside double quotes, write `\"` for a double quote and `\\` for a backslash. Inside single quotes, everything is kept as you typed it, so text can contain double quotes but not single ones.
 

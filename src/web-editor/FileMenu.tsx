@@ -1,4 +1,4 @@
-import { useRef, type ChangeEvent, type RefObject } from "react";
+import { useRef, useState, type ChangeEvent, type RefObject } from "react";
 import { Menu, MenuGroup, MenuItem, MenuLink, MenuSeparator } from "../design-system/popup/Menu";
 import { templates } from "../draft/templates";
 
@@ -7,10 +7,20 @@ interface FileMenuProps {
   onLoad: (source: string) => void;
   onSaveAs: () => void;
   onExport: (() => void) | undefined;
+  canExpandPreset: () => boolean;
+  onExpandPreset: () => void;
   buttonRef: RefObject<HTMLButtonElement | null>;
 }
 
-export function FileMenu({ onLoad, onSaveAs, onExport, buttonRef }: FileMenuProps) {
+export function FileMenu({
+  onLoad,
+  onSaveAs,
+  onExport,
+  canExpandPreset,
+  onExpandPreset,
+  buttonRef,
+}: FileMenuProps) {
+  const [isPresetExpandable, setIsPresetExpandable] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
   const openFile = async ({ target }: ChangeEvent<HTMLInputElement>) => {
     const file = target.files?.[0];
@@ -19,11 +29,20 @@ export function FileMenu({ onLoad, onSaveAs, onExport, buttonRef }: FileMenuProp
   };
   return (
     <>
-      <Menu label="File" buttonRef={buttonRef}>
+      <Menu
+        label="File"
+        buttonRef={buttonRef}
+        onOpenChange={(isOpen) => {
+          if (isOpen) setIsPresetExpandable(canExpandPreset());
+        }}
+      >
         <MenuItem onSelect={() => fileInput.current?.click()}>Open…</MenuItem>
         <MenuItem onSelect={onSaveAs}>Save as…</MenuItem>
         <MenuItem onSelect={() => onExport?.()} disabled={!onExport}>
           Export diagram…
+        </MenuItem>
+        <MenuItem onSelect={onExpandPreset} disabled={!isPresetExpandable}>
+          Expand preset
         </MenuItem>
         <MenuSeparator />
         <MenuGroup label="New from template">

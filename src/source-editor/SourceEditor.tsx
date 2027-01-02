@@ -7,11 +7,13 @@ import "prism-react-editor/layout.css";
 import "prism-react-editor/prism/languages/toml";
 import "prism-react-editor/search.css";
 import { BasicSetup } from "prism-react-editor/setups";
+import { insertText } from "prism-react-editor/utils";
 import { useEffect, type Ref } from "react";
 import { Autosuggest } from "./autosuggest/Autosuggest";
 import { ErrorMarks } from "./ErrorMarks";
 import { followEdit, offsetOf } from "./markedSource";
 import type { ParseState } from "../timeline/parseState";
+import { expandPreset } from "../timeline/presets/expandPreset";
 import "./source-editor-theme.css";
 import type { SourceError } from "../timeline/timeline";
 
@@ -59,6 +61,13 @@ export function goToError(
   );
   const target = error.line === undefined ? lines?.[1] : mark;
   target?.scrollIntoView({ block: "center", inline: "nearest" });
+}
+
+export function expandPresetInEditor(editor: PrismEditor) {
+  const expanded = expandPreset(editor.value);
+  if (!expanded) return;
+  insertText(editor, expanded.source, 0, editor.value.length, expanded.shapeStart);
+  editor.extensions.cursor?.scrollIntoView();
 }
 
 function SaveHotkey({ onSave }: Pick<SourceEditorProps, "onSave">) {

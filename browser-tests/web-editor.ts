@@ -1,4 +1,4 @@
-import { expect, type Locator, type Page, type TestInfo } from "@playwright/test";
+import { expect, type Dialog, type Locator, type Page, type TestInfo } from "@playwright/test";
 
 // How tests reach the web editor's controls, so a redesign changes only this file.
 
@@ -103,7 +103,18 @@ export async function openFile(page: Page, path: string) {
   await (await chooser).setFiles(path);
 }
 
+export function answerNextDialog(page: Page, answer: "accept" | "dismiss", text?: string) {
+  return new Promise<Dialog>((resolve) => {
+    page.once("dialog", async (dialog) => {
+      await (answer === "accept" ? dialog.accept(text) : dialog.dismiss());
+      resolve(dialog);
+    });
+  });
+}
+
 export const clickSaveAs = (page: Page) => chooseFromFileMenu(page, "Save as…");
+
+export const clickExpandPreset = (page: Page) => chooseFromFileMenu(page, "Expand preset");
 
 export const startExport = (page: Page) => chooseFromFileMenu(page, "Export diagram…");
 

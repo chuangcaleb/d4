@@ -1,7 +1,8 @@
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
-import { expect, test, type Dialog, type Page } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import {
+  answerNextDialog,
   chooseView,
   clickSaveAs,
   entry,
@@ -34,15 +35,6 @@ async function typeAfterTitle(page: Page, text: string) {
     textarea.setSelectionRange(titleEnd, titleEnd);
   });
   await page.keyboard.type(text);
-}
-
-function answerNextDialog(page: Page, answer: "accept" | "dismiss", text?: string) {
-  return new Promise<Dialog>((resolve) => {
-    page.once("dialog", async (dialog) => {
-      await (answer === "accept" ? dialog.accept(text) : dialog.dismiss());
-      resolve(dialog);
-    });
-  });
 }
 
 test("loading a Template replaces the source and the timeline", async ({ page }) => {

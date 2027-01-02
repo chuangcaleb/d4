@@ -1,6 +1,5 @@
 import { describe, expect, test } from "vitest";
 import example from "../../examples/a-new-hope.toml?raw";
-import saveTheCat from "../../examples/save-the-cat.toml?raw";
 import { readTimeline, TimelineError } from "./timeline";
 
 const HEADER = `version = 1
@@ -56,16 +55,51 @@ describe("a valid file", () => {
     ]);
   });
 
-  test("Save the Cat entries are at their pages of a 110-page screenplay", () => {
-    const pages = readTimeline(saveTheCat).lanes.map(({ entries }) =>
-      entries.map((entry) =>
-        Math.round(110 * ("position" in entry ? entry.position : entry.start)),
-      ),
+  test("the Save the Cat preset gives its entries, at their pages of a 110-page screenplay", () => {
+    const lanes = readTimeline(`${HEADER}preset = "save_the_cat@1"`).lanes.map(
+      ({ type, key, label, entries }) => ({
+        lane: [type, key, label],
+        entries: entries.map((entry) => [
+          Math.round(110 * ("position" in entry ? entry.position : entry.start)),
+          entry.key,
+          entry.label,
+        ]),
+      }),
     );
-    expect(pages).toEqual([
-      [0, 25, 85],
-      [0, 12, 25, 55, 75, 85],
-      [0, 5, 12, 25, 30, 55, 75, 85, 110],
+    expect(lanes).toEqual([
+      {
+        lane: ["interval", "acts", "Acts"],
+        entries: [
+          [0, "one", "Act One"],
+          [25, "two", "Act Two"],
+          [85, "three", "Act Three"],
+        ],
+      },
+      {
+        lane: ["interval", "stretches", "Stretches"],
+        entries: [
+          [0, "set_up", "Set-Up"],
+          [12, "debate", "Debate"],
+          [25, "fun_and_games", "Fun and Games"],
+          [55, "bad_guys_close_in", "Bad Guys Close In"],
+          [75, "dark_night", "Dark Night of the Soul"],
+          [85, "finale", "Finale"],
+        ],
+      },
+      {
+        lane: ["point", "moments", "Moments"],
+        entries: [
+          [0, "opening_image", "Opening Image"],
+          [5, "theme_stated", "Theme Stated"],
+          [12, "catalyst", "Catalyst"],
+          [25, "break_into_two", "Break into Two"],
+          [30, "b_story", "B Story"],
+          [55, "midpoint", "Midpoint"],
+          [75, "all_is_lost", "All Is Lost"],
+          [85, "break_into_three", "Break into Three"],
+          [110, "final_image", "Final Image"],
+        ],
+      },
     ]);
   });
 
@@ -85,14 +119,6 @@ story_circle.need = "Obi-Wan and Leia need help"
       { key: "return", label: "Return", start: 0.75 },
       { key: "change", label: "Change", start: 0.875, end: 1 },
     ]);
-  });
-
-  test("the Save the Cat preset gives the same timeline as the example's own shape", () => {
-    const withPreset = saveTheCat
-      .replace(/^\[shape[^]*(?=^\[data\])/m, "")
-      .replace("version = 1", 'version = 1\npreset = "save_the_cat@1"');
-    expect(withPreset).not.toContain("entries");
-    expect(readTimeline(withPreset)).toEqual(readTimeline(saveTheCat));
   });
 
   test("lanes keep the order they are first mentioned in, points are sorted by position", () => {

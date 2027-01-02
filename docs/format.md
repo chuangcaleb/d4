@@ -158,7 +158,30 @@ Your file keeps the preset version it names. A newer version can't break your ke
 
 A dot can group related presets under one name, as in `name.variant@1`. No preset uses a dot yet.
 
-A file can't have both `preset` and `shape`, so you can't change part of a preset. To do that, copy its lanes into your file as its `shape`.
+### Expanding a preset
+
+A file can't have both `preset` and `shape`, so you can't change part of a preset. To do that, choose **Expand preset** in the web editor's File menu. It writes the preset's full shape into your file, ready to edit. The `preset` line stays as a comment:
+
+```toml
+# preset = "story_circle@1"
+
+[shape.story_circle]
+label = "Story Circle Stages"
+type = "interval"
+entries.you = { at = 0 }
+entries.need = { at = 0.125 }
+# …and the other six steps
+
+[data]
+story_circle.you = "Cinderella serves her stepfamily"
+story_circle.need = "She longs to go to the ball"
+```
+
+Your title, `data` and comments don't change, and the timeline looks the same. Undo restores the file from before.
+
+Expand a preset before you share the file with a tool without d4's presets. The expanded file works there, because it defines its own shape.
+
+**Expand preset** is disabled if the file isn't valid TOML, already has a `shape`, or doesn't name a preset that exists.
 
 ## Crowded entries
 

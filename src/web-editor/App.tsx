@@ -16,8 +16,9 @@ import { standaloneHtmlPage } from "../export/file/htmlPage";
 import { ExportSheet } from "../export/ExportSheet";
 import { FileMenu } from "./FileMenu";
 import { FitToSpace } from "./FitToSpace";
-import { goToError, SourceEditor } from "../source-editor/SourceEditor";
+import { expandPresetInEditor, goToError, SourceEditor } from "../source-editor/SourceEditor";
 import type { SourceError } from "../timeline/timeline";
+import { expandPreset } from "../timeline/presets/expandPreset";
 import { TimelineDiagram } from "../timeline/diagram/TimelineDiagram";
 import { useDraft } from "../draft/useDraft";
 import { usePanes } from "./usePanes";
@@ -80,6 +81,13 @@ export function App() {
     if (editor.current) goToError(editor.current, parsed.source, error);
   };
 
+  const canExpandPreset = () => expandPreset(editor.current?.value ?? "") !== undefined;
+
+  const showExpandedPreset = () => {
+    flushSync(changePanes.showSource);
+    if (editor.current) expandPresetInEditor(editor.current);
+  };
+
   const fixErrors = <LinkButton onClick={openErrors}>Fix errors.</LinkButton>;
   const lastValidNotice = errors.length > 0 && (
     <p className={styles.notice}>Showing last valid rendered diagram. {fixErrors}</p>
@@ -96,6 +104,8 @@ export function App() {
             onLoad={load}
             onSaveAs={() => void save()}
             onExport={parsed.timeline && openExport}
+            canExpandPreset={canExpandPreset}
+            onExpandPreset={showExpandedPreset}
           />
         </div>
         <h1 className={styles.title}>{title}</h1>

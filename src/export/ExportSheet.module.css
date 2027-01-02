@@ -1,3 +1,4 @@
+/* The PDF export redraws these styles by hand: see pdfFile.ts. */
 .sheet {
   /* Lane sizes, not the title, set the width. */
   inline-size: min-content;

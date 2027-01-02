@@ -1,3 +1,4 @@
+/* The PDF export redraws these styles by hand: see export/pdfFile.ts. */
 .diagram {
   color: var(--d4-color-ink-soft);
   font-family: var(--d4-font-ui);

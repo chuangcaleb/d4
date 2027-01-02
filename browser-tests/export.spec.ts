@@ -674,8 +674,9 @@ test("a PDF is one page of the Diagram's size, with its text as text", async ({ 
   expect(pdf.name.normalize("NFC")).toBe("łódź.pdf");
   expect(pdf.pages).toBe(1);
   expect(pdf.images).toBe(0);
+  // Rounded up to 12 points, so viewers at common zooms end the page on a whole pixel.
   for (const [side, pixels] of [png.size.width, png.size.height].entries()) {
-    expect(pdf.size[side]).toBeCloseTo((pixels / PNG_SCALE) * 0.75, 1);
+    expect(pdf.size[side]).toBe(Math.ceil(((pixels / PNG_SCALE) * 0.75) / 12) * 12);
   }
   for (const once of ["Łódź", "Tight", "Roomy", "Made with d4.chuangcaleb.com"]) {
     expect(times(pdf.text, once)).toBe(1);
@@ -704,4 +705,37 @@ test("a PDF draws what its font lacks as a picture", async ({ page }) => {
   const pdf = await downloadPdf(page);
   expect(pdf.images).toBeGreaterThan(0);
   expect(pdf.text).toContain("Roomy");
+});
+
+test("the Diagram has no style that the PDF export would leave out", async ({ page }) => {
+  await startExport(page);
+  if (isNarrow(page)) await chooseExportView(page, "Diagram");
+  const leftOut = await preview(page).evaluate((sheet) => {
+    // `pdfFile.ts` draws text, backgrounds, top and bottom borders and round dots.
+    const unused = {
+      "background-image": "none",
+      "border-left-width": "0px",
+      "border-right-width": "0px",
+      "box-shadow": "none",
+      "letter-spacing": "normal",
+      opacity: "1",
+      "outline-style": "none",
+      "text-decoration-line": "none",
+      "text-shadow": "none",
+      "text-transform": "none",
+    };
+    const painted = [sheet, ...sheet.querySelectorAll("*")].filter((element) =>
+      element.checkVisibility({ visibilityProperty: true }),
+    );
+    return painted.flatMap((element) =>
+      [null, "::before", "::after"].flatMap((pseudo) => {
+        const style = getComputedStyle(element, pseudo);
+        if (pseudo) return style.content === "none" ? [] : [`${element.tagName}${pseudo}`];
+        return Object.entries(unused)
+          .filter(([property, value]) => style.getPropertyValue(property) !== value)
+          .map(([property]) => `${element.tagName} ${property}`);
+      }),
+    );
+  });
+  expect(leftOut, "teach src/export/pdfFile.ts to draw these").toEqual([]);
 });

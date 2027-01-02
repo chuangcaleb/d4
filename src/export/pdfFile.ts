@@ -8,6 +8,8 @@ const ITALIC_SLANT = 0.21;
 /** Courier Prime's characters are all this wide, as a share of the font size. */
 const ADVANCE = 0.6;
 const PICTURE_SCALE = 4;
+/** Page sides are multiples of this, so viewers at common zooms end the page on a whole pixel. */
+const PAGE_STEP = 12;
 
 type Colour = [number, number, number];
 interface Box {
@@ -29,17 +31,15 @@ interface Line {
   style: { size: number; isBold: boolean; isItalic: boolean; css: string };
 }
 
-/** The sheet as a one-page PDF of its own size, with real text. */
+/** Redraws the sheet as a one-page PDF of its own size, with real text. */
 export async function pdfFile(sheet: HTMLElement): Promise<Blob> {
   await document.fonts.ready;
-  const { width, height, shapes, lines } = withFixedFontSize(() => read(sheet));
+  const { scale, page, shapes, lines } = withFixedFontSize(() => read(sheet));
 
-  /** Points for each CSS pixel. */
-  const scale = Math.min(0.75, MAX_SIDE / Math.max(width, height));
   const doc = new jsPDF({
     unit: "pt",
-    format: [width * scale, height * scale],
-    orientation: width > height ? "landscape" : "portrait",
+    format: [page.width, page.height],
+    orientation: page.width > page.height ? "landscape" : "portrait",
     compress: true,
   });
   for (const weight of [400, 700] as const) {
@@ -115,18 +115,25 @@ function drawPicture(text: string, { style, colour, height }: Line, width: numbe
   return canvas.toDataURL("image/png");
 }
 
-/** What the browser painted, in the sheet's own pixels. */
+/** What the browser painted, in CSS pixels from the page's top left. */
 function read(sheet: HTMLElement) {
   // A phone hides the pane behind the Export pane. Descendants keep their own visibility.
   sheet.style.visibility = "visible";
   const width = Math.ceil(parseFloat(getComputedStyle(sheet).width));
   const height = Math.ceil(parseFloat(getComputedStyle(sheet).height));
+  /** Points for each CSS pixel. */
+  const scale = Math.min(0.75, MAX_SIDE / Math.max(width, height));
+  const pageSide = (side: number) => Math.ceil((side * scale) / PAGE_STEP) * PAGE_STEP;
+  const page = { width: pageSide(width), height: pageSide(height) };
+  // The sheet sits in the middle of what the rounding adds, which its own colour fills.
+  const left = (page.width / scale - width) / 2;
+  const top = (page.height / scale - height) / 2;
   const origin = sheet.getBoundingClientRect();
   // The zoom scales what is on screen.
   const zoom = origin.width / parseFloat(getComputedStyle(sheet).width);
   const toSheet = (rect: DOMRect): Box => ({
-    x: (rect.left - origin.left) / zoom,
-    y: (rect.top - origin.top) / zoom,
+    x: (rect.left - origin.left) / zoom + left,
+    y: (rect.top - origin.top) / zoom + top,
     width: rect.width / zoom,
     height: rect.height / zoom,
   });
@@ -139,14 +146,16 @@ function read(sheet: HTMLElement) {
     if (style.visibility !== "visible" || style.clipPath !== "none") continue;
     if (element.getClientRects().length === 0) continue;
     const box =
-      element === sheet ? { x: 0, y: 0, width, height } : toSheet(element.getBoundingClientRect());
+      element === sheet
+        ? { x: 0, y: 0, width: page.width / scale, height: page.height / scale }
+        : toSheet(element.getBoundingClientRect());
     shapes.push(...paintedShapes(style, box));
     for (const node of element.childNodes) {
       if (node instanceof Text) lines.push(...paintedLines(node, element, style, toSheet));
     }
   }
   sheet.style.visibility = "";
-  return { width, height, shapes, lines };
+  return { scale, page, shapes, lines };
 }
 
 function paintedShapes(style: CSSStyleDeclaration, box: Box): Shape[] {

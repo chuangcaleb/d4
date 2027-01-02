@@ -2,7 +2,7 @@ import { useForm, useWatch } from "react-hook-form";
 import { fileStem } from "../fileStem";
 
 export interface ExportOptions {
-  format: "PNG" | "JPEG";
+  format: "PNG" | "JPEG" | "PDF";
   text: "Collapsed" | "Expanded";
   colours: "Light" | "Dark";
   margin: "Narrow" | "Normal" | "Wide";
@@ -14,7 +14,7 @@ export interface ExportOptions {
 export type Choice = Exclude<keyof ExportOptions, "fileName">;
 
 export const CHOICES: { [Name in Choice]: readonly ExportOptions[Name][] } = {
-  format: ["PNG", "JPEG"],
+  format: ["PNG", "JPEG", "PDF"],
   text: ["Collapsed", "Expanded"],
   colours: ["Light", "Dark"],
   margin: ["Narrow", "Normal", "Wide"],

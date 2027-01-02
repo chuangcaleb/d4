@@ -606,6 +606,21 @@ test.describe("with a native save dialog", () => {
     }).toPass({ timeout: 5000 });
   });
 
+  test("a PDF goes into the file that Export asks for", async ({ page }) => {
+    await chooseExportOption(page, "Format", "PDF");
+    page.once("dialog", (dialog) => void dialog.accept(dialog.defaultValue()));
+    await exportButton(page).click();
+
+    await expect(async () => {
+      const start = await page.evaluate(async () => {
+        const directory = await navigator.storage.getDirectory();
+        const file = await (await directory.getFileHandle("star-wars-a-new-hope.pdf")).getFile();
+        return (await file.text()).slice(0, 5);
+      });
+      expect(start).toBe("%PDF-");
+    }).toPass({ timeout: 5000 });
+  });
+
   test("cancelling doesn't draw or show an error, and the Export pane stays open", async ({
     page,
   }) => {
@@ -619,4 +634,47 @@ test.describe("with a native save dialog", () => {
     await expect(exportPane(page)).toBeVisible();
     expect(errors).toEqual([]);
   });
+});
+
+test("a PDF is one page that the Diagram fills", async ({ page }) => {
+  await startExport(page);
+  const png = await downloadExport(page);
+  await chooseExportOption(page, "Format", "PDF");
+  await expect(exportOption(page, "Size")).toHaveCount(0);
+
+  const download = page.waitForEvent("download");
+  await exportButton(page).click();
+  const file = await download;
+  expect(file.suggestedFilename()).toBe("star-wars-a-new-hope.pdf");
+  const pdf = (await readFile(await file.path())).toString("latin1");
+
+  // A PDF measures in points, 3/4 of a CSS pixel. Each side is rounded up to 12 points, so
+  // viewers at common zooms end the page on a whole pixel.
+  const points = (pixels: number) => Math.ceil(((pixels / PNG_SCALE) * 0.75) / 12) * 12;
+  const width = points(png.size.width);
+  const height = points(png.size.height);
+  const image = { width: (width / 0.75) * PNG_SCALE, height: (height / 0.75) * PNG_SCALE };
+  expect(pdf.match(/\/Type \/Page\b/g)).toHaveLength(1);
+  expect(pdf).toContain(`/MediaBox [0 0 ${width} ${height}]`);
+  expect(pdf).toContain(`q ${width} 0 0 ${height} 0 0 cm /I Do Q`);
+  expect(pdf).toContain(`/Width ${image.width} /Height ${image.height}`);
+  // Readers find each object by its offset.
+  expect(pdf.slice(Number(/startxref\n(\d+)/.exec(pdf)?.[1]))).toMatch(/^xref/);
+  for (const [index, [, offset]] of [...pdf.matchAll(/^(\d{10}) 00000 n/gm)].entries()) {
+    expect(pdf.slice(Number(offset))).toMatch(new RegExp(`^${index + 1} 0 obj`));
+  }
+
+  const jpeg = pdf.slice(pdf.indexOf("stream\n") + 7, pdf.indexOf("\nendstream"));
+  const drawn = await (
+    await decode(page, Buffer.from(jpeg, "latin1"))
+  ).evaluate(({ width, height, data }) => ({
+    width,
+    height,
+    corner: Array.from(data.subarray(-4, -1)),
+  }));
+  expect(drawn).toMatchObject(image);
+  // What the rounding adds is the sheet's colour, not white.
+  for (const [channel, value] of [0xcf, 0xe2, 0xf0].entries()) {
+    expect(Math.abs((drawn.corner[channel] ?? 0) - value)).toBeLessThan(4);
+  }
 });

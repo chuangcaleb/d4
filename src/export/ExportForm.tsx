@@ -5,12 +5,14 @@ import { PrimaryButton } from "../design-system/Button";
 import { Select } from "../design-system/Select";
 import { TextField } from "../design-system/TextField";
 import styles from "./ExportForm.module.css";
+import { pdfFile } from "./pdfFile";
 import { CHOICES, SCALES, type Choice, type ExportOptions } from "./exportOptions";
 import { download, hasNativeSaveDialog, saveWithNativeDialog, type FileType } from "../saveFile";
 
 const FILE_TYPES: Record<ExportOptions["format"], FileType> = {
   PNG: { description: "PNG image", mimeType: "image/png", extension: ".png" },
   JPEG: { description: "JPEG image", mimeType: "image/jpeg", extension: ".jpg" },
+  PDF: { description: "PDF document", mimeType: "application/pdf", extension: ".pdf" },
 };
 
 interface ExportFormProps {
@@ -31,14 +33,18 @@ export function ExportForm({ form, options, sheetSize, collapsedCount, draw }: E
         canDraw(sheetSize.width * SCALES[size], sheetSize.height * SCALES[size]),
       )
     : CHOICES.size;
-  const size = drawable.includes(options.size) ? options.size : drawable.at(-1);
+  // A PDF has no Size choice: it is always drawn at 2×, or the largest size below that.
+  const isPdf = options.format === "PDF";
+  const wanted = isPdf ? "2×" : options.size;
+  const size = drawable.includes(wanted) ? wanted : drawable.at(-1);
   const scale = size && SCALES[size];
 
   const choices = JSON.stringify({ ...options, fileName: undefined });
   const save = async ({ fileName }: ExportOptions) => {
     if (!scale) return;
     setFailedChoices(undefined);
-    const drawFile = () => draw(fileType.mimeType, scale);
+    const drawFile = async () =>
+      isPdf ? pdfFile(await draw("image/png", scale), scale) : draw(fileType.mimeType, scale);
     try {
       if (hasNativeSaveDialog()) await saveWithNativeDialog(fileName, fileType, drawFile);
       else download(fileName, fileType, await drawFile());
@@ -70,25 +76,27 @@ export function ExportForm({ form, options, sheetSize, collapsedCount, draw }: E
       <ChoiceSelect control={form.control} name="colours" label="Colours" />
       <ChoiceSelect control={form.control} name="margin" label="Margin" />
       <ChoiceSelect control={form.control} name="title" label="Title" />
-      <ChoiceSelect
-        control={form.control}
-        name="size"
-        label="Size"
-        shownValue={size}
-        disabledOptions={CHOICES.size.filter((each) => !drawable.includes(each))}
-        hint={
-          <>
-            <output className={styles.note}>
-              {sheetSize &&
-                `${sheetSize.width * shownScale} × ${sheetSize.height * shownScale} pixels`}
-            </output>
-            <output className={styles.error}>
-              {!scale &&
-                `This Diagram is too large for this browser.${remedies.length ? ` Choose ${remedies.join(" or ")}.` : ""}`}
-            </output>
-          </>
-        }
-      />
+      {!isPdf && (
+        <ChoiceSelect
+          control={form.control}
+          name="size"
+          label="Size"
+          shownValue={size}
+          disabledOptions={CHOICES.size.filter((each) => !drawable.includes(each))}
+          hint={
+            <>
+              <output className={styles.note}>
+                {sheetSize &&
+                  `${sheetSize.width * shownScale} × ${sheetSize.height * shownScale} pixels`}
+              </output>
+              <output className={styles.error}>
+                {!scale &&
+                  `This Diagram is too large for this browser.${remedies.length ? ` Choose ${remedies.join(" or ")}.` : ""}`}
+              </output>
+            </>
+          }
+        />
+      )}
       <hr className={styles.rule} />
       {!hasNativeSaveDialog() && (
         <TextField
@@ -100,7 +108,7 @@ export function ExportForm({ form, options, sheetSize, collapsedCount, draw }: E
       )}
       {failedChoices === choices && (
         <p role="alert" className={styles.error}>
-          Couldn't make the image.{scale && scale > 1 ? " Try a smaller Size." : ""}
+          Couldn't make the image.{!isPdf && scale && scale > 1 ? " Try a smaller Size." : ""}
         </p>
       )}
       <PrimaryButton type="submit" disabled={!scale}>

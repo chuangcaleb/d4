@@ -10,8 +10,8 @@ files with those you expect to change:
 - **Your work replaces or depends on code in an open PR**: stop. Ask the
   maintainer whether to wait for that PR, branch from it, or go first.
 
-Playwright can't exercise some browser behaviour, such as printing. Confirm such behaviour
-in the browser's documentation or the real browser before building on it.
+Playwright can't exercise some browser behaviour. Confirm such behaviour in the browser's
+documentation or the real browser before building on it.
 
 Build in a worktree, on a branch from `origin/main`. The maintainer switches
 branches in the main checkout while you work. Before you create the

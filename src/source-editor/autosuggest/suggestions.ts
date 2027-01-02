@@ -1,8 +1,9 @@
 import { compileSchema } from "json-schema-library";
 import type { Completion, CompletionResult } from "prism-react-editor/autocomplete";
+import { findPreset, newestPresets, presetId } from "../../timeline/presets/presets";
 import { entryReference, labelFromKey } from "../../timeline/timeline";
 import schema from "../../timeline/timeline.schema.json";
-import { parseWithoutBrokenLines } from "../../timeline/toml";
+import { parseToml, parseWithoutBrokenLines } from "../../timeline/toml";
 
 interface WordInTable {
   from: number;
@@ -234,7 +235,10 @@ function keyOptions(word: KeyWord, file: unknown): Completion[] {
   if (tablePath[0] === "data") return textOptions(word, file);
   if (/\s/.test(word.text)) return [];
 
-  const properties = tableSchema(tablePath, file)?.properties ?? {};
+  const properties =
+    tablePath.length === 0
+      ? topLevelProperties(file)
+      : (tableSchema(tablePath, file)?.properties ?? {});
   const table = tablePath.reduce<unknown>((parent, key) => asRecord(parent)[key], file);
   const writtenKeys = [...Object.keys(asRecord(table)), ...word.siblingKeys];
   const isRelativePosition = properties.start?.$ref === ENTRY_REFERENCE;
@@ -254,6 +258,17 @@ function keyOptions(word: KeyWord, file: unknown): Completion[] {
   });
 }
 
+function topLevelProperties(file: unknown): Record<string, PropertySchema> {
+  const { preset, shape } = asRecord(file);
+  return Object.fromEntries(
+    Object.entries(timelineProperties).filter(([name]) => {
+      if (name === "preset") return shape === undefined;
+      if (name === "shape") return preset === undefined;
+      return true;
+    }),
+  );
+}
+
 function textOptions({ tablePath, hasDotOrEqualsAfter }: KeyWord, file: unknown): Completion[] {
   const prefix = tablePath
     .slice(1)
@@ -269,7 +284,7 @@ function textOptions({ tablePath, hasDotOrEqualsAfter }: KeyWord, file: unknown)
 }
 
 function headerOptions(file: unknown): Completion[] {
-  return Object.entries(timelineProperties).flatMap(([name, property]) =>
+  return Object.entries(topLevelProperties(file)).flatMap(([name, property]) =>
     property.type === "object" && !property.properties
       ? headerOption(name, property, file, "")
       : [],
@@ -295,6 +310,11 @@ function valueOptions({ tablePath, key, isQuoted }: ValueWord, file: unknown): C
   if (!property) return [];
   const quoted = (option: Completion) =>
     isQuoted ? option : { ...option, insert: `"${option.label}"` };
+  if (tablePath.length === 0 && key === "preset") {
+    return newestPresets().map((preset) =>
+      quoted({ label: presetId(preset), detail: preset.title, icon: "value" }),
+    );
+  }
   if (property.$ref === ENTRY_REFERENCE) {
     return entryOptions(file)
       .filter(({ icon }) => icon === "interval")
@@ -321,7 +341,7 @@ function valueOptions({ tablePath, key, isQuoted }: ValueWord, file: unknown): C
 }
 
 function entryOptions(file: unknown): Completion[] {
-  return Object.entries(asRecord(asRecord(file).shape)).flatMap(([laneKey, lane]) => {
+  return Object.entries(asRecord(shapeOf(file))).flatMap(([laneKey, lane]) => {
     const { type, entries } = asRecord(lane);
     if (type !== "interval" && type !== "point") return [];
     return Object.entries(asRecord(entries)).map(([key, entry]) => {
@@ -333,6 +353,13 @@ function entryOptions(file: unknown): Completion[] {
       };
     });
   });
+}
+
+function shapeOf(file: unknown): unknown {
+  const { shape, preset } = asRecord(file);
+  if (shape !== undefined || typeof preset !== "string") return shape;
+  const source = findPreset(preset)?.shapeSource;
+  return source && parseToml(source).table.shape;
 }
 
 function fieldOption(name: string, { description = "" }: PropertySchema): Completion {

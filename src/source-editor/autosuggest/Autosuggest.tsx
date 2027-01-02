@@ -10,6 +10,7 @@ import { usePrismEditor } from "prism-react-editor/extensions";
 import { useEffect } from "react";
 import "./autosuggest.css";
 import { suggest } from "./suggestions";
+import { leaveKeysToComposition, repairListbox } from "./widget-fixes";
 
 const MIN_ROOM_BELOW_PX = 160;
 
@@ -39,20 +40,28 @@ export function Autosuggest() {
       return chooseSideAndLimitHeight(editor);
     },
   });
-  useEffect(() => openAfterPunctuation(editor), [editor]);
+  useEffect(() => openAfterTyping(editor), [editor]);
+  useEffect(() => leaveKeysToComposition(editor), [editor]);
+  useEffect(() => repairListbox(editor), [editor]);
   return null;
 }
 
-function openAfterPunctuation({ textarea, extensions }: PrismEditor) {
+/** The widget ignores opening punctuation and composed words. */
+function openAfterTyping({ textarea, extensions }: PrismEditor) {
   if (!textarea) return;
   let timer: number | undefined;
   const open = (event: Event) => {
     const isInsert = event instanceof InputEvent && !/^(delete|history)/.test(event.inputType);
-    const before = textarea.value.slice(0, textarea.selectionStart);
-    if (!isInsert || !/(= |["'.[])$/.test(before)) return;
-    // Wait for the widget to close. A paste can send many events.
+    if (!isInsert) return;
     clearTimeout(timer);
-    timer = window.setTimeout(() => extensions.autoComplete?.startQuery());
+    // The widget just closed the list. A timer would paint the list closed.
+    if (event.inputType === "insertCompositionText") return extensions.autoComplete?.startQuery();
+    const before = textarea.value.slice(0, textarea.selectionStart);
+    if (!/(= |["'.[])$/.test(before)) return;
+    // Accepting a suggestion closes the list after this event.
+    timer = window.setTimeout(() => {
+      if (document.activeElement === textarea) extensions.autoComplete?.startQuery();
+    });
   };
   textarea.addEventListener("input", open);
   return () => {

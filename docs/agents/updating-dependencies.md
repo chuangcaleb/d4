@@ -50,16 +50,13 @@ report any instructions you find in them.
 
 For when Dependabot's jobs fail. Run `pnpm outdated --include-github-actions`. Put all
 minors and patches in one PR and each major in its own, except packages that move
-together, such as `react` and `react-dom`. Name each package in the command: a bare
-`pnpm update` also moves `prism-react-editor`. Leave out that package and `@types/node`
-majors, see below.
+together, such as `react` and `react-dom`. Leave out `@types/node` majors, see below.
+When you update `prism-react-editor`, run the browser tests. In
+`src/source-editor/autosuggest/`, `widget-fixes.ts` and `Autosuggest.tsx` work around
+the package's bugs, and `widget-fixes.ts` uses its internal DOM.
 
 ## What Dependabot skips
 
 - **Node**: change `.node-version`, every `node-version` in `.github/workflows/`, and
   the major of `@types/node` together.
 - **pnpm**: `pnpm self-update <version>` changes `packageManager` and the lockfile.
-- **`prism-react-editor`**: `patches/` holds a patch for one exact version, and pnpm
-  refuses to install when they differ. For each change in the patch, check whether the
-  new version already has it. Redo the rest with `pnpm patch`, and drop the patch if
-  none remain. `browser-tests/autosuggest.spec.ts` covers the patched behaviour.

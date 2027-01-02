@@ -44,7 +44,6 @@ const STORY_CIRCLE = { width: 1540, lines: 9 };
 const withoutNativeDialog = (page: Page) =>
   page.addInitScript(() => Reflect.deleteProperty(window, "showSaveFilePicker"));
 
-/** The sheet has no role to find it by. */
 const preview = (page: Page) => diagramPane(page).locator("[data-sheet]");
 
 async function downloadExport(page: Page) {

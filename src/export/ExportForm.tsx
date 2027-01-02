@@ -1,12 +1,12 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { useController, type Control, type UseFormReturn } from "react-hook-form";
 import { canDraw } from "./canvasLimits";
-import { PrimaryButton } from "./design-system/Button";
-import { Select } from "./design-system/Select";
-import { TextField } from "./design-system/TextField";
+import { PrimaryButton } from "../design-system/Button";
+import { Select } from "../design-system/Select";
+import { TextField } from "../design-system/TextField";
 import styles from "./ExportForm.module.css";
 import { CHOICES, SCALES, type Choice, type ExportOptions } from "./exportOptions";
-import { download, hasNativeSaveDialog, saveWithNativeDialog, type FileType } from "./saveFile";
+import { download, hasNativeSaveDialog, saveWithNativeDialog, type FileType } from "../saveFile";
 
 const FILE_TYPES: Record<ExportOptions["format"], FileType> = {
   PNG: { description: "PNG image", mimeType: "image/png", extension: ".png" },
@@ -56,11 +56,17 @@ export function ExportForm({ form, options, sheetSize, collapsedCount, draw }: E
   return (
     <form className={styles.form} onSubmit={(event) => void form.handleSubmit(save)(event)}>
       <ChoiceSelect {...shared} name="format" label="Format" />
-      <ChoiceSelect {...shared} name="text" label="Text" />
-      <output className={styles.note}>
-        {collapsedCount > 0 &&
-          `${collapsedCount === 1 ? "1 entry is" : `${collapsedCount} entries are`} collapsed. Choose Expanded to show all text.`}
-      </output>
+      <ChoiceSelect
+        {...shared}
+        name="text"
+        label="Text"
+        hint={
+          <output className={styles.note}>
+            {collapsedCount > 0 &&
+              `${collapsedCount === 1 ? "1 entry is" : `${collapsedCount} entries are`} collapsed. Choose Expanded to show all text.`}
+          </output>
+        }
+      />
       <ChoiceSelect {...shared} name="colours" label="Colours" />
       <ChoiceSelect {...shared} name="margin" label="Margin" />
       <ChoiceSelect {...shared} name="title" label="Title" />
@@ -68,16 +74,21 @@ export function ExportForm({ form, options, sheetSize, collapsedCount, draw }: E
         {...shared}
         name="size"
         label="Size"
-        value={size ?? options.size}
+        shownValue={size ?? options.size}
         disabled={CHOICES.size.filter((each) => !drawable.includes(each))}
+        hint={
+          <>
+            <output className={styles.note}>
+              {sheetSize &&
+                `${sheetSize.width * shownScale} × ${sheetSize.height * shownScale} pixels`}
+            </output>
+            <output className={styles.error}>
+              {!scale &&
+                `This Diagram is too large for this browser.${remedies.length ? ` Choose ${remedies.join(" or ")}.` : ""}`}
+            </output>
+          </>
+        }
       />
-      <output className={styles.note}>
-        {sheetSize && `${sheetSize.width * shownScale} × ${sheetSize.height * shownScale} pixels`}
-      </output>
-      <output className={styles.error}>
-        {!scale &&
-          `This Diagram is too large for this browser.${remedies.length ? ` Choose ${remedies.join(" or ")}.` : ""}`}
-      </output>
       <hr className={styles.rule} />
       {!hasNativeSaveDialog() && (
         <TextField
@@ -103,17 +114,18 @@ interface ChoiceSelectProps<Name extends Choice> {
   control: Control<ExportOptions>;
   name: Name;
   label: string;
-  /** Shows this choice when the chosen one can't be used. */
-  value?: ExportOptions[Name];
+  shownValue?: ExportOptions[Name];
   disabled?: readonly ExportOptions[Name][];
+  hint?: ReactNode;
 }
 
 function ChoiceSelect<Name extends Choice>({
   control,
   name,
   label,
-  value,
+  shownValue,
   disabled,
+  hint,
 }: ChoiceSelectProps<Name>) {
   const { field } = useController({ control, name });
   return (
@@ -122,8 +134,9 @@ function ChoiceSelect<Name extends Choice>({
       hasVisibleLabel
       options={CHOICES[name]}
       disabledOptions={disabled}
-      value={value ?? field.value}
+      value={shownValue ?? field.value}
       onChange={field.onChange}
+      hint={hint}
     />
   );
 }

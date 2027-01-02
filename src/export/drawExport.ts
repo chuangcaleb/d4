@@ -1,8 +1,8 @@
-import baseCss from "./design-system/base.css?inline";
-import fontCss from "./design-system/font.css?inline";
-import variablesCss from "./design-system/variables.css?inline";
+import baseCss from "../design-system/base.css?inline";
+import fontCss from "../design-system/font.css?inline";
+import variablesCss from "../design-system/variables.css?inline";
 import sheetCss from "./ExportSheet.module.css?inline";
-import diagramCss from "./TimelineDiagram.module.css?inline";
+import diagramCss from "../TimelineDiagram.module.css?inline";
 
 const SVG_NAMESPACE = "http://www.w3.org/2000/svg";
 const FIXED_ROOT_FONT_SIZE = "16px";

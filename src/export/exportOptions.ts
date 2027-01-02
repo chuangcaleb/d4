@@ -1,5 +1,5 @@
 import { useForm, useWatch } from "react-hook-form";
-import { fileStem } from "./fileStem";
+import { fileStem } from "../fileStem";
 
 export interface ExportOptions {
   format: "PNG" | "JPEG";

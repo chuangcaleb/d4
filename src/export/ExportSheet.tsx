@@ -1,8 +1,8 @@
 import type { Ref } from "react";
 import type { ExportOptions } from "./exportOptions";
 import styles from "./ExportSheet.module.css";
-import type { Timeline } from "./timeline";
-import { TimelineDiagram } from "./TimelineDiagram";
+import type { Timeline } from "../timeline";
+import { TimelineDiagram } from "../TimelineDiagram";
 
 const SAME_ON_EVERY_DEVICE = {
   "--d4-font-size-diagram": "var(--d4-font-size-export)",
@@ -19,10 +19,9 @@ interface ExportSheetProps {
   ref: Ref<HTMLDivElement>;
   timeline: Timeline;
   options: ExportOptions;
-  onCollapsedCount: (count: number) => void;
 }
 
-export function ExportSheet({ ref, timeline, options, onCollapsedCount }: ExportSheetProps) {
+export function ExportSheet({ ref, timeline, options }: ExportSheetProps) {
   return (
     <div
       ref={ref}
@@ -36,7 +35,6 @@ export function ExportSheet({ ref, timeline, options, onCollapsedCount }: Export
         hasMore={false}
         hasTitle={options.title === "Show"}
         isExpanded={options.text === "Expanded"}
-        onCollapsedCount={onCollapsedCount}
       />
     </div>
   );

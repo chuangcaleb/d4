@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { Select as Base } from "@base-ui/react/select";
 import { Button } from "./Button";
 import popup from "./popup.module.css";
@@ -10,6 +11,8 @@ interface SelectProps<Option extends string> {
   value: Option;
   onChange: (option: Option) => void;
   defaultOpen?: boolean;
+  /** Text under the button, shown only with a visible label. */
+  hint?: ReactNode;
   modal?: boolean;
   hasVisibleLabel?: boolean;
 }
@@ -20,6 +23,7 @@ export function Select<Option extends string>({
   disabledOptions = [],
   onChange,
   hasVisibleLabel = false,
+  hint,
   ...rootProps
 }: SelectProps<Option>) {
   const trigger = (
@@ -37,6 +41,7 @@ export function Select<Option extends string>({
         <div className={styles.field}>
           <Base.Label>{label}</Base.Label>
           {trigger}
+          {hint}
         </div>
       ) : (
         trigger

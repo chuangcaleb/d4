@@ -3,10 +3,7 @@
   color-scheme: light dark;
 }
 
-/*
- * Colours are declared again wherever a scheme is forced, on an Export and its preview: the build
- * resolves light-dark() on the element that declares the colour.
- */
+/* light-dark() resolves where a colour is declared, so a forced scheme must declare them again. */
 :root,
 [data-color-scheme] {
   --d4-color-page: light-dark(#bfcbcc, #1e2a2d);

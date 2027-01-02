@@ -7,7 +7,7 @@ function drawsInFarCorner(canvas: HTMLCanvasElement) {
     const pixel = context?.getImageData(canvas.width - 1, canvas.height - 1, 1, 1);
     return Boolean(pixel?.data[3]);
   } catch {
-    // Firefox throws where other browsers draw nothing.
+    // Past its limit, Firefox throws here, where other browsers read back a blank pixel.
     return false;
   }
 }

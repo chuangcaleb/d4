@@ -8,10 +8,11 @@ import { ErrorList } from "./design-system/ErrorList";
 import { LinkButton } from "./design-system/LinkButton";
 import { ScrollRegion } from "./design-system/ScrollRegion";
 import { Select } from "./design-system/Select";
-import { drawImage } from "./drawExport";
-import { ExportForm } from "./ExportForm";
-import { useExportOptions } from "./exportOptions";
-import { ExportSheet } from "./ExportSheet";
+import { drawImage } from "./export/drawExport";
+import { ExportForm } from "./export/ExportForm";
+import { useExportOptions } from "./export/exportOptions";
+import { useExportSheet } from "./export/useExportSheet";
+import { ExportSheet } from "./export/ExportSheet";
 import { FileMenu } from "./FileMenu";
 import { FitToSpace } from "./FitToSpace";
 import { goToError, SourceEditor } from "./SourceEditor";
@@ -19,7 +20,6 @@ import type { SourceError } from "./timeline";
 import { TimelineDiagram } from "./TimelineDiagram";
 import { useDraft } from "./useDraft";
 import { usePanes } from "./usePanes";
-import { useSheetSize } from "./useSheetSize";
 
 const MAX_ERROR_COUNT = 9;
 
@@ -40,12 +40,10 @@ export function App() {
   const zoom = isFit ? "Fit" : "Actual";
 
   const exportOptions = useExportOptions();
-  const [collapsedCount, setCollapsedCount] = useState(0);
 
   const editor = useRef<PrismEditor>(null);
   const errorsPane = useRef<HTMLElement>(null);
-  const [exportSheet, setExportSheet] = useState<HTMLDivElement | null>(null);
-  const sheetSize = useSheetSize(exportSheet);
+  const exportSheet = useExportSheet();
   const fileButton = useRef<HTMLButtonElement>(null);
 
   const cappedCount = errors.length > MAX_ERROR_COUNT ? `${MAX_ERROR_COUNT}+` : errors.length;
@@ -63,8 +61,8 @@ export function App() {
   };
 
   const draw = async (mimeType: string, scale: number) => {
-    if (!exportSheet) throw new Error("there is no Diagram to export");
-    return drawImage(exportSheet, mimeType, scale);
+    if (!exportSheet.element) throw new Error("there is no Diagram to export");
+    return drawImage(exportSheet.element, mimeType, scale);
   };
 
   const openErrors = () => {
@@ -136,8 +134,8 @@ export function App() {
           <ExportForm
             form={exportOptions.form}
             options={exportOptions.options}
-            sheetSize={sheetSize}
-            collapsedCount={collapsedCount}
+            sheetSize={exportSheet.size}
+            collapsedCount={exportSheet.collapsedCount}
             draw={draw}
           />
         </section>
@@ -165,10 +163,9 @@ export function App() {
               <FitToSpace isFit={isFit} isCentered={isExporting}>
                 {isExporting ? (
                   <ExportSheet
-                    ref={setExportSheet}
+                    ref={exportSheet.ref}
                     timeline={parsed.timeline}
                     options={exportOptions.options}
-                    onCollapsedCount={setCollapsedCount}
                   />
                 ) : (
                   <TimelineDiagram timeline={parsed.timeline} />

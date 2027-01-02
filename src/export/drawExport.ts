@@ -1,3 +1,4 @@
+import { releaseCanvas } from "./canvasLimits";
 import baseCss from "../design-system/base.css?inline";
 import fontCss from "../design-system/font.css?inline";
 import variablesCss from "../design-system/variables.css?inline";
@@ -27,6 +28,7 @@ export async function drawImage(
     canvas.toBlob((blob) => {
       if (blob) resolve(blob);
       else reject(new Error(`cannot draw an image of ${canvas.width} by ${canvas.height} pixels`));
+      releaseCanvas(canvas);
     }, mimeType);
   });
 }

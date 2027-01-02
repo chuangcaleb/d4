@@ -11,7 +11,7 @@ interface SelectProps<Option extends string> {
   value: Option;
   onChange: (option: Option) => void;
   defaultOpen?: boolean;
-  /** Text under the button, shown only with a visible label. */
+  /** Goes inside a field with a visible label, for the caller to place. */
   hint?: ReactNode;
   modal?: boolean;
   hasVisibleLabel?: boolean;

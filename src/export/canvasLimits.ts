@@ -1,5 +1,11 @@
 const results = new Map<string, boolean>();
 
+/** Safari limits the memory of all canvases together, until each is emptied. */
+export function releaseCanvas(canvas: HTMLCanvasElement) {
+  canvas.width = 0;
+  canvas.height = 0;
+}
+
 function drawsInFarCorner(canvas: HTMLCanvasElement) {
   try {
     const context = canvas.getContext("2d");
@@ -22,9 +28,7 @@ export function canDraw(width: number, height: number): boolean {
   canvas.width = width;
   canvas.height = height;
   const result = drawsInFarCorner(canvas);
-  // Safari limits the memory of all canvases together, until each is emptied.
-  canvas.width = 0;
-  canvas.height = 0;
+  releaseCanvas(canvas);
   results.set(key, result);
   return result;
 }

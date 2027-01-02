@@ -23,7 +23,7 @@ interface ExportFormProps {
 }
 
 export function ExportForm({ form, options, sheetSize, collapsedCount, draw }: ExportFormProps) {
-  const [hasFailed, setHasFailed] = useState(false);
+  const [failedChoices, setFailedChoices] = useState<string>();
   const fileType = FILE_TYPES[options.format];
 
   const drawable = sheetSize
@@ -34,20 +34,20 @@ export function ExportForm({ form, options, sheetSize, collapsedCount, draw }: E
   const size = drawable.includes(options.size) ? options.size : drawable.at(-1);
   const scale = size && SCALES[size];
 
+  const choices = JSON.stringify({ ...options, fileName: undefined });
   const save = async ({ fileName }: ExportOptions) => {
     if (!scale) return;
-    setHasFailed(false);
+    setFailedChoices(undefined);
     const drawFile = () => draw(fileType.mimeType, scale);
     try {
       if (hasNativeSaveDialog()) await saveWithNativeDialog(fileName, fileType, drawFile);
       else download(fileName, fileType, await drawFile());
     } catch (error) {
-      setHasFailed(true);
+      setFailedChoices(choices);
       throw error;
     }
   };
 
-  const shared = { control: form.control };
   const shownScale = scale ?? SCALES[options.size];
   const remedies = [
     options.text === "Expanded" && "Collapsed text",
@@ -55,9 +55,9 @@ export function ExportForm({ form, options, sheetSize, collapsedCount, draw }: E
   ].filter(Boolean);
   return (
     <form className={styles.form} onSubmit={(event) => void form.handleSubmit(save)(event)}>
-      <ChoiceSelect {...shared} name="format" label="Format" />
+      <ChoiceSelect control={form.control} name="format" label="Format" />
       <ChoiceSelect
-        {...shared}
+        control={form.control}
         name="text"
         label="Text"
         hint={
@@ -67,15 +67,15 @@ export function ExportForm({ form, options, sheetSize, collapsedCount, draw }: E
           </output>
         }
       />
-      <ChoiceSelect {...shared} name="colours" label="Colours" />
-      <ChoiceSelect {...shared} name="margin" label="Margin" />
-      <ChoiceSelect {...shared} name="title" label="Title" />
+      <ChoiceSelect control={form.control} name="colours" label="Colours" />
+      <ChoiceSelect control={form.control} name="margin" label="Margin" />
+      <ChoiceSelect control={form.control} name="title" label="Title" />
       <ChoiceSelect
-        {...shared}
+        control={form.control}
         name="size"
         label="Size"
-        shownValue={size ?? options.size}
-        disabled={CHOICES.size.filter((each) => !drawable.includes(each))}
+        shownValue={size}
+        disabledOptions={CHOICES.size.filter((each) => !drawable.includes(each))}
         hint={
           <>
             <output className={styles.note}>
@@ -98,9 +98,9 @@ export function ExportForm({ form, options, sheetSize, collapsedCount, draw }: E
           required
         />
       )}
-      {hasFailed && (
+      {failedChoices === choices && (
         <p role="alert" className={styles.error}>
-          Couldn't make the image. Try a smaller Size.
+          Couldn't make the image.{scale && scale > 1 ? " Try a smaller Size." : ""}
         </p>
       )}
       <PrimaryButton type="submit" disabled={!scale}>
@@ -114,8 +114,8 @@ interface ChoiceSelectProps<Name extends Choice> {
   control: Control<ExportOptions>;
   name: Name;
   label: string;
-  shownValue?: ExportOptions[Name];
-  disabled?: readonly ExportOptions[Name][];
+  shownValue?: ExportOptions[Name] | undefined;
+  disabledOptions?: readonly ExportOptions[Name][];
   hint?: ReactNode;
 }
 
@@ -124,7 +124,7 @@ function ChoiceSelect<Name extends Choice>({
   name,
   label,
   shownValue,
-  disabled,
+  disabledOptions,
   hint,
 }: ChoiceSelectProps<Name>) {
   const { field } = useController({ control, name });
@@ -133,7 +133,7 @@ function ChoiceSelect<Name extends Choice>({
       label={label}
       hasVisibleLabel
       options={CHOICES[name]}
-      disabledOptions={disabled}
+      disabledOptions={disabledOptions}
       value={shownValue ?? field.value}
       onChange={field.onChange}
       hint={hint}

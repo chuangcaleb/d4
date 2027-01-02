@@ -1,7 +1,6 @@
 import { useCallback, useState } from "react";
 import { measure } from "./drawExport";
 
-/** Reads from the rendered sheet what the form says about it. */
 export function useExportSheet() {
   const [element, setElement] = useState<HTMLDivElement | null>(null);
   const [size, setSize] = useState<{ width: number; height: number }>();

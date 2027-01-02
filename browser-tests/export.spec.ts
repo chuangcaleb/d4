@@ -21,6 +21,7 @@ import {
   fixErrors,
   headerTitle,
   isNarrow,
+  limitCanvasHeight,
   loadTemplate,
   menuItem,
   more,
@@ -257,15 +258,6 @@ test("JPEG saves a .jpg on the blue sheet", async ({ page }) => {
   }
 });
 
-/** Makes the browser fail to draw on canvases taller than this, as it does past its limit. */
-const limitCanvasHeight = (page: Page, limit: number) =>
-  page.evaluate((limit) => {
-    const { getImageData } = CanvasRenderingContext2D.prototype;
-    CanvasRenderingContext2D.prototype.getImageData = function (...area) {
-      return this.canvas.height > limit ? new ImageData(1, 1) : getImageData.apply(this, area);
-    };
-  }, limit);
-
 test("sizes the browser can't draw are disabled, and the next largest is used", async ({
   page,
 }) => {
@@ -295,7 +287,7 @@ test("a Diagram too large at every size says so and can't be exported", async ({
   await expect(exportButton(page)).toBeDisabled();
 });
 
-test("a browser that throws past its canvas limit only disables the size", async ({ page }) => {
+test("a browser that throws past its canvas limit is treated as too large", async ({ page }) => {
   await page.evaluate(() => {
     CanvasRenderingContext2D.prototype.getImageData = () => {
       throw new DOMException("too large");
@@ -305,13 +297,18 @@ test("a browser that throws past its canvas limit only disables the size", async
   await expect(exportPane(page)).toContainText("too large for this browser");
 });
 
-test("a failed drawing says so", async ({ page }) => {
+test("a failed drawing says so, until an option changes", async ({ page }) => {
   await page.evaluate(() => {
     HTMLCanvasElement.prototype.toBlob = (done) => done(null);
   });
   await startExport(page);
   await exportButton(page).click();
-  await expect(exportPane(page).getByRole("alert")).toHaveText(/Couldn't make the image/);
+  const alert = exportPane(page).getByRole("alert");
+  await expect(alert).toHaveText("Couldn't make the image. Try a smaller Size.");
+  await chooseExportOption(page, "Size", "1×");
+  await expect(alert).toBeHidden();
+  await exportButton(page).click();
+  await expect(alert).toHaveText("Couldn't make the image.");
 });
 
 test("a very tall Expanded image is drawn from top to bottom at the largest size offered", async ({

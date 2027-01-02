@@ -217,3 +217,12 @@ export const textFitProblems = (page: Page) =>
         return problems;
       });
     });
+
+/** Makes the browser fail to draw on canvases taller than this, as it does past its limit. */
+export const limitCanvasHeight = (page: Page, limit: number) =>
+  page.evaluate((limit) => {
+    const { getImageData } = CanvasRenderingContext2D.prototype;
+    CanvasRenderingContext2D.prototype.getImageData = function (...area) {
+      return this.canvas.height > limit ? new ImageData(1, 1) : getImageData.apply(this, area);
+    };
+  }, limit);

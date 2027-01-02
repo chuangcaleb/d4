@@ -13,6 +13,7 @@ import {
   chooseExportView,
   exportPane,
   isNarrow,
+  limitCanvasHeight,
   startExport,
   fileButton,
   less,
@@ -133,9 +134,7 @@ for (const colorScheme of ["light", "dark"] as const) {
       await closeExport(page).click();
 
       await source(page).fill(CROWDED);
-      await page.evaluate(() => {
-        CanvasRenderingContext2D.prototype.getImageData = () => new ImageData(1, 1);
-      });
+      await limitCanvasHeight(page, 0);
       await startExport(page);
       await expect(exportPane(page)).toContainText("too large for this browser");
       await expect(exportPane(page)).toContainText("collapsed");

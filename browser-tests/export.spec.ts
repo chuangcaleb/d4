@@ -606,15 +606,19 @@ test.describe("with a native save dialog", () => {
     }).toPass({ timeout: 5000 });
   });
 
-  test("a PDF goes to the print dialog, named from the title", async ({ page }) => {
+  test("a PDF goes into the file that Export asks for", async ({ page }) => {
     await chooseExportOption(page, "Format", "PDF");
-    await recordPrinting(page);
-    page.on("dialog", () => {
-      throw new Error("no file to pick");
-    });
+    page.once("dialog", (dialog) => void dialog.accept(dialog.defaultValue()));
     await exportButton(page).click();
-    await expect(askedToPrint(page)).toHaveAttribute("data-printed", "star-wars-a-new-hope");
-    await expect(fileNameField(page)).toHaveCount(0);
+
+    await expect(async () => {
+      const start = await page.evaluate(async () => {
+        const directory = await navigator.storage.getDirectory();
+        const file = await (await directory.getFileHandle("star-wars-a-new-hope.pdf")).getFile();
+        return (await file.text()).slice(0, 5);
+      });
+      expect(start).toBe("%PDF-");
+    }).toPass({ timeout: 5000 });
   });
 
   test("cancelling doesn't draw or show an error, and the Export pane stays open", async ({
@@ -632,102 +636,34 @@ test.describe("with a native save dialog", () => {
   });
 });
 
-/** Tests cannot drive print dialog, so this counts each call and keeps the title. */
-const recordPrinting = (page: Page) =>
-  page.evaluate(() => {
-    window.print = () => {
-      document.body.dataset["prints"] = String(Number(document.body.dataset["prints"] ?? 0) + 1);
-      document.body.dataset["printed"] = document.title;
-    };
-  });
-
-const askedToPrint = (page: Page) => page.locator("body[data-printed]");
-
-const printout = (page: Page) => page.getByRole("img", { name: "Diagram", exact: true });
-
-test("a PDF export asks to print the Diagram alone, and leaves the Export pane as it was", async ({
-  page,
-}) => {
+test("a PDF is one page that the Diagram fills", async ({ page }) => {
   await startExport(page);
-  await chooseExportOption(page, "Format", "PDF");
-  await recordPrinting(page);
-  const title = await page.title();
-  await exportButton(page).click();
-  await expect(askedToPrint(page)).toHaveAttribute("data-printed", "star-wars-a-new-hope");
-
-  await expect(printout(page)).toBeHidden();
-  await page.emulateMedia({ media: "print" });
-  await expect(printout(page)).toBeVisible();
-  await expect(exportPane(page)).toBeHidden();
-  await expect(headerTitle(page)).toBeHidden();
-  await expect(credit(page)).toBeHidden();
-  // WebKit prints a blank page when nothing gives the document a height.
-  expect(await page.evaluate(() => document.body.getBoundingClientRect().height)).toBeGreaterThan(
-    0,
-  );
-
-  await page.emulateMedia({ media: "screen" });
-  await expect(exportOption(page, "Format")).toHaveText(/PDF/);
-  await expect(fileNameField(page)).toHaveValue("star-wars-a-new-hope");
-
-  // Phones can say they've finished printing before the preview is drawn.
-  await page.evaluate(() => dispatchEvent(new Event("afterprint")));
-  await page.emulateMedia({ media: "print" });
-  await expect(printout(page)).toBeVisible();
-
-  await page.emulateMedia({ media: "screen" });
-  await closeExport(page).click();
-  await expect(page.locator("img")).toHaveCount(0);
-  expect(await page.title()).toBe(title);
-});
-
-test("clicking Export twice asks to print once", async ({ page }) => {
-  await startExport(page);
-  await chooseExportOption(page, "Format", "PDF");
-  await recordPrinting(page);
-  await exportButton(page).dblclick();
-  await expect(askedToPrint(page)).toBeAttached();
-  await page.waitForTimeout(500);
-  await expect(page.locator("body")).toHaveAttribute("data-prints", "1");
-});
-
-test("a PDF has no Size to choose", async ({ page }) => {
-  await startExport(page);
-  await expect(exportOption(page, "Size")).toBeVisible();
+  const png = await downloadExport(page);
   await chooseExportOption(page, "Format", "PDF");
   await expect(exportOption(page, "Size")).toHaveCount(0);
-});
 
-test("the File name field names the print job", async ({ page }) => {
-  await startExport(page);
-  await chooseExportOption(page, "Format", "PDF");
-  await expect(fileNameField(page)).toHaveAccessibleDescription(".pdf");
-  await fileNameField(page).fill("My-story.pdf");
-  await recordPrinting(page);
+  const download = page.waitForEvent("download");
   await exportButton(page).click();
-  await expect(askedToPrint(page)).toHaveAttribute("data-printed", "My-story");
-});
+  const file = await download;
+  expect(file.suggestedFilename()).toBe("star-wars-a-new-hope.pdf");
+  const pdf = (await readFile(await file.path())).toString("latin1");
 
-test("a tall Diagram prints on one page of its own size", async ({ page, browserName }) => {
-  test.skip(browserName !== "chromium", "Only Chromium can make a PDF.");
-  await loadTemplate(page, "Save the Cat");
-  await expect(headerTitle(page)).toHaveText(/Save the Cat/);
-  await startExport(page);
-  await chooseExportOption(page, "Format", "PDF");
-  await recordPrinting(page);
-  await exportButton(page).click();
-  await expect(askedToPrint(page)).toBeAttached();
-
-  const pdf = await page.pdf({ preferCSSPageSize: true });
-  expect(pdf.toString("latin1").match(/\/Type\s*\/Page\b/g)).toHaveLength(1);
-  expect(pdf.toString("latin1")).toMatch(/\/Subtype\s*\/Image/);
-
-  // The file is drawn at twice the Diagram's size, and a PDF measures in points: 3/4 of a pixel.
-  const image = await page
-    .locator('img[alt="Diagram"]')
-    .evaluate((image: HTMLImageElement) => [image.naturalWidth, image.naturalHeight]);
-  const box = /\/MediaBox\s*\[\s*0 0 ([\d.]+) ([\d.]+)/.exec(pdf.toString("latin1"));
-  for (const [side, pixels] of image.entries()) {
-    expect(Math.abs(Number(box?.[side + 1]) - (pixels / PNG_SCALE) * 0.75)).toBeLessThan(1);
+  // The image is at 2×, and a PDF measures in points: 3/4 of a CSS pixel.
+  const width = (png.size.width / PNG_SCALE) * 0.75;
+  const height = (png.size.height / PNG_SCALE) * 0.75;
+  expect(pdf.match(/\/Type \/Page\b/g)).toHaveLength(1);
+  expect(pdf).toContain(`/MediaBox [0 0 ${width} ${height}]`);
+  expect(pdf).toContain(`q ${width} 0 0 ${height} 0 0 cm /I Do Q`);
+  expect(pdf).toContain(`/Width ${png.size.width} /Height ${png.size.height}`);
+  // Readers find each object by its offset.
+  expect(pdf.slice(Number(/startxref\n(\d+)/.exec(pdf)?.[1]))).toMatch(/^xref/);
+  for (const [index, [, offset]] of [...pdf.matchAll(/^(\d{10}) 00000 n/gm)].entries()) {
+    expect(pdf.slice(Number(offset))).toMatch(new RegExp(`^${index + 1} 0 obj`));
   }
+
+  const jpeg = pdf.slice(pdf.indexOf("stream\n") + 7, pdf.indexOf("\nendstream"));
+  const size = await (
+    await decode(page, Buffer.from(jpeg, "latin1"))
+  ).evaluate(({ width, height }) => ({ width, height }));
+  expect(size).toEqual(png.size);
 });

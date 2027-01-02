@@ -11,7 +11,6 @@ import { Select } from "./design-system/Select";
 import { drawImage } from "./export/drawExport";
 import { ExportForm } from "./export/ExportForm";
 import { useExportOptions } from "./export/exportOptions";
-import { printDiagram } from "./export/printDiagram";
 import { useExportSheet } from "./export/useExportSheet";
 import { ExportSheet } from "./export/ExportSheet";
 import { FileMenu } from "./FileMenu";
@@ -64,11 +63,6 @@ export function App() {
   const draw = async (mimeType: string, scale: number) => {
     if (!exportSheet.element) throw new Error("there is no Diagram to export");
     return drawImage(exportSheet.element, mimeType, scale);
-  };
-
-  const print = async (name: string, scale: number) => {
-    const sheet = exportSheet.element;
-    if (sheet) await printDiagram(sheet, name, scale, await draw("image/png", scale));
   };
 
   const openErrors = () => {
@@ -143,7 +137,6 @@ export function App() {
             sheetSize={exportSheet.size}
             collapsedCount={exportSheet.collapsedCount}
             draw={draw}
-            print={print}
           />
         </section>
       )}

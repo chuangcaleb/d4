@@ -1,11 +1,11 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { useController, type Control, type UseFormReturn } from "react-hook-form";
 import { canDraw } from "./canvasLimits";
 import { PrimaryButton } from "../design-system/Button";
 import { Select } from "../design-system/Select";
 import { TextField } from "../design-system/TextField";
 import styles from "./ExportForm.module.css";
-import { discardPrintout } from "./printDiagram";
+import { pdfFile } from "./pdfFile";
 import { CHOICES, SCALES, type Choice, type ExportOptions } from "./exportOptions";
 import { download, hasNativeSaveDialog, saveWithNativeDialog, type FileType } from "../saveFile";
 
@@ -22,49 +22,35 @@ interface ExportFormProps {
   sheetSize: { width: number; height: number } | undefined;
   collapsedCount: number;
   draw: (mimeType: string, scale: number) => Promise<Blob>;
-  print: (name: string, scale: number) => Promise<void>;
 }
 
-export function ExportForm({
-  form,
-  options,
-  sheetSize,
-  collapsedCount,
-  draw,
-  print,
-}: ExportFormProps) {
+export function ExportForm({ form, options, sheetSize, collapsedCount, draw }: ExportFormProps) {
   const [failedChoices, setFailedChoices] = useState<string>();
   const fileType = FILE_TYPES[options.format];
-  const isPdf = options.format === "PDF";
-  const isSaving = useRef(false);
-  useEffect(() => discardPrintout, []);
 
   const drawable = sheetSize
     ? CHOICES.size.filter((size) =>
         canDraw(sheetSize.width * SCALES[size], sheetSize.height * SCALES[size]),
       )
     : CHOICES.size;
-  // A PDF has no Size choice.
+  // A PDF has no Size choice: it is always drawn at 2×, or the largest size below that.
+  const isPdf = options.format === "PDF";
   const wanted = isPdf ? "2×" : options.size;
   const size = drawable.includes(wanted) ? wanted : drawable.at(-1);
   const scale = size && SCALES[size];
 
   const choices = JSON.stringify({ ...options, fileName: undefined });
   const save = async ({ fileName }: ExportOptions) => {
-    if (!scale || isSaving.current) return;
-    isSaving.current = true;
+    if (!scale) return;
     setFailedChoices(undefined);
-    const drawFile = () => draw(fileType.mimeType, scale);
+    const drawFile = async () =>
+      isPdf ? pdfFile(await draw("image/jpeg", scale), scale) : draw(fileType.mimeType, scale);
     try {
-      // The print dialog saves a PDF, so the native save dialog never asks for its name.
-      if (isPdf) await print(fileName.replace(/\.pdf$/i, ""), scale);
-      else if (hasNativeSaveDialog()) await saveWithNativeDialog(fileName, fileType, drawFile);
+      if (hasNativeSaveDialog()) await saveWithNativeDialog(fileName, fileType, drawFile);
       else download(fileName, fileType, await drawFile());
     } catch (error) {
       setFailedChoices(choices);
       throw error;
-    } finally {
-      isSaving.current = false;
     }
   };
 

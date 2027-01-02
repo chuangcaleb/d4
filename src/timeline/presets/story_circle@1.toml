@@ -1,0 +1,11 @@
+[shape.story_circle]
+label = "Story Circle Stages"
+type = "interval"
+entries.you = { at = 0 }
+entries.need = { at = 0.125 }
+entries.go = { at = 0.25 }
+entries.search = { at = 0.375 }
+entries.find = { at = 0.5 }
+entries.take = { at = 0.625 }
+entries.return = { at = 0.75 }
+entries.change = { at = 0.875 }

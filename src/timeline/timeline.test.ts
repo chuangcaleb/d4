@@ -69,6 +69,32 @@ describe("a valid file", () => {
     ]);
   });
 
+  test("the Story Circle preset gives its eight steps, with text from data", () => {
+    const { lanes } = readTimeline(`${HEADER}preset = "story_circle@1"
+[data]
+story_circle.need = "Obi-Wan and Leia need help"
+`);
+    expect(lanes).toMatchObject([{ key: "story_circle", label: "Story Circle Stages" }]);
+    expect(lanes[0]!.entries).toMatchObject([
+      { key: "you", label: "You", start: 0 },
+      { key: "need", label: "Need", start: 0.125, text: "Obi-Wan and Leia need help" },
+      { key: "go", label: "Go", start: 0.25 },
+      { key: "search", label: "Search", start: 0.375 },
+      { key: "find", label: "Find", start: 0.5 },
+      { key: "take", label: "Take", start: 0.625 },
+      { key: "return", label: "Return", start: 0.75 },
+      { key: "change", label: "Change", start: 0.875, end: 1 },
+    ]);
+  });
+
+  test("the Save the Cat preset gives the same timeline as the example's own shape", () => {
+    const withPreset = saveTheCat
+      .replace(/^\[shape[^]*(?=^\[data\])/m, "")
+      .replace("version = 1", 'version = 1\npreset = "save_the_cat@1"');
+    expect(withPreset).not.toContain("entries");
+    expect(readTimeline(withPreset)).toEqual(readTimeline(saveTheCat));
+  });
+
   test("lanes keep the order they are first mentioned in, points are sorted by position", () => {
     const { lanes } = readTimeline(`${HEADER}[shape.z]
 type = "point"
@@ -276,7 +302,37 @@ entries.b = { at.start = "acts.one" }
 
 describe("a broken file", () => {
   test.each([
-    ["empty file", "", 'missing "version"\nmissing "kind"\nmissing "shape"'],
+    ["empty file", "", 'missing "shape" or "preset"\nmissing "version"\nmissing "kind"'],
+    [
+      "preset beside a shape",
+      `${HEADER}preset = "story_circle@1"\n${ACTS}`,
+      'line 3, column 1: preset: can\'t be used together with "shape"',
+    ],
+    [
+      "preset without a version",
+      `${HEADER}preset = "story_circle"\n`,
+      "line 3, column 1: preset: must look like name@version",
+    ],
+    [
+      "unknown preset, hiding errors about its entries",
+      `${HEADER}preset = "story_circel@1"\ndata.story_circle.you = "hi"\n`,
+      'line 3, column 1: preset: no preset "story_circel"',
+    ],
+    [
+      "unknown variant of a preset",
+      `${HEADER}preset = "story_circle.moments@1"\n`,
+      'line 3, column 1: preset: no preset "story_circle.moments"',
+    ],
+    [
+      "unknown version of a preset",
+      `${HEADER}preset = "story_circle@9"\n`,
+      'line 3, column 1: preset: no version 9 of "story_circle"',
+    ],
+    [
+      "data for an entry the preset doesn't have",
+      `${HEADER}preset = "story_circle@1"\ndata.story_circle.won = "hi"\n`,
+      'line 4, column 19: data.story_circle.won: no entry "story_circle.won" in preset "story_circle@1"',
+    ],
     [
       "unknown field at the top",
       `foo = 1\n${HEADER}${ACTS}`,

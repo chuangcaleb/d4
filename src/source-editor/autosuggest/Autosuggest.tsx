@@ -7,7 +7,6 @@ import {
   type CompletionSource,
 } from "prism-react-editor/autocomplete";
 import { usePrismEditor } from "prism-react-editor/extensions";
-// oxlint-disable-next-line no-restricted-imports -- The Prism editor lives outside React.
 import { useEffect } from "react";
 import "./autosuggest.css";
 import { suggest } from "./suggestions";

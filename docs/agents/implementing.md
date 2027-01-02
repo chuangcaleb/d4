@@ -2,8 +2,13 @@
 
 ## Build
 
-Before you start, run `gh pr list` and check which open PRs touch the files you expect
-to change. Tell the maintainer about any overlap.
+Before you start, run `gh pr list --json number,title,headRefName,files` and compare the
+files with those you expect to change:
+
+- **No shared files**: start.
+- **Shared files, separate changes**: start, and name the other PR in yours.
+- **Your work replaces or depends on code that an open PR changes**: stop. Ask the
+  maintainer whether to wait for that PR, branch from it, or go first.
 
 If the work depends on browser behaviour that Playwright can't exercise, confirm it in
 the browser's documentation or the real browser before building on it.
@@ -24,11 +29,13 @@ script only when you must interact with the page first.
 
 Review sub-agents read the diff and `CODING_STANDARDS.md`. They run no tests.
 
-After the review fixes, run only the affected browser tests. CI runs the full suite. If
-one browser fails many tests at once, rerun that project alone before looking for a bug.
+After the review fixes, run only the affected browser tests. CI runs the full suite.
+If many tests fail in the same browser, run `pnpm test:browser --last-failed` before
+looking for a bug.
 
-Review again after any substantial change, such as new behaviour or a rewrite, even if it
-fixes a review finding. Small changes, such as copy or spacing, don't need it.
+Review again after any substantial change, such as new behaviour or a rewrite, even if the
+change fixes a review finding. Small changes, such as copy or spacing, need no second
+review.
 
 In the PR, list each review finding you declined, with the reason.
 

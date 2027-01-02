@@ -7,7 +7,6 @@ import "prism-react-editor/layout.css";
 import "prism-react-editor/prism/languages/toml";
 import "prism-react-editor/search.css";
 import { BasicSetup } from "prism-react-editor/setups";
-// oxlint-disable-next-line no-restricted-imports -- The Prism editor lives outside React.
 import { useEffect, type Ref } from "react";
 import { Autosuggest } from "./autosuggest/Autosuggest";
 import { ErrorMarks } from "./ErrorMarks";

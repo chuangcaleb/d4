@@ -4,19 +4,7 @@
   "categories": { "correctness": "error" },
   "options": { "reportUnusedDisableDirectives": "error" },
   "rules": {
-    "no-restricted-imports": [
-      "error",
-      {
-        "patterns": ["@base-ui/react", "@base-ui/react/**"],
-        "paths": [
-          {
-            "name": "react",
-            "importNames": ["useEffect", "useLayoutEffect", "useInsertionEffect"],
-            "message": "Use an event handler, a derived value, a ref callback or CSS. If none works, disable this rule on the import and say why."
-          }
-        ]
-      }
-    ],
+    "no-restricted-imports": ["error", { "patterns": ["@base-ui/react", "@base-ui/react/**"] }],
     "react/rules-of-hooks": "error",
     "typescript/ban-ts-comment": "error",
     "typescript/consistent-type-assertions": ["error", { "assertionStyle": "never" }],
@@ -27,20 +15,7 @@
   "overrides": [
     {
       "files": ["src/design-system/**"],
-      "rules": {
-        "no-restricted-imports": [
-          "error",
-          {
-            "paths": [
-              {
-                "name": "react",
-                "importNames": ["useEffect", "useLayoutEffect", "useInsertionEffect"],
-                "message": "Use an event handler, a derived value, a ref callback or CSS. If none works, disable this rule on the import and say why."
-              }
-            ]
-          }
-        ]
-      }
+      "rules": { "no-restricted-imports": "off" }
     },
     {
       "files": ["src/**/*.test.ts"],

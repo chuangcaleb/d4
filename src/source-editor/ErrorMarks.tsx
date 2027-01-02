@@ -1,6 +1,5 @@
 import type { PrismEditor } from "prism-react-editor";
 import { usePrismEditor } from "prism-react-editor/extensions";
-// oxlint-disable-next-line no-restricted-imports -- The Prism editor lives outside React.
 import { Fragment, useEffect, useRef, useState } from "react";
 import { ErrorPopover } from "../design-system/error/ErrorPopover";
 import { followEdit, markErrors, type Mark } from "./markedSource";

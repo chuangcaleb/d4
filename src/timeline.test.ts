@@ -128,6 +128,28 @@ acts.two = "act two"
     expect(readTimeline(dataFromLine8('acts.one = ""')).lanes[0]!.entries[0]!.text).toBe("");
   });
 
+  test("only lanes with data are shown, whole", () => {
+    const { lanes } = readTimeline(`${HEADER}${ACTS}[shape.turns]
+type = "point"
+entries.a = { at.end = "acts.one" }
+entries.b = { at = 0.5 }
+[data]
+turns.b = ""
+`);
+    expect(lanes).toMatchObject([
+      { key: "turns", entries: [{ key: "a", position: 0.25 }, { text: "" }] },
+    ]);
+  });
+
+  test("every lane is shown while no entry has data", () => {
+    const { lanes } = readTimeline(`${HEADER}${ACTS}[shape.turns]
+type = "point"
+entries.a = { at = 0.5 }
+[data.acts]
+`);
+    expect(lanes.map((lane) => lane.key)).toEqual(["acts", "turns"]);
+  });
+
   test("meta and data are optional", () => {
     expect(readTimeline(HEADER + ACTS).title).toBeUndefined();
   });

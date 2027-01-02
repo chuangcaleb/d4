@@ -43,13 +43,18 @@ export async function pdfFile(sheet: Blob, scale: number): Promise<Blob> {
   return new Blob(parts, { type: "application/pdf" });
 }
 
+export function paddedSize({ width, height }: { width: number; height: number }, scale: number) {
+  const step = (PAGE_STEP / POINTS_PER_PIXEL) * scale;
+  return { width: Math.ceil(width / step) * step, height: Math.ceil(height / step) * step };
+}
+
 /** Centres the sheet on a rounded-up page, and fills the rest with the sheet's corner colour. */
 async function padToPage(sheet: Blob, scale: number) {
   const image = await createImageBitmap(sheet);
-  const step = (PAGE_STEP / POINTS_PER_PIXEL) * scale;
+  const padded = paddedSize(image, scale);
   const canvas = document.createElement("canvas");
-  canvas.width = Math.ceil(image.width / step) * step;
-  canvas.height = Math.ceil(image.height / step) * step;
+  canvas.width = padded.width;
+  canvas.height = padded.height;
   const context = canvas.getContext("2d");
   context?.drawImage(image, 0, 0, 1, 1, 0, 0, canvas.width, canvas.height);
   context?.drawImage(image, (canvas.width - image.width) / 2, (canvas.height - image.height) / 2);

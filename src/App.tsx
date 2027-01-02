@@ -12,6 +12,7 @@ import { drawImage } from "./export/drawExport";
 import { ExportForm } from "./export/ExportForm";
 import { useExportOptions } from "./export/exportOptions";
 import { useExportSheet } from "./export/useExportSheet";
+import { htmlPage } from "./export/htmlPage";
 import { ExportSheet } from "./export/ExportSheet";
 import { FileMenu } from "./FileMenu";
 import { FitToSpace } from "./FitToSpace";
@@ -46,6 +47,7 @@ export function App() {
   const exportSheet = useExportSheet();
   const fileButton = useRef<HTMLButtonElement>(null);
 
+  const title = parsed.timeline?.title || "Untitled timeline";
   const cappedCount = errors.length > MAX_ERROR_COUNT ? `${MAX_ERROR_COUNT}+` : errors.length;
   const errorCountText = `${cappedCount} ${errors.length === 1 ? "error" : "errors"}`;
 
@@ -60,10 +62,13 @@ export function App() {
     fileButton.current?.focus();
   };
 
-  const draw = async (mimeType: string, scale: number) => {
+  const exportedSheet = () => {
     if (!exportSheet.element) throw new Error("there is no Diagram to export");
-    return drawImage(exportSheet.element, mimeType, scale);
+    return exportSheet.element;
   };
+  const draw = async (mimeType: string, scale: number) =>
+    drawImage(exportedSheet(), mimeType, scale);
+  const drawPage = async () => htmlPage(exportedSheet(), title);
 
   const openErrors = () => {
     flushSync(changePanes.openErrors);
@@ -92,7 +97,7 @@ export function App() {
             onExport={parsed.timeline && openExport}
           />
         </div>
-        <h1 className={styles.title}>{parsed.timeline?.title || "Untitled timeline"}</h1>
+        <h1 className={styles.title}>{title}</h1>
         <div className={styles.controls}>
           {errors.length > 0 && !isExporting && (
             <Button
@@ -137,6 +142,7 @@ export function App() {
             sheetSize={exportSheet.size}
             collapsedCount={exportSheet.collapsedCount}
             draw={draw}
+            drawPage={drawPage}
           />
         </section>
       )}

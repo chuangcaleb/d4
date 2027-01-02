@@ -27,12 +27,12 @@ export function ExportSheet({ ref, timeline, options }: ExportSheetProps) {
       ref={ref}
       className={styles.sheet}
       style={{ ...SAME_ON_EVERY_DEVICE, "--d4-diagram-padding": MARGINS[options.margin] }}
-      data-color-scheme={options.colours.toLowerCase()}
+      data-color-scheme={options.colours === "Dynamic" ? undefined : options.colours.toLowerCase()}
       data-sheet
     >
       <TimelineDiagram
         timeline={timeline}
-        hasMore={false}
+        hasMore={options.format === "HTML"}
         hasTitle={options.title === "Show"}
         isExpanded={options.text === "Expanded"}
       />

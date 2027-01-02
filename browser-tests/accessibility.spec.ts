@@ -1,3 +1,4 @@
+import { pathToFileURL } from "node:url";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import {
@@ -7,7 +8,10 @@ import {
   CROWDED,
   errorCount,
   errorNotice,
+  chooseExportOption,
+  exportButton,
   exportOption,
+  headerTitle,
   errorRows,
   errorsPane,
   chooseExportView,
@@ -31,8 +35,8 @@ import {
 
 const WCAG_AA = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
-async function expectAccessible(page: Page, state: string) {
-  const hasPopup = await menu(page).or(viewList(page)).isVisible();
+async function expectAccessible(page: Page, state: string, { isCovered = false } = {}) {
+  const hasPopup = isCovered || (await menu(page).or(viewList(page)).isVisible());
   const { violations, incomplete, passes } = await new AxeBuilder({ page })
     .withTags(WCAG_AA)
     // Base UI's own: unnamed on purpose, and buttons only in Safari, so VoiceOver can reach them.
@@ -150,6 +154,26 @@ for (const colorScheme of ["light", "dark"] as const) {
       await startExport(page);
       await expect(exportPane(page)).toContainText("Fix errors.");
       await expectAccessible(page, "Export pane with errors");
+    });
+
+    test("an exported HTML page is accessible", async ({ page }, testInfo) => {
+      await page.addInitScript(() => Reflect.deleteProperty(window, "showSaveFilePicker"));
+      await page.reload();
+      await source(page).fill(CROWDED);
+      await expect(headerTitle(page)).toHaveText("Untitled timeline");
+      await startExport(page);
+      await chooseExportOption(page, "Format", "HTML");
+      const download = page.waitForEvent("download");
+      await exportButton(page).click();
+      const path = testInfo.outputPath("export.html");
+      await (await download).saveAs(path);
+
+      await page.goto(pathToFileURL(path).href);
+      await expectAccessible(page, "saved page");
+      await more(page, "Tight").click();
+      await expect(less(page, "Tight")).toBeVisible();
+      // The opened Entry covers the next one, like a popup.
+      await expectAccessible(page, "saved page with an expanded Entry", { isCovered: true });
     });
 
     test("an expanded Entry is accessible", async ({ page }) => {

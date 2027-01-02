@@ -46,15 +46,19 @@ async function drawSvg(sheet: HTMLElement) {
   svg.setAttribute("width", String(width));
   svg.setAttribute("height", String(height));
   const style = document.createElementNS(SVG_NAMESPACE, "style");
-  style.textContent = [baseCss, variablesCss, await embedFonts(fontCss), diagramCss, sheetCss].join(
-    "\n",
-  );
+  style.textContent = await sheetStyles();
   const html = document.createElementNS(SVG_NAMESPACE, "foreignObject");
   html.setAttribute("width", "100%");
   html.setAttribute("height", "100%");
   html.append(copy);
   svg.append(style, html);
   return { svg: new XMLSerializer().serializeToString(svg), width, height };
+}
+
+/** All the CSS the sheet needs away from the app, fonts included. */
+export async function sheetStyles() {
+  const fonts = await embedFonts(fontCss);
+  return [baseCss, variablesCss, fonts, diagramCss, sheetCss].join("\n");
 }
 
 /** The sheet's size in the file, in CSS pixels. */

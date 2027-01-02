@@ -57,27 +57,17 @@ async function drawSvg(sheet: HTMLElement) {
   return { svg: new XMLSerializer().serializeToString(svg), width, height };
 }
 
-/** Lays the page out as the file does, whatever the author's default text size. */
-export function withFixedFontSize<Result>(read: () => Result): Result {
+/** The sheet's size in the file, in CSS pixels. */
+export function measure(sheet: HTMLElement) {
   const root = document.documentElement;
   const authorsFontSize = root.style.fontSize;
   root.style.fontSize = FIXED_ROOT_FONT_SIZE;
-  try {
-    return read();
-  } finally {
-    root.style.fontSize = authorsFontSize;
-  }
-}
-
-/** The sheet's size in the file, in CSS pixels. */
-export function measure(sheet: HTMLElement) {
-  return withFixedFontSize(() => {
-    // The layout size, which the zoom doesn't change.
-    const layout = getComputedStyle(sheet);
-    const width = Math.ceil(parseFloat(layout.width));
-    const height = Math.ceil(parseFloat(layout.height));
-    return { width, height };
-  });
+  // The layout size, which the zoom doesn't change.
+  const layout = getComputedStyle(sheet);
+  const width = Math.ceil(parseFloat(layout.width));
+  const height = Math.ceil(parseFloat(layout.height));
+  root.style.fontSize = authorsFontSize;
+  return { width, height };
 }
 
 async function embedFonts(css: string) {
@@ -86,7 +76,7 @@ async function embedFonts(css: string) {
   return urls.reduce((text, url, index) => text.replace(url, fonts[index] ?? ""), css);
 }
 
-export async function dataUrl(url: string) {
+async function dataUrl(url: string) {
   const response = await fetch(url);
   if (!response.ok) throw new Error(`${url} answered ${response.status}`);
   const file = await response.blob();

@@ -1,5 +1,2 @@
 patchedDependencies:
   prism-react-editor@3.4.1: patches/prism-react-editor.patch
-# jsPDF pulls this in for SVG drawing, which we do not use. Its script only prints a notice.
-allowBuilds:
-  core-js: false

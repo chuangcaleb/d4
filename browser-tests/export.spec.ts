@@ -430,6 +430,10 @@ test("a PDF export asks to print the Diagram alone, and leaves the Export pane a
   await expect(exportPane(page)).toBeHidden();
   await expect(headerTitle(page)).toBeHidden();
   await expect(credit(page)).toBeHidden();
+  // WebKit prints a blank page when nothing gives the document a height.
+  expect(await page.evaluate(() => document.body.getBoundingClientRect().height)).toBeGreaterThan(
+    0,
+  );
 
   await page.emulateMedia({ media: "screen" });
   await expect(formatSelect(page)).toHaveText(/PDF/);

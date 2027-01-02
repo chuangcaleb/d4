@@ -48,7 +48,7 @@ test("a relative position suggests only intervals, from any lane", () => {
 const LANE = '[shape.acts]\ntype = "point"\n';
 
 test.each([
-  ["at the top", "version = 1\n|", ["kind", "meta.title", "shape", "data"]],
+  ["at the top", "version = 1\n|", ["kind", "meta.title", "preset", "shape", "data"]],
   ["in a header", "[|]\n[data]\n", ["shape"]],
   ["in a lane with entries", `${LANE}entries.a = { at = 0 }\n|\n`, ["label", "entries"]],
   ["before a comment", "[shape.acts]\nt| # note\n", ["type", "label", "entries"]],

@@ -30,17 +30,18 @@ moments.midnight = "The spell breaks and she loses a slipper"
 
 ## Top level
 
-| Field     | Required | Meaning                           |
-| --------- | -------- | --------------------------------- |
-| `version` | Yes      | Always `1`                        |
-| `kind`    | Yes      | Always `timeline`                 |
-| `meta`    | No       | `title`, shown above the timeline |
-| `shape`   | Yes      | The timeline's lanes              |
-| `data`    | No       | Text for the entries              |
+| Field     | Required         | Meaning                           |
+| --------- | ---------------- | --------------------------------- |
+| `version` | Yes              | Always `1`                        |
+| `kind`    | Yes              | Always `timeline`                 |
+| `meta`    | No               | `title`, shown above the timeline |
+| `shape`   | Yes, or `preset` | The timeline's lanes              |
+| `preset`  | Yes, or `shape`  | A [ready-made shape](#presets)    |
+| `data`    | No               | Text for the entries              |
 
 A field that isn't described on this page is an error, so typos don't go unnoticed. So is writing the same key twice.
 
-Write `version`, `kind` and `meta.title` at the top of the file. Anything below a `[header]` belongs to that header, up to the next one.
+Write `version`, `kind`, `preset` and `meta.title` at the top of the file. Anything below a `[header]` belongs to that header, up to the next one.
 
 The shorter examples below leave out `version` and `kind`, but your file needs them.
 
@@ -132,6 +133,31 @@ acts.two = """
 and runs."""
 ```
 
+## Presets
+
+A preset is a ready-made shape. Name one with `preset`, and leave out `shape`:
+
+```toml
+preset = "story_circle@1"
+
+[data]
+story_circle.you = "Cinderella serves her stepfamily"
+story_circle.need = "She longs to go to the ball"
+```
+
+This gives the same timeline as writing out the preset's shape. Each link below shows a preset's lanes and keys:
+
+| Preset                                                          | Contents                                    |
+| --------------------------------------------------------------- | ------------------------------------------- |
+| [`story_circle@1`](../src/timeline/presets/story_circle@1.toml) | Dan Harmon's eight steps                    |
+| [`save_the_cat@1`](../src/timeline/presets/save_the_cat@1.toml) | Blake Snyder's three acts and fifteen beats |
+
+The number after `@` is the preset's version, and you always need it. Your file keeps its version when a newer one comes out, so its keys keep working and its entries stay in place. Only the wording of a label can change within a version.
+
+A dot can group related presets under one name, as in `name.variant@1`. No preset uses this yet.
+
+A file can't have both `preset` and `shape`, so you can't change part of a preset. To do that, copy its lanes into your file as its `shape`.
+
 ## Crowded entries
 
 Scaling on the timeline always matches position, so two entries close together make the whole timeline taller. Each entry has room for its label and at least two lines of text. If longer text doesn't fit, it is collapsed, with a "More" button that shows the rest.
@@ -198,6 +224,46 @@ acts.won = "Cinderella serves her stepfamily"
 
 ```text
 line 9, column 6: data.acts.won: no entry "acts.won" in shape
+```
+
+A preset without its version:
+
+```toml
+version = 1
+kind = "timeline"
+preset = "story_circle"
+```
+
+```text
+line 3, column 1: preset: must look like name@version
+```
+
+A misspelled preset. Errors in `data` stay hidden until you fix it:
+
+```toml
+version = 1
+kind = "timeline"
+preset = "story_circel@1"
+```
+
+```text
+line 3, column 1: preset: no preset "story_circel"
+```
+
+A preset together with a shape:
+
+```toml
+version = 1
+kind = "timeline"
+preset = "story_circle@1"
+
+[shape.acts]
+type = "interval"
+entries.one = { at = 0 }
+```
+
+```text
+line 3, column 1: preset: can't be used together with "shape"
 ```
 
 Intervals out of order:

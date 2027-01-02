@@ -26,7 +26,7 @@ Writing in plaintext means no weird/proprietary format, it's fully portable, and
 
 `d4` can accommodate a variety of narrative frameworks. The `shape` segment lets you define your diagram's lanes and entries. The `data` segment is your story's actual information. You have infinite personal customisability.
 
-[WIP] But instead of defining the `shape` every time, you will get `presets` — pre-defined `shape` configurations for popular frameworks, so all you need to do is fill in the blanks in `data`.
+Instead of defining the `shape` every time, you can name a [preset](docs/format.md#presets): a ready-made `shape` for a popular framework. All you need to do is fill in the blanks in `data`.
 
 We use [TOML](https://toml.io) as the base grammar syntax, especially for its nested dot access.
 

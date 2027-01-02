@@ -2,7 +2,9 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "d4 timeline",
   "type": "object",
-  "required": ["version", "kind", "shape"],
+  "required": ["version", "kind"],
+  "anyOf": [{ "required": ["shape"] }, { "required": ["preset"] }],
+  "dependentSchemas": { "shape": { "properties": { "preset": false } } },
   "additionalProperties": false,
   "properties": {
     "version": { "const": 1, "description": "Version of the file format" },
@@ -14,6 +16,11 @@
       "properties": {
         "title": { "$ref": "#/$defs/label", "description": "Heading above the diagram" }
       }
+    },
+    "preset": {
+      "description": "Ready-made shape",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)?@[1-9][0-9]*$"
     },
     "shape": {
       "description": "Pattern structure of story",

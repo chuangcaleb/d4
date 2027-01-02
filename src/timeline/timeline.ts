@@ -1,5 +1,6 @@
 import { Ajv2020, type ErrorObject } from "ajv/dist/2020.js";
 import { ParseError } from "toml-eslint-parser";
+import { findPreset, presets } from "./presets/presets";
 import schema from "./timeline.schema.json";
 import { parseToml, type ParsedToml, type SourceLocation } from "./toml";
 
@@ -57,14 +58,15 @@ type FileLane =
   | { type: "interval"; label?: string; entries: FileIntervals }
   | { type: "point"; label?: string; entries: FilePoints };
 
+type FileShape = Record<string, FileLane>;
+
 /** What the schema guarantees. */
-interface TimelineFile {
+type TimelineFile = {
   version: 1;
   kind: "timeline";
   meta?: { title?: string };
-  shape: Record<string, FileLane>;
   data?: Record<string, Record<string, string>>;
-}
+} & ({ shape: FileShape; preset?: never } | { preset: string; shape?: never });
 
 const matchesSchema = new Ajv2020({
   allErrors: true,
@@ -73,6 +75,7 @@ const matchesSchema = new Ajv2020({
 }).compile<TimelineFile>(schema);
 
 const NOT_BLANK = schema.$defs.label.pattern;
+const PRESET_ID = schema.properties.preset.pattern;
 
 /** Two resolved positions closer than this are the same position. */
 export const SAME_POSITION = 1e-9;
@@ -84,13 +87,15 @@ export function readTimeline(source: string): Timeline {
     throw new TimelineError(schemaErrors(matchesSchema.errors ?? [], errorAt));
   }
 
+  const shape = file.shape ?? presetShape(file.preset, errorAt);
+  const shapeName = file.shape ? "shape" : `preset "${file.preset}"`;
   const errors: SourceError[] = [];
   const intervals = new Map<string, Interval>();
   const intervalsInBrokenLanes = new Set<string>();
   const pointReferences = new Set<string>();
 
   // Every interval must be known before any relative position can be resolved.
-  for (const [laneKey, lane] of Object.entries(file.shape)) {
+  for (const [laneKey, lane] of Object.entries(shape)) {
     if (lane.type === "point") {
       for (const key of Object.keys(lane.entries))
         pointReferences.add(entryReference(laneKey, key));
@@ -107,9 +112,9 @@ export function readTimeline(source: string): Timeline {
 
   for (const [laneKey, texts] of Object.entries(file.data ?? {})) {
     for (const key of Object.keys(texts)) {
-      if (file.shape[laneKey]?.entries[key]) continue;
+      if (shape[laneKey]?.entries[key]) continue;
       const reference = entryReference(laneKey, key);
-      errors.push(errorAt(["data", laneKey, key], `no entry "${reference}" in shape`));
+      errors.push(errorAt(["data", laneKey, key], `no entry "${reference}" in ${shapeName}`));
     }
   }
 
@@ -129,7 +134,7 @@ export function readTimeline(source: string): Timeline {
     return edge === "center" ? (interval.start + interval.end) / 2 : interval[edge];
   };
 
-  const lanes = Object.entries(file.shape).map(([key, lane]): Lane => {
+  const lanes = Object.entries(shape).map(([key, lane]): Lane => {
     const label = lane.label ?? labelFromKey(key);
     if (lane.type === "interval") {
       return {
@@ -146,6 +151,25 @@ export function readTimeline(source: string): Timeline {
 
   if (errors.length > 0) throw new TimelineError(inFileOrder(errors));
   return { title: file.meta?.title, lanes: lanesToShow(lanes) };
+}
+
+function presetShape(id: string, errorAt: ErrorAt): FileShape {
+  const preset = findPreset(id);
+  if (!preset) throw new TimelineError([errorAt(["preset"], describeUnknownPreset(id))]);
+  const file: unknown = {
+    version: 1,
+    kind: "timeline",
+    ...parseToml(preset.shapeSource).table,
+  };
+  if (!matchesSchema(file) || !file.shape) throw new Error(`preset "${id}" has no valid shape`);
+  return file.shape;
+}
+
+function describeUnknownPreset(id: string): string {
+  const [name, version] = id.split("@");
+  return presets.some((preset) => preset.name === name)
+    ? `no version ${version} of "${name}"`
+    : `no preset "${name}"`;
 }
 
 function lanesToShow(lanes: Lane[]): Lane[] {
@@ -268,7 +292,10 @@ export function labelFromKey(key: string): string {
 function schemaErrors(errors: ErrorObject[], errorAt: ErrorAt): SourceError[] {
   return inFileOrder(
     errors
-      .filter(({ keyword }) => keyword !== "if" && keyword !== "propertyNames")
+      .filter(
+        ({ keyword, schemaPath }) =>
+          keyword !== "if" && keyword !== "propertyNames" && !schemaPath.startsWith("#/anyOf/"),
+      )
       .map((error) =>
         errorAt(
           pathFromJsonPointer(error.instancePath),
@@ -313,9 +340,14 @@ function describe(error: ErrorObject): string {
       return `must be ${[params.type].flat().join(" or ")}`;
     case "pattern":
       if (params.pattern === NOT_BLANK) return "is blank";
+      if (params.pattern === PRESET_ID) return "must look like name@version";
       return `must name an entry as lane.entry`;
     case "minProperties":
       return "must not be empty";
+    case "anyOf":
+      return 'missing "shape" or "preset"';
+    case "false schema":
+      return `can't be used together with "shape"`;
     case "not":
       return "must have only one of: start, center, end";
     default:

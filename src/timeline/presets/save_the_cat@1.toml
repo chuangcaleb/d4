@@ -1,0 +1,27 @@
+# Beat positions follow Blake Snyder's page numbers for a 110-page screenplay.
+[shape.acts]
+type = "interval"
+entries.one = { at = 0, label = "Act One" }
+entries.two = { at = 0.227, label = "Act Two" } # page 25 of 110
+entries.three = { at = 0.773, label = "Act Three" } # page 85 of 110
+
+[shape.stretches]
+type = "interval"
+entries.set_up = { at = 0, label = "Set-Up" }
+entries.debate = { at = 0.109 } # page 12 of 110
+entries.fun_and_games = { at = 0.227, label = "Fun and Games" } # page 25 of 110
+entries.bad_guys_close_in = { at = 0.5 } # page 55 of 110
+entries.dark_night = { at = 0.682, label = "Dark Night of the Soul" } # page 75 of 110
+entries.finale = { at = 0.773 } # page 85 of 110
+
+[shape.moments]
+type = "point"
+entries.opening_image = { at.start = "acts.one" }
+entries.theme_stated = { at = 0.045 } # page 5 of 110
+entries.catalyst = { at.start = "stretches.debate" }
+entries.break_into_two = { at.start = "acts.two", label = "Break into Two" }
+entries.b_story = { at = 0.273 } # page 30 of 110
+entries.midpoint = { at.start = "stretches.bad_guys_close_in" }
+entries.all_is_lost = { at.start = "stretches.dark_night", label = "All Is Lost" }
+entries.break_into_three = { at.start = "acts.three", label = "Break into Three" }
+entries.final_image = { at.end = "acts.three" }

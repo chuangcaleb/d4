@@ -85,6 +85,7 @@ test("an error keeps the last valid timeline", async ({ page }) => {
   await expect(errorCount(page)).toBeVisible();
   await showDiagram(page);
   await expect(title(page)).toHaveText(STARTER_TITLE);
+  await expect(page).toHaveTitle(STARTER_TITLE);
 
   await showEditor(page);
   await source(page).fill(valid);
@@ -98,6 +99,7 @@ test("typing updates the timeline, and switching views keeps the text", async ({
   await chooseView(page, "Diagram");
   await expect(source(page)).toBeHidden();
   await expect(title(page)).toHaveText(`${STARTER_TITLE} redux`);
+  await expect(page).toHaveTitle(`${STARTER_TITLE} redux`);
 
   await chooseView(page, "Source");
   await expect(title(page)).toBeHidden();

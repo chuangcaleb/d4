@@ -87,6 +87,7 @@ export function App() {
 
   return (
     <div className={styles.app} style={{ "--pane-count": panes.length }}>
+      <title>{title}</title>
       <header className={styles.header}>
         {isExporting && <Button onClick={closeExport}>Close export</Button>}
         <div hidden={isExporting}>

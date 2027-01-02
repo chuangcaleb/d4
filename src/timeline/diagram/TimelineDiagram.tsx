@@ -1,5 +1,5 @@
 import { useId, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
-import { LinkSummary } from "./design-system/LinkButton";
+import { LinkSummary } from "../../design-system/button/LinkButton";
 import {
   MIN_ENTRY_HEIGHT_REM,
   INTERVAL_PADDING_REM,
@@ -11,7 +11,7 @@ import {
   type Layout,
 } from "./layout";
 import styles from "./TimelineDiagram.module.css";
-import { SAME_POSITION, type Entry, type Lane, type Timeline } from "./timeline";
+import { SAME_POSITION, type Entry, type Lane, type Timeline } from "../timeline";
 
 const ROUNDING_TOLERANCE_LINES = 0.05;
 const LANE_GAP = "var(--d4-space-xl)";

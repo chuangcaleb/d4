@@ -1,8 +1,8 @@
 import type { Ref } from "react";
 import type { ExportOptions } from "./exportOptions";
 import styles from "./ExportSheet.module.css";
-import type { Timeline } from "../timeline";
-import { TimelineDiagram } from "../TimelineDiagram";
+import type { Timeline } from "../timeline/timeline";
+import { TimelineDiagram } from "../timeline/diagram/TimelineDiagram";
 
 const SAME_ON_EVERY_DEVICE = {
   "--d4-font-size-diagram": "var(--d4-font-size-export)",

@@ -1,6 +1,6 @@
 import { useRef, type ChangeEvent, type RefObject } from "react";
-import { Menu, MenuGroup, MenuItem, MenuLink, MenuSeparator } from "./design-system/Menu";
-import { templates } from "./templates";
+import { Menu, MenuGroup, MenuItem, MenuLink, MenuSeparator } from "../design-system/popup/Menu";
+import { templates } from "../draft/templates";
 
 interface FileMenuProps {
   /** Receives the source of an opened file or a chosen Template. */

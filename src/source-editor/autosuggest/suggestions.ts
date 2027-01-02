@@ -1,8 +1,8 @@
 import { compileSchema } from "json-schema-library";
 import type { Completion, CompletionResult } from "prism-react-editor/autocomplete";
-import { entryReference, labelFromKey } from "./timeline";
-import schema from "./timeline.schema.json";
-import { parseWithoutBrokenLines } from "./toml";
+import { entryReference, labelFromKey } from "../../timeline/timeline";
+import schema from "../../timeline/timeline.schema.json";
+import { parseWithoutBrokenLines } from "../../timeline/toml";
 
 interface WordInTable {
   from: number;

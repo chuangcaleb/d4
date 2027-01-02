@@ -1,5 +1,5 @@
-import aNewHope from "../examples/a-new-hope.toml?raw";
-import saveTheCat from "../examples/save-the-cat.toml?raw";
+import aNewHope from "../../examples/a-new-hope.toml?raw";
+import saveTheCat from "../../examples/save-the-cat.toml?raw";
 
 export const storyCircle = { name: "Story Circle", source: withoutSchemaLine(aNewHope) };
 

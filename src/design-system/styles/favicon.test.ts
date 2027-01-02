@@ -1,9 +1,9 @@
 import { readFileSync } from "node:fs";
 import { expect, test } from "vitest";
-import favicon from "../public/favicon.svg?raw";
+import favicon from "../../../public/favicon.svg?raw";
 
 // Vitest empties CSS imports, even with ?raw.
-const variables = readFileSync("src/design-system/variables.css", "utf8");
+const variables = readFileSync("src/design-system/styles/variables.css", "utf8");
 
 // A favicon cannot read the page's CSS variables, so it repeats their values.
 // If this fails, follow docs/favicon.md.

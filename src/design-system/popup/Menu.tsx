@@ -1,6 +1,6 @@
 import { Menu as Base } from "@base-ui/react/menu";
 import type { ReactNode, RefObject } from "react";
-import { Button } from "./Button";
+import { Button } from "../button/Button";
 import popup from "./popup.module.css";
 
 interface MenuProps {

@@ -62,7 +62,7 @@ export default {
     },
     {
       // @font-face names the font it declares and can't read variables. Every other rule applies.
-      files: ["src/design-system/font.css"],
+      files: ["src/design-system/styles/font.css"],
       rules: {
         "declaration-property-value-allowed-list": {
           ...allowedValues,

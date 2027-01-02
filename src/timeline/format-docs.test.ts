@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import docs from "../docs/format.md?raw";
+import docs from "../../docs/format.md?raw";
 import { readTimeline } from "./timeline";
 
 const examples = [...docs.matchAll(/```toml\n(.*?)```(?:\n\n```text\n(.*?)\n```)?/gs)].map(

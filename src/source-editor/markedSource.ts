@@ -1,4 +1,4 @@
-import type { SourceError } from "./timeline";
+import type { SourceError } from "../timeline/timeline";
 
 export interface Mark {
   start: number;

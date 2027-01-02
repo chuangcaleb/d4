@@ -8,12 +8,12 @@ import "prism-react-editor/prism/languages/toml";
 import "prism-react-editor/search.css";
 import { BasicSetup } from "prism-react-editor/setups";
 import { useEffect, type Ref } from "react";
-import { Autosuggest } from "./Autosuggest";
+import { Autosuggest } from "./autosuggest/Autosuggest";
 import { ErrorMarks } from "./ErrorMarks";
 import { followEdit, offsetOf } from "./markedSource";
-import type { ParseState } from "./parseState";
+import type { ParseState } from "../timeline/parseState";
 import "./source-editor-theme.css";
-import type { SourceError } from "./timeline";
+import type { SourceError } from "../timeline/timeline";
 
 interface SourceEditorProps {
   initialSource: string;

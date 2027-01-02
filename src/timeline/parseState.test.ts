@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import { updateParseState } from "./parseState";
-import { storyCircle } from "./templates";
+import { storyCircle } from "../draft/templates";
 
 const valid = storyCircle.source;
 

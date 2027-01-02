@@ -1,11 +1,11 @@
 import { useState, type ReactNode } from "react";
 import { useController, type Control, type UseFormReturn } from "react-hook-form";
-import { canDraw } from "./canvasLimits";
-import { PrimaryButton } from "../design-system/Button";
-import { Select } from "../design-system/Select";
+import { canDraw } from "./file/canvasLimits";
+import { PrimaryButton } from "../design-system/button/Button";
+import { Select } from "../design-system/popup/Select";
 import { TextField } from "../design-system/TextField";
 import styles from "./ExportForm.module.css";
-import { paddedSize, pdfFile } from "./pdfFile";
+import { paddedSize, pdfFile } from "./file/pdfFile";
 import {
   browserColours,
   CHOICES,
@@ -14,7 +14,12 @@ import {
   type Choice,
   type ExportOptions,
 } from "./exportOptions";
-import { download, hasNativeSaveDialog, saveWithNativeDialog, type FileType } from "../saveFile";
+import {
+  download,
+  hasNativeSaveDialog,
+  saveWithNativeDialog,
+  type FileType,
+} from "../saving/saveFile";
 
 const FILE_TYPES: Record<ExportOptions["format"], FileType> = {
   PNG: { description: "PNG image", mimeType: "image/png", extension: ".png" },

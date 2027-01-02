@@ -5,7 +5,7 @@ import {
   type Lane,
   type Point,
   type Timeline,
-} from "./timeline";
+} from "../timeline";
 
 export const LINE_HEIGHT_REM = 1.2;
 export const INTERVAL_PADDING_REM = 0.5;

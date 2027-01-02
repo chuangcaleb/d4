@@ -1,4 +1,4 @@
-#:schema ../src/timeline.schema.json
+#:schema ../src/timeline/timeline.schema.json
 
 version = 1
 kind = "timeline"

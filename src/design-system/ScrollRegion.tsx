@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
-import "./base.css";
-import "./variables.css";
+import "./styles/base.css";
+import "./styles/variables.css";
 import styles from "./ScrollRegion.module.css";
 
 interface ScrollRegionProps {

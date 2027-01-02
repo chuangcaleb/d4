@@ -2,8 +2,7 @@ import { sheetStyles } from "./drawExport";
 import linkCss from "../design-system/LinkButton.module.css?inline";
 import pageCss from "./htmlPage.css?inline";
 
-/** The sheet as one page that needs no scripts and no other file. */
-export async function htmlPage(sheet: HTMLElement, title: string): Promise<Blob> {
+export async function standaloneHtmlPage(sheet: HTMLElement, title: string): Promise<Blob> {
   await document.fonts.ready;
   const page = document.implementation.createHTMLDocument("");
   const root = page.documentElement;

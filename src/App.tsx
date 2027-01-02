@@ -12,7 +12,7 @@ import { drawImage } from "./export/drawExport";
 import { ExportForm } from "./export/ExportForm";
 import { useExportOptions } from "./export/exportOptions";
 import { useExportSheet } from "./export/useExportSheet";
-import { htmlPage } from "./export/htmlPage";
+import { standaloneHtmlPage } from "./export/htmlPage";
 import { ExportSheet } from "./export/ExportSheet";
 import { FileMenu } from "./FileMenu";
 import { FitToSpace } from "./FitToSpace";
@@ -68,7 +68,7 @@ export function App() {
   };
   const draw = async (mimeType: string, scale: number) =>
     drawImage(exportedSheet(), mimeType, scale);
-  const drawPage = async () => htmlPage(exportedSheet(), title);
+  const drawPage = async () => standaloneHtmlPage(exportedSheet(), title);
 
   const openErrors = () => {
     flushSync(changePanes.openErrors);

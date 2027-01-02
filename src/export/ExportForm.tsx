@@ -56,12 +56,11 @@ export function ExportForm({
   const size = drawable.includes(wanted) ? wanted : drawable.at(-1);
   const scale = size && SCALES[size];
 
-  const drawPicture =
+  const drawOnCanvas =
     scale &&
     (async () =>
       isPdf ? pdfFile(await draw("image/png", scale), scale) : draw(fileType.mimeType, scale));
-  // A page is not drawn on a canvas, so no canvas limit applies to it.
-  const drawFile = isPage ? drawPage : drawPicture;
+  const drawFile = isPage ? drawPage : drawOnCanvas;
 
   const choices = JSON.stringify({ ...options, fileName: undefined });
   const save = async ({ fileName }: ExportOptions) => {

@@ -22,6 +22,7 @@ interface ExportSheetProps {
 }
 
 export function ExportSheet({ ref, timeline, options }: ExportSheetProps) {
+  const closesOpenEntries = `${options.format} ${options.text}`;
   return (
     <div
       ref={ref}
@@ -31,8 +32,7 @@ export function ExportSheet({ ref, timeline, options }: ExportSheetProps) {
       data-sheet
     >
       <TimelineDiagram
-        // An Entry opened in one would otherwise stay open in the next.
-        key={`${options.format} ${options.text}`}
+        key={closesOpenEntries}
         timeline={timeline}
         hasMore={options.format === "HTML"}
         hasTitle={options.title === "Show"}

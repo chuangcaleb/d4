@@ -65,6 +65,13 @@ export function App() {
     return drawImage(exportSheet.element, mimeType, scale);
   };
 
+  const drawPdf = async () => {
+    if (!exportSheet.element) throw new Error("there is no Diagram to export");
+    // Loads the PDF library only when it is needed.
+    const { pdfFile } = await import("./export/pdfFile");
+    return pdfFile(exportSheet.element);
+  };
+
   const openErrors = () => {
     flushSync(changePanes.openErrors);
     errorsPane.current?.focus();
@@ -137,6 +144,7 @@ export function App() {
             sheetSize={exportSheet.size}
             collapsedCount={exportSheet.collapsedCount}
             draw={draw}
+            drawPdf={drawPdf}
           />
         </section>
       )}

@@ -1,5 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { expect, test, type Page } from "@playwright/test";
+import { getDocument, OPS } from "pdfjs-dist/legacy/build/pdf.mjs";
 import {
   breakSource,
   chooseExportOption,
@@ -636,34 +637,71 @@ test.describe("with a native save dialog", () => {
   });
 });
 
-test("a PDF is one page that the Diagram fills", async ({ page }) => {
+async function downloadPdf(page: Page) {
+  const download = page.waitForEvent("download");
+  await exportButton(page).click();
+  const file = await download;
+  const data = new Uint8Array(await readFile(await file.path()));
+  const pdf = await getDocument({ data }).promise;
+  const first = await pdf.getPage(1);
+  const { items } = await first.getTextContent();
+  const { fnArray } = await first.getOperatorList();
+  return {
+    name: file.suggestedFilename(),
+    pages: pdf.numPages,
+    size: first.view.slice(2),
+    images: fnArray.filter((operator) => operator === OPS.paintImageXObject).length,
+    // Lines come apart, so compare with single spaces.
+    text: items
+      .map((item) => ("str" in item ? item.str : ""))
+      .join(" ")
+      .replace(/\s+/g, " "),
+  };
+}
+
+const times = (text: string, part: string) => text.split(part).length - 1;
+
+test("a PDF is one page of the Diagram's size, with its text as text", async ({ page }) => {
+  await source(page).fill(CROWDED_IN_TWO_ALPHABETS);
+  await expect(headerTitle(page)).toHaveText("Łódź");
   await startExport(page);
   const png = await downloadExport(page);
   await chooseExportOption(page, "Format", "PDF");
   await expect(exportOption(page, "Size")).toHaveCount(0);
+  const pdf = await downloadPdf(page);
 
-  const download = page.waitForEvent("download");
-  await exportButton(page).click();
-  const file = await download;
-  expect(file.suggestedFilename()).toBe("star-wars-a-new-hope.pdf");
-  const pdf = (await readFile(await file.path())).toString("latin1");
-
-  // The image is at 2×, and a PDF measures in points: 3/4 of a CSS pixel.
-  const width = (png.size.width / PNG_SCALE) * 0.75;
-  const height = (png.size.height / PNG_SCALE) * 0.75;
-  expect(pdf.match(/\/Type \/Page\b/g)).toHaveLength(1);
-  expect(pdf).toContain(`/MediaBox [0 0 ${width} ${height}]`);
-  expect(pdf).toContain(`q ${width} 0 0 ${height} 0 0 cm /I Do Q`);
-  expect(pdf).toContain(`/Width ${png.size.width} /Height ${png.size.height}`);
-  // Readers find each object by its offset.
-  expect(pdf.slice(Number(/startxref\n(\d+)/.exec(pdf)?.[1]))).toMatch(/^xref/);
-  for (const [index, [, offset]] of [...pdf.matchAll(/^(\d{10}) 00000 n/gm)].entries()) {
-    expect(pdf.slice(Number(offset))).toMatch(new RegExp(`^${index + 1} 0 obj`));
+  // WebKit spells accented letters as two characters.
+  expect(pdf.name.normalize("NFC")).toBe("łódź.pdf");
+  expect(pdf.pages).toBe(1);
+  expect(pdf.images).toBe(0);
+  for (const [side, pixels] of [png.size.width, png.size.height].entries()) {
+    expect(pdf.size[side]).toBeCloseTo((pixels / PNG_SCALE) * 0.75, 1);
   }
+  for (const once of ["Łódź", "Tight", "Roomy", "Made with d4.chuangcaleb.com"]) {
+    expect(times(pdf.text, once)).toBe(1);
+  }
+  expect(pdf.text).toContain("Zażółć gęślą jaźń");
+  expect(pdf.text).toContain("…");
+});
 
-  const jpeg = pdf.slice(pdf.indexOf("stream\n") + 7, pdf.indexOf("\nendstream"));
-  const size = await (
-    await decode(page, Buffer.from(jpeg, "latin1"))
-  ).evaluate(({ width, height }) => ({ width, height }));
-  expect(size).toEqual(png.size);
+test("a PDF follows the Text and Title options", async ({ page }) => {
+  await source(page).fill(CROWDED);
+  await startExport(page);
+  await chooseExportOption(page, "Format", "PDF");
+  const collapsed = await downloadPdf(page);
+  expect(times(collapsed.text, "short act")).toBeLessThan(20);
+
+  await chooseExportOption(page, "Text", "Expanded");
+  const expanded = await downloadPdf(page);
+  expect(times(expanded.text, "short act")).toBe(20);
+  expect(expanded.text).not.toContain("…");
+});
+
+test("a PDF draws what its font lacks as a picture", async ({ page }) => {
+  await source(page).fill(CROWDED.replace("A long story in a long act", "漢字 🎬"));
+  await startExport(page);
+  await chooseExportOption(page, "Format", "PDF");
+  const pdf = await downloadPdf(page);
+  expect(pdf.images).toBeGreaterThan(0);
+  expect(pdf.text).toContain("Roomy");
 });

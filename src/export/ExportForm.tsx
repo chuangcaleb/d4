@@ -5,7 +5,6 @@ import { PrimaryButton } from "../design-system/Button";
 import { Select } from "../design-system/Select";
 import { TextField } from "../design-system/TextField";
 import styles from "./ExportForm.module.css";
-import { pdfFile } from "./pdfFile";
 import { CHOICES, SCALES, type Choice, type ExportOptions } from "./exportOptions";
 import { download, hasNativeSaveDialog, saveWithNativeDialog, type FileType } from "../saveFile";
 
@@ -22,9 +21,17 @@ interface ExportFormProps {
   sheetSize: { width: number; height: number } | undefined;
   collapsedCount: number;
   draw: (mimeType: string, scale: number) => Promise<Blob>;
+  drawPdf: () => Promise<Blob>;
 }
 
-export function ExportForm({ form, options, sheetSize, collapsedCount, draw }: ExportFormProps) {
+export function ExportForm({
+  form,
+  options,
+  sheetSize,
+  collapsedCount,
+  draw,
+  drawPdf,
+}: ExportFormProps) {
   const [failedChoices, setFailedChoices] = useState<string>();
   const fileType = FILE_TYPES[options.format];
 
@@ -33,18 +40,17 @@ export function ExportForm({ form, options, sheetSize, collapsedCount, draw }: E
         canDraw(sheetSize.width * SCALES[size], sheetSize.height * SCALES[size]),
       )
     : CHOICES.size;
-  // A PDF has no Size choice: it is always drawn at 2×, or the largest size below that.
-  const isPdf = options.format === "PDF";
-  const wanted = isPdf ? "2×" : options.size;
-  const size = drawable.includes(wanted) ? wanted : drawable.at(-1);
+  const size = drawable.includes(options.size) ? options.size : drawable.at(-1);
   const scale = size && SCALES[size];
+  // A PDF is not drawn on a canvas, so it has no Size and no limit.
+  const isPdf = options.format === "PDF";
+  const canExport = isPdf || scale !== undefined;
 
   const choices = JSON.stringify({ ...options, fileName: undefined });
   const save = async ({ fileName }: ExportOptions) => {
-    if (!scale) return;
+    if (!canExport) return;
     setFailedChoices(undefined);
-    const drawFile = async () =>
-      isPdf ? pdfFile(await draw("image/jpeg", scale), scale) : draw(fileType.mimeType, scale);
+    const drawFile = () => (scale && !isPdf ? draw(fileType.mimeType, scale) : drawPdf());
     try {
       if (hasNativeSaveDialog()) await saveWithNativeDialog(fileName, fileType, drawFile);
       else download(fileName, fileType, await drawFile());
@@ -108,10 +114,11 @@ export function ExportForm({ form, options, sheetSize, collapsedCount, draw }: E
       )}
       {failedChoices === choices && (
         <p role="alert" className={styles.error}>
-          Couldn't make the image.{!isPdf && scale && scale > 1 ? " Try a smaller Size." : ""}
+          Couldn't make the {isPdf ? "PDF" : "image"}.
+          {!isPdf && scale && scale > 1 ? " Try a smaller Size." : ""}
         </p>
       )}
-      <PrimaryButton type="submit" disabled={!scale}>
+      <PrimaryButton type="submit" disabled={!canExport}>
         Export
       </PrimaryButton>
     </form>

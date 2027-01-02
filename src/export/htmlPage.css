@@ -1,0 +1,14 @@
+:root {
+  background: var(--d4-color-surface-diagram);
+  /* Phones would otherwise enlarge some text, and the line counts would no longer fit. */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+}
+
+main > * {
+  margin-inline: auto;
+}

@@ -1,4 +1,4 @@
-import { expect, type Locator, type Page } from "@playwright/test";
+import { expect, type Locator, type Page, type TestInfo } from "@playwright/test";
 
 // How tests reach the web editor's controls, so a redesign changes only this file.
 
@@ -146,6 +146,19 @@ export async function roundedBox(locator: Locator) {
     right: Math.round(box.x + box.width),
     bottom: Math.round(box.y + box.height),
   };
+}
+
+/** Chromium's own dialog can't be driven, so tests take the download other browsers get. */
+export const withoutNativeDialog = (page: Page) =>
+  page.addInitScript(() => Reflect.deleteProperty(window, "showSaveFilePicker"));
+
+export async function saveExport(page: Page, testInfo: TestInfo) {
+  const download = page.waitForEvent("download");
+  await exportButton(page).click();
+  const file = await download;
+  const path = testInfo.outputPath(file.suggestedFilename());
+  await file.saveAs(path);
+  return { name: file.suggestedFilename(), path };
 }
 
 export const isNarrow = (page: Page) => (page.viewportSize()?.width ?? 0) < 768;

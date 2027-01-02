@@ -2,9 +2,9 @@ import { useForm, useWatch } from "react-hook-form";
 import { fileStem } from "../fileStem";
 
 export interface ExportOptions {
-  format: "PNG" | "JPEG" | "PDF";
+  format: "PNG" | "JPEG" | "HTML" | "PDF";
   text: "Collapsed" | "Expanded";
-  colours: "Light" | "Dark";
+  colours: "Light" | "Dark" | "Dynamic";
   margin: "Narrow" | "Normal" | "Wide";
   size: "1×" | "2×" | "3×";
   title: "Show" | "Hide";
@@ -14,18 +14,24 @@ export interface ExportOptions {
 export type Choice = Exclude<keyof ExportOptions, "fileName">;
 
 export const CHOICES: { [Name in Choice]: readonly ExportOptions[Name][] } = {
-  format: ["PNG", "JPEG", "PDF"],
+  format: ["PNG", "JPEG", "HTML", "PDF"],
   text: ["Collapsed", "Expanded"],
-  colours: ["Light", "Dark"],
+  colours: ["Light", "Dark", "Dynamic"],
   margin: ["Narrow", "Normal", "Wide"],
   size: ["1×", "2×", "3×"],
   title: ["Show", "Hide"],
 };
 
+export const browserColours = (): ExportOptions["colours"] =>
+  matchMedia("(prefers-color-scheme: dark)").matches ? "Dark" : "Light";
+
+export const coloursFor = (format: ExportOptions["format"]) =>
+  CHOICES.colours.filter((colours) => colours !== "Dynamic" || format === "HTML");
+
 const defaultOptions = (title: string | undefined): ExportOptions => ({
   format: "PNG",
   text: "Collapsed",
-  colours: matchMedia("(prefers-color-scheme: dark)").matches ? "Dark" : "Light",
+  colours: browserColours(),
   margin: "Normal",
   size: "2×",
   title: "Show",

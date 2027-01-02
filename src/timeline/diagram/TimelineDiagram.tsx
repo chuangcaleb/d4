@@ -1,3 +1,4 @@
+// oxlint-disable-next-line no-restricted-imports -- Text must be measured before the browser paints.
 import { useId, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { LinkSummary } from "../../design-system/button/LinkButton";
 import {

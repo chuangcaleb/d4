@@ -16,6 +16,11 @@ Name domain concepts as `GLOSSARY.md` defines them. Don't drift to synonyms it
 avoids. If a concept is missing, reconsider the word or note the gap for
 `/domain-modeling`.
 
+## Keep accepted ADRs as written
+
+An ADR on `main` is a record. When a decision changes, write a new ADR that names the
+one it replaces.
+
 ## Flag ADR conflicts
 
 If your output contradicts an ADR, say so explicitly. Don't silently override it.

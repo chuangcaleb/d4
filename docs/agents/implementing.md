@@ -2,6 +2,12 @@
 
 ## Build
 
+Before you start, run `gh pr list` and check which open PRs touch the same files. Tell
+the maintainer about any overlap.
+
+If the work depends on browser behaviour that Playwright can't exercise, confirm it in
+the browser's documentation or the real browser before building on it.
+
 Build in a worktree, on a branch from `origin/main`. The maintainer switches
 branches in the main checkout while you work. Before you create the
 worktree, run `pnpm clean:worktrees` to remove merged ones.
@@ -16,7 +22,15 @@ script only when you must interact with the page first.
 
 ## Review
 
-Review sub-agents read the diff. They run no tests.
+Review sub-agents read the diff and `CODING_STANDARDS.md`. They run no tests.
+
+After the review fixes, run only the affected browser tests. CI runs the full suite. If
+one browser fails many tests at once, rerun that project alone before looking for a bug.
+
+Review again when later commits make substantial changes beyond the review's fixes, such
+as new behaviour or a rewrite. Small changes, such as copy or spacing, don't need it.
+
+In the PR, list each review finding you declined, with the reason.
 
 ## Open the PR
 

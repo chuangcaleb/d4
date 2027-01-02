@@ -51,7 +51,7 @@ const selectedText = async (page: Page, text: string) => {
   return page.evaluate(() => getSelection()?.toString().trim());
 };
 
-test("the saved page shows the Diagram without scripts, and More opens cut text", async ({
+test("the saved page shows the Diagram without scripts, and More expands collapsed text", async ({
   page,
   browser,
 }, testInfo) => {

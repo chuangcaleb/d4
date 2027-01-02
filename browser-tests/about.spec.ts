@@ -67,7 +67,8 @@ test("choosing an example swaps it without moving the page", async ({ page }) =>
   const sheet = page.getByRole("heading", { name: "Problem" });
   const before = await sheet.boundingBox();
 
-  await choice.click();
+  // A click that Playwright retries scrolls the page first. A key press never does.
+  await choice.press("Enter");
 
   await expect(example(page, name)).toBeVisible();
   await expect(example(page, first)).toBeHidden();

@@ -31,6 +31,10 @@ _Avoid_: Moment, marker, event
 The name shown to readers for a **Lane** or **Entry**.
 _Avoid_: Title, name
 
+**Collapsed**:
+Describes an **Entry** whose text is shortened to fit its space. An **Expanded** entry shows all of its text.
+_Avoid_: Cut, truncated
+
 **Position**:
 A place on the **Timeline** between 0 and 1, given either as a number or as a **Relative Position**.
 

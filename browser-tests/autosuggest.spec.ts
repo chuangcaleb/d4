@@ -85,11 +85,24 @@ test("a phone keyboard's composed words open the list", async ({ page, browserNa
   await expect(suggestion(page, "interval")).toBeVisible();
 });
 
-test("leaving the editor right after a composed word keeps the list closed", async ({ page }) => {
+test("a composed word keeps the list open, without a gap", async ({ page }) => {
   await typeAfter(page, LANE, "t");
   await page.keyboard.press("Escape");
-  await source(page).evaluate(async (textarea) => {
+  await expect(suggestions(page)).toBeHidden();
+  const opensAtOnce = await source(page).evaluate((textarea) => {
     textarea.dispatchEvent(new InputEvent("input", { inputType: "insertCompositionText" }));
+    return textarea.hasAttribute("aria-controls");
+  });
+
+  expect(opensAtOnce).toBe(true);
+});
+
+test("leaving the editor right after punctuation keeps the list closed", async ({ page }) => {
+  await typeAfter(page, `${LANE}type = `, "");
+  await expect(suggestion(page, "interval")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await source(page).evaluate(async (textarea) => {
+    textarea.dispatchEvent(new InputEvent("input", { inputType: "insertText" }));
     textarea.blur();
     await new Promise((resolve) => setTimeout(resolve));
   });

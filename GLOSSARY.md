@@ -11,6 +11,10 @@ A diagram that places a story's structure along one axis, from beginning (0) to 
 The structure of a diagram, independent of any particular story. A **Timeline**'s shape is a set of **Lanes**.
 _Avoid_: Frame, framework, template
 
+**Preset**:
+A named, ready-made **Shape** that a **Source** refers to instead of defining its own.
+_Avoid_: Template, built-in shape
+
 **Lane**:
 A named group of **Entries** within a **Shape**. Every lane holds either **Intervals** or **Points**, never both.
 _Avoid_: Track, row, interval set

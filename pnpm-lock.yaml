@@ -171,9 +171,6 @@ settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: false
 
-patchedDependencies:
-  prism-react-editor@3.4.1: 72783c6575dd866676c6f5d92b811172463a2da5ead3e05c3bd99c32b1ec9221
-
 importers:
 
   .:
@@ -195,7 +192,7 @@ importers:
         version: 1.98.0
       prism-react-editor:
         specifier: ^3.4.1
-        version: 3.4.1(patch_hash=72783c6575dd866676c6f5d92b811172463a2da5ead3e05c3bd99c32b1ec9221)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        version: 3.4.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       react:
         specifier: ^19.3.1
         version: 19.3.1
@@ -1751,7 +1748,7 @@ snapshots:
 
   prettier@3.10.3: {}
 
-  prism-react-editor@3.4.1(patch_hash=72783c6575dd866676c6f5d92b811172463a2da5ead3e05c3bd99c32b1ec9221)(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
+  prism-react-editor@3.4.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
     dependencies:
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)

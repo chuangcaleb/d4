@@ -11,12 +11,6 @@ updates:
         patterns: [react, react-dom, "@types/react", "@types/react-dom"]
         update-types: [major]
     ignore:
-      # Its patch in patches/ fits one exact version.
-      - dependency-name: prism-react-editor
-        update-types:
-          - version-update:semver-major
-          - version-update:semver-minor
-          - version-update:semver-patch
       # Follows the Node version.
       - dependency-name: "@types/node"
         update-types: [version-update:semver-major]

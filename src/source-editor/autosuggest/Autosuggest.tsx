@@ -10,6 +10,7 @@ import { usePrismEditor } from "prism-react-editor/extensions";
 import { useEffect } from "react";
 import "./autosuggest.css";
 import { suggest } from "./suggestions";
+import { leaveKeysToComposition, repairListbox } from "./widget-fixes";
 
 const MIN_ROOM_BELOW_PX = 160;
 
@@ -39,17 +40,21 @@ export function Autosuggest() {
       return chooseSideAndLimitHeight(editor);
     },
   });
-  useEffect(() => openAfterPunctuation(editor), [editor]);
+  useEffect(() => openAfterTyping(editor), [editor]);
+  useEffect(() => leaveKeysToComposition(editor), [editor]);
+  useEffect(() => repairListbox(editor), [editor]);
   return null;
 }
 
-function openAfterPunctuation({ textarea, extensions }: PrismEditor) {
+/** The widget misses punctuation that opens a value, and the words a phone keyboard composes. */
+function openAfterTyping({ textarea, extensions }: PrismEditor) {
   if (!textarea) return;
   let timer: number | undefined;
   const open = (event: Event) => {
     const isInsert = event instanceof InputEvent && !/^(delete|history)/.test(event.inputType);
+    if (!isInsert) return;
     const before = textarea.value.slice(0, textarea.selectionStart);
-    if (!isInsert || !/(= |["'.[])$/.test(before)) return;
+    if (event.inputType !== "insertCompositionText" && !/(= |["'.[])$/.test(before)) return;
     // Wait for the widget to close. A paste can send many events.
     clearTimeout(timer);
     timer = window.setTimeout(() => extensions.autoComplete?.startQuery());

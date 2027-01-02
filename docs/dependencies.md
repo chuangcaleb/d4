@@ -66,7 +66,6 @@ Dependabot is not set up to update these. Ask an agent about twice a year:
 
 - Node
 - pnpm
-- `prism-react-editor`, which d4 patches
 
 ## Settings
 

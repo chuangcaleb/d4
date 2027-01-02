@@ -40,6 +40,11 @@
   }
 }
 
+/* Set by widget-fixes.ts. */
+.pce-ac-row[hidden] {
+  display: none;
+}
+
 .pce-ac-label span {
   font-weight: 700;
 }

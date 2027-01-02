@@ -401,7 +401,7 @@ test.describe("with a native save dialog", () => {
   });
 });
 
-/** Stands in for the print dialog, which no test can drive: counts each call and keeps the title. */
+/** Tests cannot drive print dialog, so this counts each call and keeps the title. */
 const recordPrinting = (page: Page) =>
   page.evaluate(() => {
     window.print = () => {
@@ -466,7 +466,7 @@ test("the File name field names the print job", async ({ page }) => {
   await expect(askedToPrint(page)).toHaveAttribute("data-printed", "My-story");
 });
 
-test("a tall Diagram prints on one page", async ({ page, browserName }) => {
+test("a tall Diagram prints on one page of its own size", async ({ page, browserName }) => {
   test.skip(browserName !== "chromium", "Only Chromium can make a PDF.");
   await loadTemplate(page, "Save the Cat");
   await expect(headerTitle(page)).toHaveText(/Save the Cat/);
@@ -479,4 +479,13 @@ test("a tall Diagram prints on one page", async ({ page, browserName }) => {
   const pdf = await page.pdf({ preferCSSPageSize: true });
   expect(pdf.toString("latin1").match(/\/Type\s*\/Page\b/g)).toHaveLength(1);
   expect(pdf.toString("latin1")).toMatch(/\/Subtype\s*\/Image/);
+
+  // The file is drawn at twice the Diagram's size, and a PDF measures in points: 3/4 of a pixel.
+  const image = await page
+    .locator('img[alt="Diagram"]')
+    .evaluate((image: HTMLImageElement) => [image.naturalWidth, image.naturalHeight]);
+  const box = /\/MediaBox\s*\[\s*0 0 ([\d.]+) ([\d.]+)/.exec(pdf.toString("latin1"));
+  for (const [side, pixels] of image.entries()) {
+    expect(Math.abs(Number(box?.[side + 1]) - (pixels / PNG_SCALE) * 0.75)).toBeLessThan(1);
+  }
 });

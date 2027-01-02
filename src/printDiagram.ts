@@ -1,4 +1,4 @@
-import { drawPng } from "./drawExport";
+import { drawPng, PNG_SCALE } from "./drawExport";
 import styles from "./printDiagram.module.css";
 
 let discardLast: (() => void) | undefined;
@@ -25,7 +25,10 @@ export async function printDiagram(sheet: HTMLElement, name: string) {
   discardPrintout();
   const printout = document.createElement("div");
   printout.className = styles.printout ?? "";
-  printout.append(image);
+  // Page of the Diagram's size, so no white paper around it.
+  const page = document.createElement("style");
+  page.textContent = `@page { size: ${image.naturalWidth / PNG_SCALE}px ${image.naturalHeight / PNG_SCALE}px; margin: 0; }`;
+  printout.append(page, image);
   document.body.append(printout);
   const pageTitle = document.title;
   // The browser names the print job after the page title.

@@ -5,7 +5,7 @@ import sheetCss from "./ExportSheet.module.css?inline";
 import diagramCss from "./TimelineDiagram.module.css?inline";
 
 const SVG_NAMESPACE = "http://www.w3.org/2000/svg";
-const PNG_SCALE = 2;
+export const PNG_SCALE = 2;
 const FIXED_ROOT_FONT_SIZE = "16px";
 const FONT_URL = /url\(["']?([^"')]+\.woff2)["']?\)/g;
 

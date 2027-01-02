@@ -21,6 +21,7 @@
     inset: 0;
   }
 
+  /* Fits the Diagram onto the paper where the browser ignores the page size. */
   .printout img {
     display: block;
     inline-size: 100%;

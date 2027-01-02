@@ -7,11 +7,11 @@ files with those you expect to change:
 
 - **No shared files**: start.
 - **Shared files, separate changes**: start, and name the other PR in yours.
-- **Your work replaces or depends on code that an open PR changes**: stop. Ask the
+- **Your work replaces or depends on code in an open PR**: stop. Ask the
   maintainer whether to wait for that PR, branch from it, or go first.
 
-If the work depends on browser behaviour that Playwright can't exercise, confirm it in
-the browser's documentation or the real browser before building on it.
+Playwright can't exercise some browser behaviour, such as printing. Confirm such behaviour
+in the browser's documentation or the real browser before building on it.
 
 Build in a worktree, on a branch from `origin/main`. The maintainer switches
 branches in the main checkout while you work. Before you create the
@@ -34,8 +34,8 @@ If many tests fail in the same browser, run `pnpm test:browser --last-failed` be
 looking for a bug.
 
 Review again after any substantial change, such as new behaviour or a rewrite, even if the
-change fixes a review finding. Small changes, such as copy or spacing, need no second
-review.
+change fixes a review finding. Small changes, such as copy or spacing, don't run a
+second review.
 
 In the PR, list each review finding you declined, with the reason.
 

@@ -31,6 +31,8 @@ export function ExportSheet({ ref, timeline, options }: ExportSheetProps) {
       data-sheet
     >
       <TimelineDiagram
+        // An Entry opened in one would otherwise stay open in the next.
+        key={`${options.format} ${options.text}`}
         timeline={timeline}
         hasMore={options.format === "HTML"}
         hasTitle={options.title === "Show"}

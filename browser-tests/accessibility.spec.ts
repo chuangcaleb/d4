@@ -9,7 +9,6 @@ import {
   errorCount,
   errorNotice,
   chooseExportOption,
-  exportButton,
   exportOption,
   headerTitle,
   errorRows,
@@ -30,6 +29,8 @@ import {
   suggestions,
   viewList,
   viewSelect,
+  withoutNativeDialog,
+  saveExport,
   zoomButton,
 } from "./web-editor";
 
@@ -127,7 +128,7 @@ for (const colorScheme of ["light", "dark"] as const) {
     });
 
     test("exporting is accessible, with and without errors", async ({ page }) => {
-      await page.addInitScript(() => Reflect.deleteProperty(window, "showSaveFilePicker"));
+      await withoutNativeDialog(page);
       await page.reload();
       await startExport(page);
       await expectAccessible(page, "Export pane");
@@ -157,16 +158,13 @@ for (const colorScheme of ["light", "dark"] as const) {
     });
 
     test("an exported HTML page is accessible", async ({ page }, testInfo) => {
-      await page.addInitScript(() => Reflect.deleteProperty(window, "showSaveFilePicker"));
+      await withoutNativeDialog(page);
       await page.reload();
       await source(page).fill(CROWDED);
       await expect(headerTitle(page)).toHaveText("Untitled timeline");
       await startExport(page);
       await chooseExportOption(page, "Format", "HTML");
-      const download = page.waitForEvent("download");
-      await exportButton(page).click();
-      const path = testInfo.outputPath("export.html");
-      await (await download).saveAs(path);
+      const { path } = await saveExport(page, testInfo);
 
       await page.goto(pathToFileURL(path).href);
       await expectAccessible(page, "saved page");

@@ -11,17 +11,17 @@ export async function htmlPage(sheet: HTMLElement, title: string): Promise<Blob>
   const { colorScheme } = sheet.dataset;
   if (colorScheme) root.dataset["colorScheme"] = colorScheme;
 
-  // The charset goes first: browsers look for it only near the start, before the fonts.
-  page.head.innerHTML = `<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">`;
-  const heading = page.createElement("title");
-  heading.textContent = title;
+  // Browsers look for the charset only near the start.
+  page.head.innerHTML = `<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="icon" href="data:,">`;
+  const titleElement = page.createElement("title");
+  titleElement.textContent = title;
   const style = page.createElement("style");
   style.textContent = [await sheetStyles(), linkCss, pageCss].join("\n");
-  page.head.append(heading, style);
+  page.head.append(titleElement, style);
 
   const main = page.createElement("main");
   main.append(page.importNode(sheet, true));
-  // The author may have opened one in the preview.
+  // The author may have opened an Entry in the preview.
   for (const details of main.querySelectorAll("details")) details.removeAttribute("open");
   page.body.append(main);
 

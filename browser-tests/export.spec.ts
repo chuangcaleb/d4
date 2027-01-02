@@ -34,16 +34,13 @@ import {
   title,
   viewList,
   viewSelect,
+  withoutNativeDialog,
   zoomButton,
 } from "./web-editor";
 
 const MARGIN = 24;
 const PNG_SCALE = 2;
 const STORY_CIRCLE = { width: 1540, lines: 9 };
-
-/** Chromium's own dialog can't be driven, so most tests take the download other browsers get. */
-const withoutNativeDialog = (page: Page) =>
-  page.addInitScript(() => Reflect.deleteProperty(window, "showSaveFilePicker"));
 
 const preview = (page: Page) => diagramPane(page).locator("[data-sheet]");
 

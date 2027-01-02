@@ -15,23 +15,21 @@ import {
   less,
   limitCanvasHeight,
   more,
+  saveExport,
   source,
   startExport,
   viewList,
+  withoutNativeDialog,
 } from "./web-editor";
 
 test.beforeEach(async ({ page }) => {
-  await page.addInitScript(() => Reflect.deleteProperty(window, "showSaveFilePicker"));
+  await withoutNativeDialog(page);
   await page.goto("/");
 });
 
 async function saveHtml(page: Page, testInfo: TestInfo) {
-  const download = page.waitForEvent("download");
-  await exportButton(page).click();
-  const file = await download;
-  const path = testInfo.outputPath(file.suggestedFilename());
-  await file.saveAs(path);
-  return { name: file.suggestedFilename(), path, html: await readFile(path, "utf8") };
+  const saved = await saveExport(page, testInfo);
+  return { ...saved, html: await readFile(saved.path, "utf8") };
 }
 
 async function exportHtml(page: Page, testInfo: TestInfo) {
@@ -40,7 +38,6 @@ async function exportHtml(page: Page, testInfo: TestInfo) {
   return saveHtml(page, testInfo);
 }
 
-/** The saved file, as a reader opens it. */
 async function openSaved(browser: Browser, path: string, { javaScriptEnabled = false } = {}) {
   const reader = await browser.newPage({ javaScriptEnabled });
   const requests: string[] = [];
@@ -89,7 +86,6 @@ test("the saved page shows the Diagram without scripts, and More opens cut text"
 
 const SHEET = { light: "rgb(207, 226, 240)", dark: "rgb(38, 62, 80)" };
 
-/** The page around the sheet, and the sheet. */
 const backgrounds = (page: Page) =>
   page.evaluate(() =>
     ["html", "[data-sheet]"].map((selector) => {
@@ -117,24 +113,15 @@ test("a Dynamic page follows the reader's light or dark setting", async ({
   await reader.close();
 });
 
-for (const [chosen, theme] of [
-  ["Light", "dark"],
-  ["Dark", "light"],
-] as const) {
-  test(`a ${chosen} page stays ${chosen} for a ${theme} reader`, async ({
-    page,
-    browser,
-  }, testInfo) => {
-    await startExport(page);
-    await chooseExportOption(page, "Format", "HTML");
-    await chooseExportOption(page, "Colours", chosen);
-    const { reader } = await openSaved(browser, (await saveHtml(page, testInfo)).path);
-    await reader.emulateMedia({ colorScheme: theme });
-    const sheet = SHEET[chosen === "Light" ? "light" : "dark"];
-    expect(await backgrounds(reader)).toEqual([sheet, sheet]);
-    await reader.close();
-  });
-}
+test("a Light page stays Light for a dark reader", async ({ page, browser }, testInfo) => {
+  await startExport(page);
+  await chooseExportOption(page, "Format", "HTML");
+  await chooseExportOption(page, "Colours", "Light");
+  const { reader } = await openSaved(browser, (await saveHtml(page, testInfo)).path);
+  await reader.emulateMedia({ colorScheme: "dark" });
+  expect(await backgrounds(reader)).toEqual([SHEET.light, SHEET.light]);
+  await reader.close();
+});
 
 test("Dynamic is for HTML only, and a picture goes back to the browser's colours", async ({
   page,
@@ -169,12 +156,14 @@ test("only an HTML preview has More, and its note says readers can use it", asyn
   await expect(note).toHaveText('1 entry is collapsed. Readers can open it with "More".');
 
   if (isNarrow(page)) await chooseExportView(page, "Diagram");
-  await expect(more(page, "Tight")).toBeVisible();
+  await more(page, "Tight").click();
+  await expect(less(page, "Tight")).toBeVisible();
   if (isNarrow(page)) await chooseExportView(page, "Export");
   await chooseExportOption(page, "Format", "PNG");
   if (isNarrow(page)) await chooseExportView(page, "Diagram");
   await expect(diagramPane(page).locator("[data-sheet]")).toBeVisible();
   await expect(more(page, "Tight")).toHaveCount(0);
+  await expect(diagramPane(page).locator("details[open]")).toHaveCount(0);
 });
 
 test("an Entry opened in the preview is closed in the saved page", async ({

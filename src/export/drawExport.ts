@@ -55,7 +55,6 @@ async function drawSvg(sheet: HTMLElement) {
   return { svg: new XMLSerializer().serializeToString(svg), width, height };
 }
 
-/** All the CSS the sheet needs away from the app, fonts included. */
 export async function sheetStyles() {
   const fonts = await embedFonts(fontCss);
   return [baseCss, variablesCss, fonts, diagramCss, sheetCss].join("\n");

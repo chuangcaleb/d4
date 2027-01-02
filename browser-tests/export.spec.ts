@@ -284,6 +284,19 @@ test("a Diagram too large at every size says so and can't be exported", async ({
   await expect(exportButton(page)).toBeDisabled();
 });
 
+test("a Diagram too large for a PDF says so, though PDF has no Size", async ({ page }) => {
+  await limitCanvasHeight(page, 100);
+  await startExport(page);
+  await chooseExportOption(page, "Format", "PDF");
+  await expect(exportPane(page)).toContainText(
+    "too large for this browser. Choose a narrower Margin.",
+  );
+  await expect(exportButton(page)).toBeDisabled();
+  await chooseExportOption(page, "Format", "HTML");
+  await expect(exportPane(page)).not.toContainText("too large for this browser");
+  await expect(exportButton(page)).toBeEnabled();
+});
+
 test("a browser that throws past its canvas limit is treated as too large", async ({ page }) => {
   await page.evaluate(() => {
     CanvasRenderingContext2D.prototype.getImageData = () => {

@@ -81,12 +81,16 @@ export function ExportForm({
     options.text === "Expanded" && "Collapsed text",
     options.margin !== "Narrow" && "a narrower Margin",
   ].filter(Boolean);
+  const tooLargeError =
+    !drawFile &&
+    `This Diagram is too large for this browser.${remedies.length ? ` Choose ${remedies.join(" or ")}.` : ""}`;
   return (
     <form className={styles.form} onSubmit={(event) => void form.handleSubmit(save)(event)}>
       <ChoiceSelect
         control={form.control}
         name="format"
         label="Format"
+        hint={<output className={styles.error}>{isPdf && tooLargeError}</output>}
         onChoose={(format) => {
           if (!coloursFor(format).includes(options.colours)) {
             form.setValue("colours", browserColours());
@@ -132,10 +136,7 @@ export function ExportForm({
                 {sheetSize &&
                   `${sheetSize.width * shownScale} × ${sheetSize.height * shownScale} pixels`}
               </output>
-              <output className={styles.error}>
-                {!scale &&
-                  `This Diagram is too large for this browser.${remedies.length ? ` Choose ${remedies.join(" or ")}.` : ""}`}
-              </output>
+              <output className={styles.error}>{tooLargeError}</output>
             </>
           }
         />

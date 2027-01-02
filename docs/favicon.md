@@ -10,8 +10,8 @@ site's font. All three files are in `public/`.
 | `apple-touch-icon.png` | 180px, square corners. Light colours. 9.5% padding. |
 
 1. Edit `favicon.svg`. Its colours are `--d4-color-page` (background) and
-   `--d4-color-ink-strong` (letters) from `src/design-system/variables.css`.
-   `src/favicon.test.ts` fails when they differ.
+   `--d4-color-ink-strong` (letters) from `src/design-system/styles/variables.css`.
+   `src/design-system/styles/favicon.test.ts` fails when they differ.
 2. Export the other two from it with any image tool: `favicon.ico` with the dark
    colours, `apple-touch-icon.png` with the light. The test does not check them.
 3. Check the result: run `pnpm build`, then `pnpm exec vite preview --port 4817`,

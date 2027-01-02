@@ -1,9 +1,9 @@
 import type { PrismEditor } from "prism-react-editor";
 import { usePrismEditor } from "prism-react-editor/extensions";
 import { Fragment, useEffect, useRef, useState } from "react";
-import { ErrorPopover } from "./design-system/ErrorPopover";
+import { ErrorPopover } from "../design-system/error/ErrorPopover";
 import { followEdit, markErrors, type Mark } from "./markedSource";
-import type { ParseState } from "./parseState";
+import type { ParseState } from "../timeline/parseState";
 
 const CLOSE_DELAY_MS = 150;
 

@@ -1,5 +1,5 @@
 import { sheetStyles } from "./drawExport";
-import linkCss from "../design-system/LinkButton.module.css?inline";
+import linkCss from "../../design-system/button/LinkButton.module.css?inline";
 import pageCss from "./htmlPage.css?inline";
 
 export async function standaloneHtmlPage(sheet: HTMLElement, title: string): Promise<Blob> {

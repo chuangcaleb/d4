@@ -20,7 +20,7 @@ Breaking one blocks merge. Changing one needs the maintainer's agreement first.
   - Page: what frames the sheets, or must stand apart from them. Hatching marks
     the part of it that is empty space.
   - Red: only errors.
-- Take design values from the variables in `src/design-system/variables.css`,
+- Take design values from the variables in `src/design-system/styles/variables.css`,
   in inline styles too. If none fits, add one there, or in the page's own
   `variables.css` if only that page needs it.
 - Every control has words. An icon may join them, never replace them.

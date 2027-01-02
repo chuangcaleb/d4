@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Select as Base } from "@base-ui/react/select";
-import { Button } from "./Button";
+import { Button } from "../button/Button";
 import popup from "./popup.module.css";
 import styles from "./Select.module.css";
 

@@ -1,12 +1,12 @@
 // Every design system component in its states. Served by `pnpm dev` only: not part of the build.
 import { StrictMode, useState, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
-import { Button, PrimaryButton, PrimaryLink } from "../design-system/Button";
-import { ErrorList } from "../design-system/ErrorList";
-import { ErrorPopover } from "../design-system/ErrorPopover";
-import { LinkButton, LinkSummary } from "../design-system/LinkButton";
-import { Menu, MenuGroup, MenuItem, MenuLink, MenuSeparator } from "../design-system/Menu";
-import { Select } from "../design-system/Select";
+import { Button, PrimaryButton, PrimaryLink } from "../design-system/button/Button";
+import { ErrorList } from "../design-system/error/ErrorList";
+import { ErrorPopover } from "../design-system/error/ErrorPopover";
+import { LinkButton, LinkSummary } from "../design-system/button/LinkButton";
+import { Menu, MenuGroup, MenuItem, MenuLink, MenuSeparator } from "../design-system/popup/Menu";
+import { Select } from "../design-system/popup/Select";
 import { TextField } from "../design-system/TextField";
 import styles from "./gallery.module.css";
 import "./variables.css";

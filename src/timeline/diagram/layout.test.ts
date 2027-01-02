@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
-import saveTheCat from "../examples/save-the-cat.toml?raw";
+import saveTheCat from "../../../examples/save-the-cat.toml?raw";
 import { computeLayout, shareLines } from "./layout";
-import { readTimeline } from "./timeline";
+import { readTimeline } from "../timeline";
 
 const blocksOfLane = (
   type: "interval" | "point",

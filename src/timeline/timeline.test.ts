@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
-import example from "../examples/a-new-hope.toml?raw";
-import saveTheCat from "../examples/save-the-cat.toml?raw";
+import example from "../../examples/a-new-hope.toml?raw";
+import saveTheCat from "../../examples/save-the-cat.toml?raw";
 import { readTimeline, TimelineError } from "./timeline";
 
 const HEADER = `version = 1

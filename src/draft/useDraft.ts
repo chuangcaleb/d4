@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import { Draft } from "./draft";
-import { updateParseState } from "./parseState";
-import { saveAs } from "./saveAs";
+import { updateParseState } from "../timeline/parseState";
+import { saveAs } from "../saving/saveAs";
 import { storyCircle } from "./templates";
 
 const PARSE_DELAY_MS = 300;

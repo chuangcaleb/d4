@@ -1,7 +1,7 @@
 import { useId, type ComponentProps } from "react";
-import "./base.css";
-import "./font.css";
-import "./variables.css";
+import "./styles/base.css";
+import "./styles/font.css";
+import "./styles/variables.css";
 import styles from "./TextField.module.css";
 
 interface TextFieldProps extends Omit<ComponentProps<"input">, "className" | "id"> {

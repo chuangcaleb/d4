@@ -1,7 +1,7 @@
 import { mkdirSync, readFileSync } from "node:fs";
 import { parseArgs } from "node:util";
 import { chromium } from "@playwright/test";
-import { SOURCE_KEY } from "../src/draft.ts";
+import { SOURCE_KEY } from "../src/draft/draft.ts";
 
 const USAGE = "Usage: pnpm screenshot <url> [--width 360,1280] [--source file.toml]";
 const SCREENSHOT_FOLDER = "screenshots";

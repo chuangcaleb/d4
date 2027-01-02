@@ -1,11 +1,11 @@
 // Rendered to HTML by the build, so effects and event handlers here never run. See main.ts.
 import { highlightText } from "prism-react-editor/prism";
 import "prism-react-editor/prism/languages/toml";
-import { Button, PrimaryLink } from "../design-system/Button";
+import { Button, PrimaryLink } from "../design-system/button/Button";
 import { ScrollRegion } from "../design-system/ScrollRegion";
-import "../source-editor-theme.css";
-import { readTimeline } from "../timeline";
-import { TimelineDiagram } from "../TimelineDiagram";
+import "../source-editor/source-editor-theme.css";
+import { readTimeline } from "../timeline/timeline";
+import { TimelineDiagram } from "../timeline/diagram/TimelineDiagram";
 import styles from "./AboutPage.module.css";
 import httyd from "./examples/httyd.toml?raw";
 import cars from "./examples/cars.toml?raw";

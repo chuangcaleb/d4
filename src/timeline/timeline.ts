@@ -1,6 +1,6 @@
 import { Ajv2020, type ErrorObject } from "ajv/dist/2020.js";
 import { ParseError } from "toml-eslint-parser";
-import { findPreset, presets } from "./presets/presets";
+import { describeUnknownPreset, findPreset } from "./presets/presets";
 import schema from "./timeline.schema.json";
 import { parseToml, type ParsedToml, type SourceLocation } from "./toml";
 
@@ -88,7 +88,7 @@ export function readTimeline(source: string): Timeline {
   }
 
   const shape = file.shape ?? presetShape(file.preset, errorAt);
-  const shapeName = file.shape ? "shape" : `preset "${file.preset}"`;
+  const shapeDescription = file.shape ? "shape" : `preset "${file.preset}"`;
   const errors: SourceError[] = [];
   const intervals = new Map<string, Interval>();
   const intervalsInBrokenLanes = new Set<string>();
@@ -114,7 +114,9 @@ export function readTimeline(source: string): Timeline {
     for (const key of Object.keys(texts)) {
       if (shape[laneKey]?.entries[key]) continue;
       const reference = entryReference(laneKey, key);
-      errors.push(errorAt(["data", laneKey, key], `no entry "${reference}" in ${shapeName}`));
+      errors.push(
+        errorAt(["data", laneKey, key], `no entry "${reference}" in ${shapeDescription}`),
+      );
     }
   }
 
@@ -163,13 +165,6 @@ function presetShape(id: string, errorAt: ErrorAt): FileShape {
   };
   if (!matchesSchema(file) || !file.shape) throw new Error(`preset "${id}" has no valid shape`);
   return file.shape;
-}
-
-function describeUnknownPreset(id: string): string {
-  const [name, version] = id.split("@");
-  return presets.some((preset) => preset.name === name)
-    ? `no version ${version} of "${name}"`
-    : `no preset "${name}"`;
 }
 
 function lanesToShow(lanes: Lane[]): Lane[] {

@@ -108,7 +108,7 @@ entries.return_home = { at = 0.9, label = "Return with the Elixir" }
 
 ## Text
 
-`data` gives entries their text, using `lane.entry` keys. Each key must match an entry in `shape`. Order doesn't matter, so you can group text by lane or follow the story across lanes.
+`data` gives entries their text, using `lane.entry` keys. Each key must match an entry in `shape`, or in your [preset](#presets). Order doesn't matter, so you can group text by lane or follow the story across lanes.
 
 If you haven't written an entry's text yet, leave the entry out or give it empty text: `acts.setup = ""`. Both show "No text yet" while the lane is shown. A label or title can't be blank.
 
@@ -135,7 +135,7 @@ and runs."""
 
 ## Presets
 
-A preset is a ready-made shape. Name one with `preset`, and leave out `shape`:
+A preset is a ready-made shape. Name a preset with `preset`, and leave out `shape`:
 
 ```toml
 preset = "story_circle@1"
@@ -152,9 +152,11 @@ This gives the same timeline as writing out the preset's shape. Each link below 
 | [`story_circle@1`](../src/timeline/presets/story_circle@1.toml) | Dan Harmon's eight steps                    |
 | [`save_the_cat@1`](../src/timeline/presets/save_the_cat@1.toml) | Blake Snyder's three acts and fifteen beats |
 
-The number after `@` is the preset's version, and you always need it. Your file keeps its version when a newer one comes out, so its keys keep working and its entries stay in place. Only the wording of a label can change within a version.
+A preset's name uses lowercase letters, digits and underscores, and starts with a letter. The number after `@` is the preset's version: a whole number from 1. The version is required.
 
-A dot can group related presets under one name, as in `name.variant@1`. No preset uses this yet.
+Your file keeps the preset version it names. A newer version can't break your keys or move your entries. Only the wording of a label can change within a version.
+
+A dot can group related presets under one name, as in `name.variant@1`. No preset uses a dot yet.
 
 A file can't have both `preset` and `shape`, so you can't change part of a preset. To do that, copy its lanes into your file as its `shape`.
 
@@ -238,7 +240,7 @@ preset = "story_circle"
 line 3, column 1: preset: must look like name@version
 ```
 
-A misspelled preset. Errors in `data` stay hidden until you fix it:
+A misspelled preset. The keys in `data` aren't checked until you fix the name:
 
 ```toml
 version = 1
@@ -248,6 +250,44 @@ preset = "story_circel@1"
 
 ```text
 line 3, column 1: preset: no preset "story_circel"
+```
+
+A preset version that doesn't exist:
+
+```toml
+version = 1
+kind = "timeline"
+preset = "story_circle@9"
+```
+
+```text
+line 3, column 1: preset: no version 9 of "story_circle"
+```
+
+A key that isn't in the preset:
+
+```toml
+version = 1
+kind = "timeline"
+preset = "story_circle@1"
+
+[data]
+story_circle.won = "Cinderella serves her stepfamily"
+```
+
+```text
+line 6, column 14: data.story_circle.won: no entry "story_circle.won" in preset "story_circle@1"
+```
+
+Neither a preset nor a shape:
+
+```toml
+version = 1
+kind = "timeline"
+```
+
+```text
+missing "shape" or "preset"
 ```
 
 A preset together with a shape:

@@ -33,3 +33,10 @@ export function presetId({ name, version }: Preset): string {
 export function findPreset(id: string): Preset | undefined {
   return presets.find((preset) => presetId(preset) === id);
 }
+
+export function describeUnknownPreset(id: string): string {
+  const [name, version] = id.split("@");
+  return presets.some((preset) => preset.name === name)
+    ? `no version ${version} of "${name}"`
+    : `no preset "${name}"`;
+}

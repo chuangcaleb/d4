@@ -2,7 +2,7 @@
 
 Plaintext format and web editor for narrative structure diagrams.
 
-> **Status:** minimum viable product (MVP). See [ROADMAP.md](ROADMAP.md).
+> **Status:** deployed minimum viable product (MVP) at [d4.chuangcaleb.com](https://d4.chuangcaleb.com). See [ROADMAP.md](ROADMAP.md).
 
 ## Problem
 

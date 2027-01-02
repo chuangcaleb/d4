@@ -46,7 +46,7 @@ export function Autosuggest() {
   return null;
 }
 
-/** The widget misses punctuation that opens a value, and the words a phone keyboard composes. */
+/** The widget ignores opening punctuation and composed words. */
 function openAfterTyping({ textarea, extensions }: PrismEditor) {
   if (!textarea) return;
   let timer: number | undefined;
@@ -57,7 +57,9 @@ function openAfterTyping({ textarea, extensions }: PrismEditor) {
     if (event.inputType !== "insertCompositionText" && !/(= |["'.[])$/.test(before)) return;
     // Wait for the widget to close. A paste can send many events.
     clearTimeout(timer);
-    timer = window.setTimeout(() => extensions.autoComplete?.startQuery());
+    timer = window.setTimeout(() => {
+      if (document.activeElement === textarea) extensions.autoComplete?.startQuery();
+    });
   };
   textarea.addEventListener("input", open);
   return () => {

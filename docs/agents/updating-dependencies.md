@@ -52,7 +52,7 @@ For when Dependabot's jobs fail. Run `pnpm outdated --include-github-actions`. P
 minors and patches in one PR and each major in its own, except packages that move
 together, such as `react` and `react-dom`. Leave out `@types/node` majors, see below.
 When `prism-react-editor` moves, run the browser tests:
-`src/source-editor/autosuggest/widget-fixes.ts` depends on its internal DOM.
+`src/source-editor/autosuggest/` works around its bugs and uses its internal DOM.
 
 ## What Dependabot skips
 

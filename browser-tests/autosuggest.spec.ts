@@ -85,6 +85,17 @@ test("a phone keyboard's composed words open the list", async ({ page, browserNa
   await expect(suggestion(page, "interval")).toBeVisible();
 });
 
+test("leaving the editor right after a composed word keeps the list closed", async ({ page }) => {
+  await typeAfter(page, LANE, "t");
+  await page.keyboard.press("Escape");
+  await source(page).evaluate((textarea) => {
+    textarea.dispatchEvent(new InputEvent("input", { inputType: "insertCompositionText" }));
+    textarea.blur();
+  });
+
+  await expect(suggestions(page)).toBeHidden();
+});
+
 for (const [when, composing] of [
   ["while composing a word", { isComposing: true }],
   ["that confirms a composed word in Safari", { keyCode: 229 }],

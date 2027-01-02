@@ -76,7 +76,18 @@ jobs:
       - run: pnpm exec playwright install --only-shell ${{ matrix.browser }}
       # The runner already has the system packages the other browsers need.
       - if: ${{ matrix.browser == 'webkit' }}
+        id: webkit-packages
+        continue-on-error: true
+        timeout-minutes: 3
         run: pnpm exec playwright install-deps webkit
+      # GitHub's default package mirror is sometimes too slow to finish, so try Ubuntu's own.
+      - if: ${{ steps.webkit-packages.outcome == 'failure' }}
+        timeout-minutes: 5
+        run: |
+          sudo pkill apt-get || true
+          sudo sed -i 's/azure\.archive\.ubuntu\.com/archive.ubuntu.com/' /etc/apt/apt-mirrors.txt
+          sudo dpkg --configure -a
+          pnpm exec playwright install-deps webkit
       - run: pnpm test:browser --project=${{ matrix.browser }}-${{ matrix.width }}
 
   # The required check. Without `always()`, failed tests would skip it, which passes.

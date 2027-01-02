@@ -3,7 +3,7 @@ import { readTimeline } from "../timeline";
 import { expandPreset } from "./expandPreset";
 import { presetId, presets } from "./presets";
 
-const HEADER = `version = 1
+const FIELDS = `version = 1
 kind = "timeline"
 `;
 
@@ -21,14 +21,14 @@ entries.change = { at = 0.875 }
 `;
 
 test.each(presets.map(presetId))("%s expands to the same timeline", (id) => {
-  const source = `${HEADER}preset = "${id}"\nmeta.title = "Below the preset"\n`;
+  const source = `${FIELDS}preset = "${id}"\nmeta.title = "Below the preset"\n`;
   const expanded = expandPreset(source)?.source ?? "";
   expect(readTimeline(expanded)).toEqual(readTimeline(source));
 });
 
 test("the lanes, comments included, go above the first header and its own comment", () => {
   const source = `# My story
-${HEADER}  preset = "save_the_cat@1" # by Snyder
+${FIELDS}  preset = "save_the_cat@1" # by Snyder
 meta.title = """
 [data]
 # not a comment"""
@@ -39,7 +39,7 @@ acts.one = "Luke  is <stuck>" # for now
 `;
   const { shapeSource } = presets.find(({ name }) => name === "save_the_cat")!;
   expect(expandPreset(source)?.source).toBe(`# My story
-${HEADER}#   preset = "save_the_cat@1" # by Snyder
+${FIELDS}#   preset = "save_the_cat@1" # by Snyder
 meta.title = """
 [data]
 # not a comment"""
@@ -52,14 +52,14 @@ acts.one = "Luke  is <stuck>" # for now
 });
 
 test.each(["", "\n", "\n\n"])("without a header, the lanes go at the end, after %j", (ending) => {
-  expect(expandPreset(`${HEADER}preset = "story_circle@1"${ending}`)?.source).toBe(
-    `${HEADER}# preset = "story_circle@1"\n\n${STORY_CIRCLE}`,
+  expect(expandPreset(`${FIELDS}preset = "story_circle@1"${ending}`)?.source).toBe(
+    `${FIELDS}# preset = "story_circle@1"\n\n${STORY_CIRCLE}`,
   );
 });
 
 test("a preset ID written over several lines is commented out whole", () => {
-  const expanded = expandPreset(`${HEADER}preset = """\nstory_circle@1"""\n`);
-  expect(expanded?.source).toBe(`${HEADER}# preset = """\n# story_circle@1"""\n\n${STORY_CIRCLE}`);
+  const expanded = expandPreset(`${FIELDS}preset = """\nstory_circle@1"""\n`);
+  expect(expanded?.source).toBe(`${FIELDS}# preset = """\n# story_circle@1"""\n\n${STORY_CIRCLE}`);
 });
 
 test("errors in data don't prevent expanding", () => {
@@ -70,9 +70,9 @@ describe("nothing to expand", () => {
   test.each([
     ["invalid TOML", 'preset = "story_circle@1"\nkind = ['],
     ["a shape beside the preset", 'preset = "story_circle@1"\nshape.acts.type = "interval"'],
-    ["no preset", HEADER],
+    ["no preset", FIELDS],
     ["an unknown preset", 'preset = "story_circle@9"'],
-    ["a preset that isn't text", "preset = 1"],
+    ["a preset that isn't text", 'preset = ["story_circle@1"]'],
     ["a preset field below a header", '[data]\npreset = "story_circle@1"'],
   ])("%s", (_name, source) => {
     expect(expandPreset(source)).toBeUndefined();

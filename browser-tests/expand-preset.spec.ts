@@ -14,7 +14,7 @@ import {
   typeAfter,
 } from "./web-editor";
 
-const TOP = `version = 1
+const FIELDS = `version = 1
 kind = "timeline"
 `;
 
@@ -35,8 +35,10 @@ test.beforeEach(async ({ page }) => {
   await page.goto("/");
 });
 
-test("Expand preset uses text typed a moment ago, and one undo reverses it", async ({ page }) => {
-  const start = `${TOP}preset = "story_circle@1"
+test("Expand preset uses text typed a moment ago, and one undo restores the source", async ({
+  page,
+}) => {
+  const start = `${FIELDS}preset = "story_circle@1"
 
 [data]
 story_circle.you = "Tabs	and  spaces, <b> &amp; ❤️"
@@ -60,14 +62,14 @@ story_circle.need = `;
 });
 
 test("without a header, the shape is added at the end, in view", async ({ page }) => {
-  const long = `${TOP}preset = "story_circle@1"\n${"# A note\n".repeat(200)}`;
+  const long = `${FIELDS}preset = "story_circle@1"\n${"# A note\n".repeat(200)}# The end`;
   await source(page).fill(long);
   await source(page).press("ControlOrMeta+Home");
 
   await clickExpandPreset(page);
 
   await expect(source(page)).toHaveValue(
-    `${long.replace("preset =", "# preset =")}\n${STORY_CIRCLE}`,
+    `${long.replace("preset =", "# preset =")}\n\n${STORY_CIRCLE}`,
   );
   await expect(page.getByText("[shape.story_circle]")).toBeInViewport();
 });
@@ -91,7 +93,7 @@ test("Expand preset is disabled until the source names a preset", async ({ page 
   await expect(menuItem(page, "Expand preset")).toBeDisabled();
   await page.keyboard.press("Escape");
 
-  await source(page).fill(`${TOP}preset = "story_circle@1"`);
+  await source(page).fill(`${FIELDS}preset = "story_circle@1"`);
   await fileButton(page).click();
   await expect(menuItem(page, "Expand preset")).toBeEnabled();
 });

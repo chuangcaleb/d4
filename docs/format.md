@@ -160,7 +160,7 @@ A dot can group related presets under one name, as in `name.variant@1`. No prese
 
 ### Expanding a preset
 
-A file can't have both `preset` and `shape`, so you can't change part of a preset. To do that, choose **Expand preset** in the web editor's File menu. It writes the preset's full shape into your file, ready to edit, and keeps the `preset` line as a comment:
+A file can't have both `preset` and `shape`, so you can't change part of a preset. To do that, choose **Expand preset** in the web editor's File menu. It writes the preset's full shape into your file, ready to edit. The `preset` line stays as a comment:
 
 ```toml
 # preset = "story_circle@1"
@@ -177,9 +177,9 @@ story_circle.you = "Cinderella serves her stepfamily"
 story_circle.need = "She longs to go to the ball"
 ```
 
-Your title, `data` and comments don't change, and the timeline looks the same. Undo reverses it.
+Your title, `data` and comments don't change, and the timeline looks the same. Undo restores the file from before.
 
-Expand a preset before you share the file with a tool that doesn't have d4's presets. The expanded file works there, because it defines its own shape.
+Expand a preset before you share the file with a tool without d4's presets. The expanded file works there, because it defines its own shape.
 
 **Expand preset** is disabled if the file isn't valid TOML, already has a `shape`, or doesn't name a preset that exists.
 

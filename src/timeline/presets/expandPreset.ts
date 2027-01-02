@@ -8,25 +8,26 @@ interface ExpandedPreset {
   shapeStart: number;
 }
 
-/** Undefined when the source has no preset to expand. */
 export function expandPreset(source: string): ExpandedPreset | undefined {
   const nodes = parseNodes(source);
   const presetField = nodes.find(isPresetField);
-  const preset = presetField && findPreset(String(getStaticTOMLValue(presetField.value)));
-  if (!preset || nodes.some((node) => keyPath(node)[0] === "shape")) return undefined;
+  const id = presetField && getStaticTOMLValue(presetField.value);
+  const preset = typeof id === "string" ? findPreset(id) : undefined;
+  if (!presetField || !preset || nodes.some((node) => keyPath(node)[0] === "shape")) {
+    return undefined;
+  }
 
   const { start, end } = presetField.loc;
   const lines = source
     .split("\n")
     .map((line, index) => (index + 1 >= start.line && index + 1 <= end.line ? `# ${line}` : line));
-  const shapeLine = lineForShape(lines, nodes);
-  const isAtEnd = shapeLine === lines.length;
-  const above = lines.slice(0, shapeLine).join("\n") + (isAtEnd ? "" : "\n");
-  const below = isAtEnd ? "" : `\n${lines.slice(shapeLine).join("\n")}`;
-  const aboveWithBlankLine = above.replace(/\n{0,2}$/, "\n\n");
+  const headerLines = lines.splice(firstHeaderOrItsComments(lines, nodes));
+  const fields = lines.join("\n") + (headerLines.length > 0 ? "\n" : "");
+  const beforeShape = fields.replace(/\n{0,2}$/, "\n\n");
+  const afterShape = headerLines.length > 0 ? `\n${headerLines.join("\n")}` : "";
   return {
-    source: aboveWithBlankLine + preset.shapeSource + below,
-    shapeStart: aboveWithBlankLine.length,
+    source: beforeShape + preset.shapeSource + afterShape,
+    shapeStart: beforeShape.length,
   };
 }
 
@@ -48,8 +49,7 @@ function keyPath({ key }: TopLevelNode): string[] {
   return key.keys.map((part) => getStaticTOMLValue(part));
 }
 
-/** Comments directly above the first header stay with that header. */
-function lineForShape(lines: string[], nodes: TopLevelNode[]): number {
+function firstHeaderOrItsComments(lines: string[], nodes: TopLevelNode[]): number {
   const headerIndex = nodes.findIndex(({ type }) => type === "TOMLTable");
   const header = nodes[headerIndex];
   if (!header) return lines.length;

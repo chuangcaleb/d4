@@ -87,14 +87,14 @@ test("a phone keyboard's composed words open the list", async ({ page, browserNa
 
 test("a composed word keeps the list open, without a gap", async ({ page }) => {
   await typeAfter(page, LANE, "t");
-  await page.keyboard.press("Escape");
-  await expect(suggestions(page)).toBeHidden();
-  const opensAtOnce = await source(page).evaluate((textarea) => {
+  await expect(suggestion(page, "type")).toBeVisible();
+  const staysOpen = await source(page).evaluate((textarea: HTMLTextAreaElement) => {
+    textarea.setRangeText("y", textarea.selectionStart, textarea.selectionEnd, "end");
     textarea.dispatchEvent(new InputEvent("input", { inputType: "insertCompositionText" }));
     return textarea.hasAttribute("aria-controls");
   });
 
-  expect(opensAtOnce).toBe(true);
+  expect(staysOpen).toBe(true);
 });
 
 test("leaving the editor right after punctuation keeps the list closed", async ({ page }) => {

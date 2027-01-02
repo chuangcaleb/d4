@@ -54,11 +54,11 @@ function openAfterTyping({ textarea, extensions }: PrismEditor) {
     const isInsert = event instanceof InputEvent && !/^(delete|history)/.test(event.inputType);
     if (!isInsert) return;
     clearTimeout(timer);
-    // The widget has just closed the list. A timer would let the browser paint it closed.
+    // The widget just closed the list. A timer would paint the list closed.
     if (event.inputType === "insertCompositionText") return extensions.autoComplete?.startQuery();
     const before = textarea.value.slice(0, textarea.selectionStart);
     if (!/(= |["'.[])$/.test(before)) return;
-    // Wait for the widget to close. A paste can send many events.
+    // Accepting a suggestion closes the list after this event.
     timer = window.setTimeout(() => {
       if (document.activeElement === textarea) extensions.autoComplete?.startQuery();
     });

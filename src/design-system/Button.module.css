@@ -44,7 +44,6 @@
   padding-inline: calc(2 * var(--d4-space-l));
   background: var(--d4-color-ink);
   color: var(--d4-color-paper);
-  font-weight: 700;
   text-decoration: none;
 }
 

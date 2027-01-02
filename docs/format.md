@@ -46,7 +46,7 @@ The shorter examples below leave out `version` and `kind`, but your file needs t
 
 ## Lanes
 
-`shape` holds one or more lanes, shown as columns in the order you write them, though [a lane with no entries in `data` is hidden once another lane has one](#text). Each lane has:
+`shape` holds one or more lanes, shown as columns in the order you write them. Each lane has:
 
 | Field     | Required | Meaning                         |
 | --------- | -------- | ------------------------------- |
@@ -55,6 +55,8 @@ The shorter examples below leave out `version` and `kind`, but your file needs t
 | `entries` | Yes      | One or more intervals or points |
 
 Each entry has an `at`, and optionally a `label`.
+
+One exception to showing every lane: [a lane with no entries in `data` is hidden once another lane has one](#text).
 
 ## Positions
 

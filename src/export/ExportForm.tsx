@@ -5,7 +5,7 @@ import { PrimaryButton } from "../design-system/Button";
 import { Select } from "../design-system/Select";
 import { TextField } from "../design-system/TextField";
 import styles from "./ExportForm.module.css";
-import { pdfFile } from "./pdfFile";
+import { paddedSize, pdfFile } from "./pdfFile";
 import {
   browserColours,
   CHOICES,
@@ -44,13 +44,16 @@ export function ExportForm({
   const [failedChoices, setFailedChoices] = useState<string>();
   const fileType = FILE_TYPES[options.format];
 
-  const drawable = sheetSize
-    ? CHOICES.size.filter((size) =>
-        canDraw(sheetSize.width * SCALES[size], sheetSize.height * SCALES[size]),
-      )
-    : CHOICES.size;
   // A PDF has no Size choice: it is always drawn at 2×, or the largest size below that.
   const isPdf = options.format === "PDF";
+  const drawable = sheetSize
+    ? CHOICES.size.filter((size) => {
+        const scale = SCALES[size];
+        const drawn = { width: sheetSize.width * scale, height: sheetSize.height * scale };
+        const canvas = isPdf ? paddedSize(drawn, scale) : drawn;
+        return canDraw(canvas.width, canvas.height);
+      })
+    : CHOICES.size;
   const isPage = options.format === "HTML";
   const wanted = isPdf ? "2×" : options.size;
   const size = drawable.includes(wanted) ? wanted : drawable.at(-1);

@@ -688,3 +688,17 @@ test("a PDF is one page that the Diagram fills", async ({ page }) => {
     expect(Math.abs((drawn.corner[channel] ?? 0) - value)).toBeLessThan(4);
   }
 });
+
+test("a PDF's picture, with its padding, fits the browser's canvas limit", async ({ page }) => {
+  await startExport(page);
+  const { size } = await downloadExport(page);
+  const padded = (scale: number) => Math.ceil(size.height / PNG_SCALE / 16) * 16 * scale;
+  expect(padded(PNG_SCALE)).toBeGreaterThan(size.height);
+
+  await limitCanvasHeight(page, size.height);
+  await chooseExportOption(page, "Format", "PDF");
+  const download = page.waitForEvent("download");
+  await exportButton(page).click();
+  const pdf = (await readFile(await (await download).path())).toString("latin1");
+  expect(Number(/\/Height (\d+)/.exec(pdf)?.[1])).toBe(padded(1));
+});

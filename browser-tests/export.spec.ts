@@ -152,7 +152,7 @@ for (const [theme, chosen] of [
   });
 }
 
-test("Margin sets the space around the Diagram, and keeps the background", async ({ page }) => {
+test("Margin sets the space around the Diagram, and keeps the blue sheet", async ({ page }) => {
   await page.emulateMedia({ colorScheme: "light" });
   await startExport(page);
   const normal = await downloadExport(page);
@@ -170,15 +170,6 @@ test("Margin sets the space around the Diagram, and keeps the background", async
     });
     expect(await cornerColour(page, png)).toEqual([...colours.light.sheet, 255]);
   }
-});
-
-test("a Transparent background leaves the margin empty", async ({ page }) => {
-  await startExport(page);
-  await chooseExportOption(page, "Background", "Transparent");
-  const { png } = await downloadExport(page);
-  expect(await cornerColour(page, png)).toEqual([0, 0, 0, 0]);
-  if (isNarrow(page)) await chooseExportView(page, "Diagram");
-  await expect(preview(page)).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
 });
 
 test("hiding the title removes it from the preview and the file", async ({ page }) => {
@@ -253,12 +244,10 @@ test("Size multiplies the image's pixels, and the shown size is the file's", asy
   }
 });
 
-test("JPEG saves a .jpg on the blue sheet, without a Background choice", async ({ page }) => {
+test("JPEG saves a .jpg on the blue sheet", async ({ page }) => {
   await page.emulateMedia({ colorScheme: "light" });
   await startExport(page);
-  await chooseExportOption(page, "Background", "Transparent");
   await chooseExportOption(page, "Format", "JPEG");
-  await expect(exportOption(page, "Background")).toBeHidden();
 
   const { name, png: jpeg } = await downloadExport(page);
   expect(name).toBe("star-wars-a-new-hope.jpg");
@@ -267,9 +256,6 @@ test("JPEG saves a .jpg on the blue sheet, without a Background choice", async (
   for (const [channel, value] of colours.light.sheet.entries()) {
     expect(Math.abs((corner[channel] ?? 0) - value)).toBeLessThanOrEqual(3);
   }
-
-  await chooseExportOption(page, "Format", "PNG");
-  await expect(exportOption(page, "Background")).toHaveText(/Blue sheet/);
 });
 
 /** Makes the browser fail to draw on canvases taller than this, as it does past its limit. */

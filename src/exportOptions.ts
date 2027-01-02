@@ -5,7 +5,6 @@ export interface ExportOptions {
   format: "PNG" | "JPEG";
   text: "Collapsed" | "Expanded";
   colours: "Light" | "Dark";
-  background: "Blue sheet" | "Transparent";
   margin: "Narrow" | "Normal" | "Wide";
   size: "1×" | "2×" | "3×";
   title: "Show" | "Hide";
@@ -18,7 +17,6 @@ export const CHOICES: { [Name in Choice]: readonly ExportOptions[Name][] } = {
   format: ["PNG", "JPEG"],
   text: ["Collapsed", "Expanded"],
   colours: ["Light", "Dark"],
-  background: ["Blue sheet", "Transparent"],
   margin: ["Narrow", "Normal", "Wide"],
   size: ["1×", "2×", "3×"],
   title: ["Show", "Hide"],
@@ -28,7 +26,6 @@ const defaultOptions = (title: string | undefined): ExportOptions => ({
   format: "PNG",
   text: "Collapsed",
   colours: matchMedia("(prefers-color-scheme: dark)").matches ? "Dark" : "Light",
-  background: "Blue sheet",
   margin: "Normal",
   size: "2×",
   title: "Show",

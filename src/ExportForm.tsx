@@ -55,21 +55,13 @@ export function ExportForm({ form, options, sheetSize, collapsedCount, draw }: E
   ].filter(Boolean);
   return (
     <form className={styles.form} onSubmit={(event) => void form.handleSubmit(save)(event)}>
-      <ChoiceSelect
-        {...shared}
-        name="format"
-        label="Format"
-        onChange={(format) => format === "JPEG" && form.resetField("background")}
-      />
+      <ChoiceSelect {...shared} name="format" label="Format" />
       <ChoiceSelect {...shared} name="text" label="Text" />
       <output className={styles.note}>
         {collapsedCount > 0 &&
           `${collapsedCount === 1 ? "1 entry is" : `${collapsedCount} entries are`} collapsed. Choose Expanded to show all text.`}
       </output>
       <ChoiceSelect {...shared} name="colours" label="Colours" />
-      {options.format === "PNG" && (
-        <ChoiceSelect {...shared} name="background" label="Background" />
-      )}
       <ChoiceSelect {...shared} name="margin" label="Margin" />
       <ChoiceSelect {...shared} name="title" label="Title" />
       <ChoiceSelect
@@ -114,7 +106,6 @@ interface ChoiceSelectProps<Name extends Choice> {
   /** Shows this choice when the chosen one can't be used. */
   value?: ExportOptions[Name];
   disabled?: readonly ExportOptions[Name][];
-  onChange?: (choice: ExportOptions[Name]) => void;
 }
 
 function ChoiceSelect<Name extends Choice>({
@@ -123,7 +114,6 @@ function ChoiceSelect<Name extends Choice>({
   label,
   value,
   disabled,
-  onChange,
 }: ChoiceSelectProps<Name>) {
   const { field } = useController({ control, name });
   return (
@@ -133,10 +123,7 @@ function ChoiceSelect<Name extends Choice>({
       options={CHOICES[name]}
       disabledOptions={disabled}
       value={value ?? field.value}
-      onChange={(choice) => {
-        field.onChange(choice);
-        onChange?.(choice);
-      }}
+      onChange={field.onChange}
     />
   );
 }

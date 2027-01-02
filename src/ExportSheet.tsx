@@ -23,29 +23,21 @@ interface ExportSheetProps {
 }
 
 export function ExportSheet({ ref, timeline, options, onCollapsedCount }: ExportSheetProps) {
-  const colorScheme = options.colours.toLowerCase();
-  const isTransparent = options.background === "Transparent";
   return (
-    // Only on screen: the file has nothing behind a transparent sheet.
     <div
-      className={isTransparent ? `${styles.backdrop} ${styles.paper}` : styles.backdrop}
-      data-color-scheme={colorScheme}
+      ref={ref}
+      className={styles.sheet}
+      style={{ ...SAME_ON_EVERY_DEVICE, "--d4-diagram-padding": MARGINS[options.margin] }}
+      data-color-scheme={options.colours.toLowerCase()}
+      data-sheet
     >
-      <div
-        ref={ref}
-        className={isTransparent ? styles.sheet : `${styles.sheet} ${styles.blueSheet}`}
-        style={{ ...SAME_ON_EVERY_DEVICE, "--d4-diagram-padding": MARGINS[options.margin] }}
-        data-color-scheme={colorScheme}
-        data-sheet
-      >
-        <TimelineDiagram
-          timeline={timeline}
-          hasMore={false}
-          hasTitle={options.title === "Show"}
-          isExpanded={options.text === "Expanded"}
-          onCollapsedCount={onCollapsedCount}
-        />
-      </div>
+      <TimelineDiagram
+        timeline={timeline}
+        hasMore={false}
+        hasTitle={options.title === "Show"}
+        isExpanded={options.text === "Expanded"}
+        onCollapsedCount={onCollapsedCount}
+      />
     </div>
   );
 }

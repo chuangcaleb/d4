@@ -3,10 +3,14 @@ import saveTheCat from "../examples/save-the-cat.toml?raw";
 import { computeLayout, shareLines } from "./layout";
 import { readTimeline } from "./timeline";
 
-const blocksOfLane = (type: "interval" | "point", ats: Record<string, number>) => {
+const blocksOfLane = (
+  type: "interval" | "point",
+  ats: Record<string, number>,
+  isExpanded = false,
+) => {
   const entries = Object.entries(ats).map(([key, at]) => `entries.${key} = { at = ${at} }`);
   const source = `version = 1\nkind = "timeline"\n[shape.lane]\ntype = "${type}"\n${entries.join("\n")}`;
-  const { positions, lanes } = computeLayout(readTimeline(source));
+  const { positions, lanes } = computeLayout(readTimeline(source), isExpanded);
   const blocks = (lanes[0]?.blocks ?? []).map(({ entries, ...block }) => ({
     keys: entries.map(({ key }) => key).join("+"),
     ...block,
@@ -63,6 +67,18 @@ describe("intervals", () => {
       { keys: "c", start: 0.505, end: 1, canPassEnd: false, reserves: "text" },
     ]);
   });
+});
+
+test("expanded, every block reserves its text, and text at the end still goes past it", () => {
+  const reserves = (type: "interval" | "point", ats: Record<string, number>) =>
+    blocksOfLane(type, ats, true).blocks.map((block) => block.reserves);
+
+  expect(reserves("interval", { a: 0, b: 0.5, c: 0.505 })).toEqual(["text", "text", "text"]);
+  expect(reserves("point", { a: 0.5, b: 0.505, c: 0.55, d: 1 })).toEqual([
+    "text",
+    "text",
+    "text past the end",
+  ]);
 });
 
 test("positions include both ends of the timeline, once each and in order", () => {

@@ -1,15 +1,19 @@
-import baseCss from "./design-system/base.css?inline";
-import fontCss from "./design-system/font.css?inline";
-import variablesCss from "./design-system/variables.css?inline";
+import { releaseCanvas } from "./canvasLimits";
+import baseCss from "../design-system/base.css?inline";
+import fontCss from "../design-system/font.css?inline";
+import variablesCss from "../design-system/variables.css?inline";
 import sheetCss from "./ExportSheet.module.css?inline";
-import diagramCss from "./TimelineDiagram.module.css?inline";
+import diagramCss from "../TimelineDiagram.module.css?inline";
 
 const SVG_NAMESPACE = "http://www.w3.org/2000/svg";
-export const PNG_SCALE = 2;
 const FIXED_ROOT_FONT_SIZE = "16px";
 const FONT_URL = /url\(["']?([^"')]+\.woff2)["']?\)/g;
 
-export async function drawPng(sheet: HTMLElement): Promise<Blob> {
+export async function drawImage(
+  sheet: HTMLElement,
+  mimeType: string,
+  scale: number,
+): Promise<Blob> {
   const { svg, width, height } = await drawSvg(sheet);
   const image = new Image(width, height);
   // Chromium refuses to export a canvas that drew HTML from a blob URL.
@@ -17,14 +21,15 @@ export async function drawPng(sheet: HTMLElement): Promise<Blob> {
   await image.decode();
 
   const canvas = document.createElement("canvas");
-  canvas.width = width * PNG_SCALE;
-  canvas.height = height * PNG_SCALE;
+  canvas.width = width * scale;
+  canvas.height = height * scale;
   canvas.getContext("2d")?.drawImage(image, 0, 0, canvas.width, canvas.height);
   return new Promise((resolve, reject) => {
-    canvas.toBlob((png) => {
-      if (png) resolve(png);
-      else reject(new Error(`cannot draw a PNG of ${canvas.width} by ${canvas.height} pixels`));
-    }, "image/png");
+    canvas.toBlob((blob) => {
+      if (blob) resolve(blob);
+      else reject(new Error(`cannot draw an image of ${canvas.width} by ${canvas.height} pixels`));
+      releaseCanvas(canvas);
+    }, mimeType);
   });
 }
 
@@ -40,9 +45,6 @@ async function drawSvg(sheet: HTMLElement) {
   svg.style.fontSize = FIXED_ROOT_FONT_SIZE;
   svg.setAttribute("width", String(width));
   svg.setAttribute("height", String(height));
-  svg.dataset["colorScheme"] = matchMedia("(prefers-color-scheme: dark)").matches
-    ? "dark"
-    : "light";
   const style = document.createElementNS(SVG_NAMESPACE, "style");
   style.textContent = [baseCss, variablesCss, await embedFonts(fontCss), diagramCss, sheetCss].join(
     "\n",
@@ -55,7 +57,8 @@ async function drawSvg(sheet: HTMLElement) {
   return { svg: new XMLSerializer().serializeToString(svg), width, height };
 }
 
-function measure(sheet: HTMLElement) {
+/** The sheet's size in the file, in CSS pixels. */
+export function measure(sheet: HTMLElement) {
   const root = document.documentElement;
   const authorsFontSize = root.style.fontSize;
   root.style.fontSize = FIXED_ROOT_FONT_SIZE;

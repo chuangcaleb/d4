@@ -8,8 +8,12 @@ import { ErrorList } from "./design-system/ErrorList";
 import { LinkButton } from "./design-system/LinkButton";
 import { ScrollRegion } from "./design-system/ScrollRegion";
 import { Select } from "./design-system/Select";
-import { ExportForm } from "./ExportForm";
-import { ExportSheet } from "./ExportSheet";
+import { drawImage } from "./export/drawExport";
+import { ExportForm } from "./export/ExportForm";
+import { useExportOptions } from "./export/exportOptions";
+import { printDiagram } from "./export/printDiagram";
+import { useExportSheet } from "./export/useExportSheet";
+import { ExportSheet } from "./export/ExportSheet";
 import { FileMenu } from "./FileMenu";
 import { FitToSpace } from "./FitToSpace";
 import { goToError, SourceEditor } from "./SourceEditor";
@@ -36,9 +40,11 @@ export function App() {
   const exportPadding = isFit ? styles.exportAtFit : styles.exportAtActual;
   const zoom = isFit ? "Fit" : "Actual";
 
+  const exportOptions = useExportOptions();
+
   const editor = useRef<PrismEditor>(null);
   const errorsPane = useRef<HTMLElement>(null);
-  const exportSheet = useRef<HTMLDivElement>(null);
+  const exportSheet = useExportSheet();
   const fileButton = useRef<HTMLButtonElement>(null);
 
   const cappedCount = errors.length > MAX_ERROR_COUNT ? `${MAX_ERROR_COUNT}+` : errors.length;
@@ -46,6 +52,7 @@ export function App() {
 
   const openExport = () => {
     setIsExportFit(true);
+    exportOptions.reset(parsed.timeline?.title);
     changePanes.openExport();
   };
 
@@ -54,9 +61,14 @@ export function App() {
     fileButton.current?.focus();
   };
 
-  const findSheet = () => {
-    if (!exportSheet.current) throw new Error("there is no Diagram to export");
-    return exportSheet.current;
+  const draw = async (mimeType: string, scale: number) => {
+    if (!exportSheet.element) throw new Error("there is no Diagram to export");
+    return drawImage(exportSheet.element, mimeType, scale);
+  };
+
+  const print = async (name: string, scale: number) => {
+    const sheet = exportSheet.element;
+    if (sheet) await printDiagram(sheet, name, scale, await draw("image/png", scale));
   };
 
   const openErrors = () => {
@@ -125,7 +137,14 @@ export function App() {
           hidden={!shows("export")}
         >
           {lastValidNotice}
-          <ExportForm title={parsed.timeline?.title} findSheet={findSheet} />
+          <ExportForm
+            form={exportOptions.form}
+            options={exportOptions.options}
+            sheetSize={exportSheet.size}
+            collapsedCount={exportSheet.collapsedCount}
+            draw={draw}
+            print={print}
+          />
         </section>
       )}
       <div
@@ -150,7 +169,11 @@ export function App() {
             >
               <FitToSpace isFit={isFit} isCentered={isExporting}>
                 {isExporting ? (
-                  <ExportSheet ref={exportSheet} timeline={parsed.timeline} />
+                  <ExportSheet
+                    ref={exportSheet.ref}
+                    timeline={parsed.timeline}
+                    options={exportOptions.options}
+                  />
                 ) : (
                   <TimelineDiagram timeline={parsed.timeline} />
                 )}

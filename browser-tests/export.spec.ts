@@ -2,8 +2,8 @@ import { readFile } from "node:fs/promises";
 import { expect, test, type Page } from "@playwright/test";
 import {
   breakSource,
+  chooseExportOption,
   chooseExportView,
-  chooseFormat,
   chooseView,
   closeExport,
   credit,
@@ -14,13 +14,14 @@ import {
   errorNotice,
   errorsPane,
   exportButton,
+  exportOption,
   exportPane,
   fileButton,
   fileNameField,
   fixErrors,
-  formatSelect,
   headerTitle,
   isNarrow,
+  limitCanvasHeight,
   loadTemplate,
   menuItem,
   more,
@@ -29,6 +30,7 @@ import {
   roundedBox,
   source,
   startExport,
+  textFitProblems,
   title,
   viewList,
   viewSelect,
@@ -43,13 +45,18 @@ const STORY_CIRCLE = { width: 1540, lines: 9 };
 const withoutNativeDialog = (page: Page) =>
   page.addInitScript(() => Reflect.deleteProperty(window, "showSaveFilePicker"));
 
+const preview = (page: Page) => diagramPane(page).locator("[data-sheet]");
+
 async function downloadExport(page: Page) {
   const download = page.waitForEvent("download");
   await exportButton(page).click();
   const file = await download;
   const png = await readFile(await file.path());
-  const size = { width: png.readUInt32BE(16), height: png.readUInt32BE(20) };
-  return { name: file.suggestedFilename(), png, size };
+  const name = file.suggestedFilename();
+  const size = name.endsWith(".png")
+    ? { width: png.readUInt32BE(16), height: png.readUInt32BE(20) }
+    : await (await decode(page, png)).evaluate(({ width, height }) => ({ width, height }));
+  return { name, png, size };
 }
 
 const decode = (page: Page, png: Buffer) =>
@@ -119,6 +126,230 @@ for (const colorScheme of ["light", "dark"] as const) {
     expect(found).toEqual({ corners: [opaqueSheet, opaqueSheet], ...STORY_CIRCLE });
   });
 }
+
+const cornerColour = async (page: Page, png: Buffer) =>
+  (await decode(page, png)).evaluate(({ data }) => Array.from(data.subarray(0, 4)));
+
+for (const [theme, chosen] of [
+  ["light", "Dark"],
+  ["dark", "Light"],
+] as const) {
+  test(`choosing ${chosen} colours in a ${theme} browser changes the preview and the file`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ colorScheme: theme });
+    await startExport(page);
+    await expect(exportOption(page, "Colours")).not.toHaveText(new RegExp(chosen));
+    await chooseExportOption(page, "Colours", chosen);
+
+    const colorScheme = chosen === "Dark" ? "dark" : "light";
+    const { sheet } = colours[colorScheme];
+    const { png } = await downloadExport(page);
+    expect(await cornerColour(page, png)).toEqual([...sheet, 255]);
+
+    if (isNarrow(page)) await chooseExportView(page, "Diagram");
+    await expect(preview(page)).toHaveCSS("background-color", `rgb(${sheet.join(", ")})`);
+  });
+}
+
+test("Margin sets the space around the Diagram, and keeps the blue sheet", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "light" });
+  await startExport(page);
+  const normal = await downloadExport(page);
+
+  for (const [margin, pixels] of [
+    ["Narrow", 12],
+    ["Wide", 48],
+  ] as const) {
+    await chooseExportOption(page, "Margin", margin);
+    const { png, size } = await downloadExport(page);
+    const extra = (pixels - MARGIN) * 2 * PNG_SCALE;
+    expect(size).toEqual({
+      width: normal.size.width + extra,
+      height: normal.size.height + extra,
+    });
+    expect(await cornerColour(page, png)).toEqual([...colours.light.sheet, 255]);
+  }
+});
+
+test("hiding the title removes it from the preview and the file", async ({ page }) => {
+  await startExport(page);
+  const shown = await downloadExport(page);
+  await chooseExportOption(page, "Title", "Hide");
+  await expect(preview(page).getByRole("heading", { level: 2 })).toHaveCount(0);
+  expect((await downloadExport(page)).size.height).toBeLessThan(shown.size.height);
+});
+
+const collapsedNote = (page: Page) => exportPane(page).getByText(/collapsed/);
+
+test("Expanded shows every Entry's whole text, and the note about collapsed ones goes", async ({
+  page,
+}) => {
+  await source(page).fill(CROWDED.replace("at = 0.1 }", "at = 0.01 }"));
+  await startExport(page);
+  await expect(collapsedNote(page)).toHaveText(
+    "2 entries are collapsed. Choose Expanded to show all text.",
+  );
+  const collapsed = await downloadExport(page);
+
+  await chooseExportOption(page, "Text", "Expanded");
+  await expect(collapsedNote(page)).toBeHidden();
+  const expanded = await downloadExport(page);
+  expect(expanded.size.height).toBeGreaterThan(collapsed.size.height * 2);
+
+  if (isNarrow(page)) await chooseExportView(page, "Diagram");
+  await expect.poll(() => textFitProblems(page)).toEqual([]);
+  expect(
+    await preview(page)
+      .locator("p")
+      .evaluateAll((texts) => texts.filter((p) => p.scrollHeight > p.clientHeight + 1).length),
+  ).toBe(0);
+});
+
+test("the note counts the collapsed Entries, and is absent when none are", async ({ page }) => {
+  await source(page).fill(CROWDED.replaceAll(/"A long story[^"]*"/g, '"Short."'));
+  await startExport(page);
+  await expect(collapsedNote(page)).toBeHidden();
+  await closeExport(page).click();
+
+  await source(page).fill(CROWDED.replace(/"A long story in a long act[^"]*"/, '"Short."'));
+  await startExport(page);
+  await expect(collapsedNote(page)).toHaveText(
+    "1 entry is collapsed. Choose Expanded to show all text.",
+  );
+});
+
+const shownSize = async (page: Page) => {
+  const text = await exportPane(page)
+    .getByText(/× \d+ pixels$/)
+    .textContent();
+  const [, width, height] = text?.match(/(\d+) × (\d+) pixels/) ?? [];
+  return { width: Number(width), height: Number(height) };
+};
+
+test("Size multiplies the image's pixels, and the shown size is the file's", async ({ page }) => {
+  await startExport(page);
+  await expect(exportOption(page, "Size")).toHaveText(/2×/);
+  const double = await downloadExport(page);
+  await expect.poll(() => shownSize(page)).toEqual(double.size);
+
+  for (const scale of [1, 3]) {
+    await chooseExportOption(page, "Size", `${scale}×`);
+    const { size } = await downloadExport(page);
+    expect(size).toEqual({
+      width: (double.size.width / PNG_SCALE) * scale,
+      height: (double.size.height / PNG_SCALE) * scale,
+    });
+    await expect.poll(() => shownSize(page)).toEqual(size);
+  }
+});
+
+test("JPEG saves a .jpg on the blue sheet", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "light" });
+  await startExport(page);
+  await chooseExportOption(page, "Format", "JPEG");
+
+  const { name, png: jpeg } = await downloadExport(page);
+  expect(name).toBe("star-wars-a-new-hope.jpg");
+  expect(jpeg.subarray(0, 3)).toEqual(Buffer.from([0xff, 0xd8, 0xff]));
+  const corner = await cornerColour(page, jpeg);
+  for (const [channel, value] of colours.light.sheet.entries()) {
+    expect(Math.abs((corner[channel] ?? 0) - value)).toBeLessThanOrEqual(3);
+  }
+});
+
+test("sizes the browser can't draw are disabled, and the next largest is used", async ({
+  page,
+}) => {
+  await startExport(page);
+  const { size } = await downloadExport(page);
+  await closeExport(page).click();
+
+  await limitCanvasHeight(page, size.height - 1);
+  await source(page).press("ControlOrMeta+End");
+  await startExport(page);
+  await chooseExportOption(page, "Margin", "Wide");
+  await expect(exportOption(page, "Size")).toHaveText(/1×/);
+  await exportOption(page, "Size").click();
+  await expect(page.getByRole("option", { name: "3×" })).toBeDisabled();
+  await page.getByRole("option", { name: "3×" }).click({ force: true });
+  await page.keyboard.press("Escape");
+  await expect(exportOption(page, "Size")).toHaveText(/1×/);
+});
+
+test("a Diagram too large at every size says so and can't be exported", async ({ page }) => {
+  await limitCanvasHeight(page, 100);
+  await startExport(page);
+  await expect(exportPane(page)).toContainText(
+    "too large for this browser. Choose a narrower Margin.",
+  );
+  await expect(exportPane(page)).toContainText(/\d+ × \d+ pixels/);
+  await expect(exportButton(page)).toBeDisabled();
+});
+
+test("a browser that throws past its canvas limit is treated as too large", async ({ page }) => {
+  await page.evaluate(() => {
+    CanvasRenderingContext2D.prototype.getImageData = () => {
+      throw new DOMException("too large");
+    };
+  });
+  await startExport(page);
+  await expect(exportPane(page)).toContainText("too large for this browser");
+});
+
+test("a failed drawing says so, until an option changes", async ({ page }) => {
+  await page.evaluate(() => {
+    HTMLCanvasElement.prototype.toBlob = (done) => done(null);
+  });
+  await startExport(page);
+  await exportButton(page).click();
+  const alert = exportPane(page).getByRole("alert");
+  await expect(alert).toHaveText("Couldn't make the image. Try a smaller Size.");
+  await chooseExportOption(page, "Size", "1×");
+  await expect(alert).toBeHidden();
+  await exportButton(page).click();
+  await expect(alert).toHaveText("Couldn't make the image.");
+});
+
+test("a very tall Expanded image is drawn from top to bottom at the largest size offered", async ({
+  page,
+}) => {
+  test.slow();
+  const long = "A long story in a very short act. ".repeat(6);
+  await source(page).fill(
+    CROWDED.replace("at = 0.1 }", "at = 0.005 }").replace(
+      /acts.tight = "[^"]*"/,
+      `acts.tight = "${long}"`,
+    ),
+  );
+  await startExport(page);
+  await chooseExportOption(page, "Text", "Expanded");
+  await exportOption(page, "Size").click();
+  await page.getByRole("option", { disabled: false }).last().click();
+  const { png, size } = await downloadExport(page);
+  expect(size.height).toBeGreaterThan(16_000);
+
+  // Only the two ends are decoded: a canvas for the whole file may be past the browser's limit.
+  const inked = await page.evaluate(async (base64) => {
+    const image = new Image();
+    image.src = `data:image/png;base64,${base64}`;
+    await image.decode();
+    const strip = 200;
+    return [0, image.height - strip].map((top) => {
+      const canvas = new OffscreenCanvas(image.width, strip);
+      const context = canvas.getContext("2d");
+      if (!context) throw new Error("no canvas");
+      context.drawImage(image, 0, -top);
+      const { data } = context.getImageData(0, 0, image.width, strip);
+      let count = 0;
+      for (let at = 0; at < data.length; at += 4) {
+        if ([0, 1, 2].some((c) => Math.abs((data[c] ?? 0) - (data[at + c] ?? 0)) > 40)) count++;
+      }
+      return count;
+    });
+  }, png.toString("base64"));
+  for (const count of inked) expect(count).toBeGreaterThan(100);
+});
 
 const CROWDED_IN_TWO_ALPHABETS = `meta.title = "Łódź"\n${CROWDED.replace("A long story in a long act", "Zażółć gęślą jaźń")}`;
 
@@ -376,7 +607,7 @@ test.describe("with a native save dialog", () => {
   });
 
   test("a PDF goes to the print dialog, named from the title", async ({ page }) => {
-    await chooseFormat(page, "PDF");
+    await chooseExportOption(page, "Format", "PDF");
     await recordPrinting(page);
     page.on("dialog", () => {
       throw new Error("no file to pick");
@@ -418,7 +649,7 @@ test("a PDF export asks to print the Diagram alone, and leaves the Export pane a
   page,
 }) => {
   await startExport(page);
-  await chooseFormat(page, "PDF");
+  await chooseExportOption(page, "Format", "PDF");
   await recordPrinting(page);
   const title = await page.title();
   await exportButton(page).click();
@@ -436,7 +667,7 @@ test("a PDF export asks to print the Diagram alone, and leaves the Export pane a
   );
 
   await page.emulateMedia({ media: "screen" });
-  await expect(formatSelect(page)).toHaveText(/PDF/);
+  await expect(exportOption(page, "Format")).toHaveText(/PDF/);
   await expect(fileNameField(page)).toHaveValue("star-wars-a-new-hope");
 
   // Phones can say they've finished printing before the preview is drawn.
@@ -452,7 +683,7 @@ test("a PDF export asks to print the Diagram alone, and leaves the Export pane a
 
 test("clicking Export twice asks to print once", async ({ page }) => {
   await startExport(page);
-  await chooseFormat(page, "PDF");
+  await chooseExportOption(page, "Format", "PDF");
   await recordPrinting(page);
   await exportButton(page).dblclick();
   await expect(askedToPrint(page)).toBeAttached();
@@ -460,9 +691,16 @@ test("clicking Export twice asks to print once", async ({ page }) => {
   await expect(page.locator("body")).toHaveAttribute("data-prints", "1");
 });
 
+test("a PDF has no Size to choose", async ({ page }) => {
+  await startExport(page);
+  await expect(exportOption(page, "Size")).toBeVisible();
+  await chooseExportOption(page, "Format", "PDF");
+  await expect(exportOption(page, "Size")).toHaveCount(0);
+});
+
 test("the File name field names the print job", async ({ page }) => {
   await startExport(page);
-  await chooseFormat(page, "PDF");
+  await chooseExportOption(page, "Format", "PDF");
   await expect(fileNameField(page)).toHaveAccessibleDescription(".pdf");
   await fileNameField(page).fill("My-story.pdf");
   await recordPrinting(page);
@@ -475,7 +713,7 @@ test("a tall Diagram prints on one page of its own size", async ({ page, browser
   await loadTemplate(page, "Save the Cat");
   await expect(headerTitle(page)).toHaveText(/Save the Cat/);
   await startExport(page);
-  await chooseFormat(page, "PDF");
+  await chooseExportOption(page, "Format", "PDF");
   await recordPrinting(page);
   await exportButton(page).click();
   await expect(askedToPrint(page)).toBeAttached();

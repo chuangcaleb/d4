@@ -1,4 +1,3 @@
-import { drawPng, PNG_SCALE } from "./drawExport";
 import styles from "./printDiagram.module.css";
 
 let discardLast: (() => void) | undefined;
@@ -13,8 +12,7 @@ export function discardPrintout() {
  * Prints the Diagram alone, as one image so it scales to a page unsplit. PNG, because WebKit can't
  * shrink the SVG. Not removed on `afterprint`, which phones can fire before drawing the preview.
  */
-export async function printDiagram(sheet: HTMLElement, name: string) {
-  const png = await drawPng(sheet);
+export async function printDiagram(sheet: HTMLElement, name: string, scale: number, png: Blob) {
   const image = new Image();
   image.src = URL.createObjectURL(png);
   image.alt = "Diagram";
@@ -25,9 +23,9 @@ export async function printDiagram(sheet: HTMLElement, name: string) {
   discardPrintout();
   const printout = document.createElement("div");
   printout.className = styles.printout ?? "";
-  // Page of the Diagram's size, so no white paper around it.
+  // A page of the Diagram's size, so no white paper around it. WebKit ignores this.
   const page = document.createElement("style");
-  page.textContent = `@page { size: ${image.naturalWidth / PNG_SCALE}px ${image.naturalHeight / PNG_SCALE}px; margin: 0; }`;
+  page.textContent = `@page { size: ${image.naturalWidth / scale}px ${image.naturalHeight / scale}px; margin: 0; }`;
   printout.append(page, image);
   document.body.append(printout);
   const pageTitle = document.title;

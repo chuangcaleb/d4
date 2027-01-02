@@ -1,0 +1,48 @@
+.form {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: var(--d4-space-m) var(--d4-space-l);
+  align-items: center;
+  max-inline-size: var(--d4-form-max);
+}
+
+.form > * {
+  grid-column: 1 / -1;
+}
+
+.form > div {
+  display: grid;
+  grid-template-columns: subgrid;
+  align-items: center;
+  gap: 0 var(--d4-space-l);
+}
+
+.note,
+.error {
+  margin: 0;
+  font-family: var(--d4-font-ui);
+  font-size: var(--d4-font-size-small);
+}
+
+.form output {
+  grid-column: 2;
+}
+
+.form output:not(:empty) {
+  margin-block-start: var(--d4-space-xs);
+}
+
+.note {
+  color: var(--d4-color-muted);
+}
+
+.error {
+  color: var(--d4-color-error);
+}
+
+.rule {
+  inline-size: 100%;
+  margin-block: var(--d4-space-m);
+  border: 0;
+  border-block-start: var(--d4-line-size) solid var(--d4-color-line);
+}

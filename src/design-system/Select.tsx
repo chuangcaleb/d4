@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { Select as Base } from "@base-ui/react/select";
 import { Button } from "./Button";
 import popup from "./popup.module.css";
@@ -6,27 +7,44 @@ import styles from "./Select.module.css";
 interface SelectProps<Option extends string> {
   label: string;
   options: readonly Option[];
+  disabledOptions?: readonly Option[] | undefined;
   value: Option;
   onChange: (option: Option) => void;
-  /** As a form field, with its label above it. */
-  showsLabel?: boolean;
   defaultOpen?: boolean;
+  hint?: ReactNode;
   modal?: boolean;
+  hasVisibleLabel?: boolean;
 }
 
 export function Select<Option extends string>({
   label,
   options,
+  disabledOptions = [],
   onChange,
-  showsLabel = false,
+  hasVisibleLabel = false,
+  hint,
   ...rootProps
 }: SelectProps<Option>) {
-  const select = (
+  const trigger = (
+    <Base.Trigger
+      render={<Button className={hasVisibleLabel ? styles.bordered : undefined} />}
+      aria-label={hasVisibleLabel ? undefined : label}
+    >
+      <Base.Value />
+      <Base.Icon>▾</Base.Icon>
+    </Base.Trigger>
+  );
+  return (
     <Base.Root {...rootProps} onValueChange={(option) => option !== null && onChange(option)}>
-      <Base.Trigger render={<Button />} aria-label={label}>
-        <Base.Value />
-        <Base.Icon>▾</Base.Icon>
-      </Base.Trigger>
+      {hasVisibleLabel ? (
+        <div className={styles.field}>
+          <Base.Label>{label}</Base.Label>
+          {trigger}
+          {hint}
+        </div>
+      ) : (
+        trigger
+      )}
       <Base.Portal>
         <Base.Positioner
           className={popup.positioner}
@@ -40,7 +58,8 @@ export function Select<Option extends string>({
                 key={option}
                 value={option}
                 className={popup.item}
-                onClick={() => onChange(option)}
+                disabled={disabledOptions.includes(option)}
+                onClick={() => disabledOptions.includes(option) || onChange(option)}
               >
                 <Base.ItemText>{option}</Base.ItemText>
                 <Base.ItemIndicator className={styles.check}>✓</Base.ItemIndicator>
@@ -50,13 +69,5 @@ export function Select<Option extends string>({
         </Base.Positioner>
       </Base.Portal>
     </Base.Root>
-  );
-  if (!showsLabel) return select;
-  return (
-    <div className={styles.field}>
-      {/* The trigger already carries the label as its name. */}
-      <span aria-hidden="true">{label}</span>
-      {select}
-    </div>
   );
 }

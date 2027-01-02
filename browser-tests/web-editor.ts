@@ -86,16 +86,16 @@ export const viewList = (page: Page) => page.getByRole("listbox");
 export const viewOption = (page: Page, view: View) =>
   page.getByRole("option", { name: view, exact: true });
 
-async function chooseFromList(page: Page, select: Locator, name: string) {
-  await select.click();
+async function chooseFromViewList(page: Page, name: string) {
+  await viewSelect(page).click();
   await page.getByRole("option", { name, exact: true }).click();
   await expect(viewList(page)).toBeHidden();
 }
 
-export const chooseView = (page: Page, view: View) => chooseFromList(page, viewSelect(page), view);
+export const chooseView = (page: Page, view: View) => chooseFromViewList(page, view);
 
 export const chooseExportView = (page: Page, view: "Export" | "Diagram") =>
-  chooseFromList(page, viewSelect(page), view);
+  chooseFromViewList(page, view);
 
 export async function openFile(page: Page, path: string) {
   const chooser = page.waitForEvent("filechooser");
@@ -112,14 +112,17 @@ export const exportPane = (page: Page) => page.getByRole("region", { name: "Expo
 export const exportButton = (page: Page) =>
   exportPane(page).getByRole("button", { name: "Export", exact: true });
 
+export const exportOption = (page: Page, label: string) =>
+  exportPane(page).getByRole("combobox", { name: label, exact: true });
+
+export async function chooseExportOption(page: Page, label: string, choice: string) {
+  await exportOption(page, label).click();
+  await page.getByRole("option", { name: choice, exact: true }).click();
+  await expect(viewList(page)).toBeHidden();
+}
+
 export const closeExport = (page: Page) =>
   page.getByRole("button", { name: "Close export", exact: true });
-
-export const formatSelect = (page: Page) =>
-  exportPane(page).getByRole("combobox", { name: "Format", exact: true });
-
-export const chooseFormat = (page: Page, format: "PNG" | "PDF") =>
-  chooseFromList(page, formatSelect(page), format);
 
 export const fileNameField = (page: Page) =>
   exportPane(page).getByRole("textbox", { name: "File name", exact: true });
@@ -214,3 +217,12 @@ export const textFitProblems = (page: Page) =>
         return problems;
       });
     });
+
+/** Makes the browser fail to draw on canvases taller than this, as it does past its limit. */
+export const limitCanvasHeight = (page: Page, limit: number) =>
+  page.evaluate((limit) => {
+    const { getImageData } = CanvasRenderingContext2D.prototype;
+    CanvasRenderingContext2D.prototype.getImageData = function (...area) {
+      return this.canvas.height > limit ? new ImageData(1, 1) : getImageData.apply(this, area);
+    };
+  }, limit);

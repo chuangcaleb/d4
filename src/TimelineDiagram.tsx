@@ -22,14 +22,18 @@ interface TimelineDiagramProps {
   timeline: Timeline;
   hasCredit?: boolean;
   hasMore?: boolean;
+  isExpanded?: boolean;
+  hasTitle?: boolean;
 }
 
 export function TimelineDiagram({
   timeline,
   hasCredit = true,
   hasMore = true,
+  isExpanded = false,
+  hasTitle = true,
 }: TimelineDiagramProps) {
-  const layout = computeLayout(timeline);
+  const layout = computeLayout(timeline, isExpanded);
   const grid = gridRows(layout.positions);
   const style = {
     "--line-height": `${LINE_HEIGHT_REM}rem`,
@@ -39,7 +43,7 @@ export function TimelineDiagram({
   } satisfies CSSProperties;
   return (
     <div className={hasMore ? styles.diagram : `${styles.diagram} ${styles.withoutMore}`}>
-      {timeline.title && <h2 className={styles.title}>{timeline.title}</h2>}
+      {hasTitle && timeline.title && <h2 className={styles.title}>{timeline.title}</h2>}
       <div className={styles.timeline} style={style}>
         {layout.lanes.map(({ lane, blocks }, index) => (
           <LaneDiagram
@@ -48,6 +52,7 @@ export function TimelineDiagram({
             blocks={blocks}
             grid={grid}
             column={`lane${index}`}
+            isExpanded={isExpanded}
           />
         ))}
         {hasCredit && <p className={styles.credit}>Made with d4.chuangcaleb.com</p>}
@@ -89,17 +94,25 @@ function LaneDiagram({
   blocks,
   grid,
   column,
+  isExpanded,
 }: {
   lane: Lane;
   blocks: Block[];
   grid: Grid;
   column: string;
+  isExpanded: boolean;
 }) {
   return (
     <section className={styles.lane} data-type={lane.type} style={{ gridColumn: column }}>
       <h3 className={styles.laneLabel}>{lane.label}</h3>
       {blocks.map((block) => (
-        <InvisibleSizer key={block.start} type={lane.type} block={block} grid={grid} />
+        <InvisibleSizer
+          key={block.start}
+          type={lane.type}
+          block={block}
+          grid={grid}
+          isExpanded={isExpanded}
+        />
       ))}
       <ol>
         {blocks.map((block) => (
@@ -108,6 +121,7 @@ function LaneDiagram({
             type={lane.type}
             entries={block.entries}
             gridRow={block.canPassEnd ? grid.areaPastEnd(block) : grid.area(block)}
+            isExpanded={isExpanded}
           />
         ))}
       </ol>
@@ -126,10 +140,21 @@ function LaneDiagram({
   );
 }
 
-function InvisibleSizer({ type, block, grid }: { type: Lane["type"]; block: Block; grid: Grid }) {
+function InvisibleSizer({
+  type,
+  block,
+  grid,
+  isExpanded,
+}: {
+  type: Lane["type"];
+  block: Block;
+  grid: Grid;
+  isExpanded: boolean;
+}) {
   if (block.reserves === "nothing") return null;
   const isPastEnd = block.reserves === "text past the end";
-  const maxLines = block.reserves === "labels" ? 0 : isPastEnd ? undefined : MIN_TEXT_LINES;
+  const showsAll = isExpanded || isPastEnd;
+  const maxLines = block.reserves === "labels" ? 0 : showsAll ? undefined : MIN_TEXT_LINES;
   return (
     <div
       className={`${styles.reserved} ${styles[type]}`}
@@ -146,10 +171,12 @@ function VisibleBlock({
   type,
   entries,
   gridRow,
+  isExpanded,
 }: {
   type: Lane["type"];
   entries: Entry[];
   gridRow: string;
+  isExpanded: boolean;
 }) {
   const availableSpace = useRef<HTMLLIElement>(null);
   const [fit, setFit] = useState<{ lines: number; isCollapsible: boolean }[]>([]);
@@ -157,7 +184,7 @@ function VisibleBlock({
 
   useLayoutEffect(() => {
     const space = availableSpace.current;
-    if (!space) return;
+    if (!space || isExpanded) return;
     const measure = () => setFit(fitText(space));
     measure();
     const observer = new ResizeObserver(measure);
@@ -166,8 +193,9 @@ function VisibleBlock({
     for (const text of space.querySelectorAll(`.${styles.heading}, summary`))
       observer.observe(text);
     return () => observer.disconnect();
-  }, [entries]);
+  }, [entries, isExpanded]);
 
+  const fitted = isExpanded ? [] : fit;
   return (
     <li ref={availableSpace} className={styles[type]} style={{ gridRow }}>
       <div className={styles.block}>
@@ -175,8 +203,8 @@ function VisibleBlock({
           <EntryText
             key={entry.key}
             entry={entry}
-            maxLines={fit[index]?.lines}
-            isCollapsible={Boolean(entry.text) && fit[index]?.isCollapsible}
+            maxLines={fitted[index]?.lines}
+            isCollapsible={Boolean(entry.text) && fitted[index]?.isCollapsible}
             blockName={blockName}
           />
         ))}
@@ -216,7 +244,7 @@ function EntryText({
   blockName?: string;
 }) {
   return (
-    <div className={styles.entry}>
+    <div className={styles.entry} data-collapsed={isCollapsible || undefined}>
       <div className={styles.heading}>
         <h4>{entry.label}</h4>{" "}
         {isCollapsible && maxLines === 0 && <span className={styles.fullyCollapsed}>…</span>}

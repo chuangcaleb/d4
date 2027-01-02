@@ -31,19 +31,10 @@ function ExampleItems() {
   );
 }
 
-function ExampleSelect({
-  label,
-  startsOpen = false,
-  showsLabel = false,
-}: {
-  label: string;
-  startsOpen?: boolean;
-  showsLabel?: boolean;
-}) {
+function ExampleSelect({ label, startsOpen = false }: { label: string; startsOpen?: boolean }) {
   const [value, setValue] = useState("Second option");
   return (
     <Select
-      showsLabel={showsLabel}
       label={label}
       options={["First option", "Second option", "Third option"]}
       value={value}
@@ -115,7 +106,16 @@ function Gallery() {
         </Example>
         <Example state="Closed. Arrow keys or the pointer highlight an option.">
           <ExampleSelect label="Select" />
-          <ExampleSelect label="Select with its label" showsLabel />
+        </Example>
+        <Example state="As a form field, with one option disabled.">
+          <Select
+            label="Size"
+            hasVisibleLabel
+            options={["1×", "2×", "3×"]}
+            disabledOptions={["3×"]}
+            value="2×"
+            onChange={nothing}
+          />
         </Example>
       </Component>
 
@@ -131,6 +131,9 @@ function Gallery() {
         </Example>
         <Example state="A pane's main action.">
           <PrimaryButton>Primary button</PrimaryButton>
+        </Example>
+        <Example state="A main action that can't be taken.">
+          <PrimaryButton disabled>Primary button</PrimaryButton>
         </Example>
         <Example state="The page's main action, a link.">
           <PrimaryLink href="#link">Primary link</PrimaryLink>

@@ -53,12 +53,13 @@ test("the diagram's headings go from title to Lanes to Entries", async ({ page }
   await expect(entry(page, "Hook")).toBeVisible();
 });
 
-test("a timeline without a title is untitled in the header only", async ({ page }) => {
+test("a timeline without a title is untitled in the header and tab only", async ({ page }) => {
   await source(page).fill(UNTITLED);
   await showDiagram(page);
 
   await expect(entry(page, "Opening")).toBeVisible();
   await expect(headerTitle(page)).toHaveText("Untitled timeline");
+  await expect(page).toHaveTitle("Untitled timeline");
   await expect(title(page)).toHaveCount(0);
 });
 

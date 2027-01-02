@@ -45,11 +45,32 @@ test("a relative position suggests only intervals, from any lane", () => {
   expect(textsAt(`${SHAPE}entries.end = { at.start = "|" }\n`)).toEqual(["acts.one", "acts.two"]);
 });
 
+test("preset suggests each preset's ID, with its display name", () => {
+  expect(suggestAt("preset = |")?.options).toMatchObject([
+    { label: "story_circle@1", insert: '"story_circle@1"', detail: "Story Circle" },
+    { label: "save_the_cat@1", insert: '"save_the_cat@1"', detail: "Save the Cat" },
+  ]);
+});
+
+const PRESET = 'preset = "story_circle@1"\n';
+
+test("data suggests a preset's entries without text", () => {
+  const written = ["you", "go", "search", "find", "take", "return"];
+  const data = written.map((key) => `story_circle.${key} = "Hi"\n`).join("");
+  expect(suggestAt(`${PRESET}[data]\n${data}s|`)?.options).toMatchObject([
+    { icon: "interval", label: "story_circle.need", detail: "Need" },
+    { icon: "interval", label: "story_circle.change", detail: "Change" },
+  ]);
+});
+
 const LANE = '[shape.acts]\ntype = "point"\n';
 
 test.each([
   ["at the top", "version = 1\n|", ["kind", "meta.title", "preset", "shape", "data"]],
+  ["above a shape", `|\n${SHAPE}`, ["version", "kind", "meta.title", "shape", "data"]],
+  ["below a preset", `${PRESET}|`, ["version", "kind", "meta.title", "data"]],
   ["in a header", "[|]\n[data]\n", ["shape"]],
+  ["in a header below a preset", `${PRESET}[|]`, ["data"]],
   ["in a lane with entries", `${LANE}entries.a = { at = 0 }\n|\n`, ["label", "entries"]],
   ["before a comment", "[shape.acts]\nt| # note\n", ["type", "label", "entries"]],
   ["in an entry", `${LANE}entries.a = { | }`, ["at", "label"]],

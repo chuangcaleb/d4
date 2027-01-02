@@ -26,6 +26,12 @@ export const presets: Preset[] = [
   },
 ];
 
+export function newestPresets(): Preset[] {
+  return presets.filter(
+    ({ name, version }) => !presets.some((other) => other.name === name && other.version > version),
+  );
+}
+
 export function presetId({ name, version }: Preset): string {
   return `${name}@${version}`;
 }

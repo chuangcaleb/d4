@@ -16,6 +16,7 @@ test("the File menu holds the file actions, the Templates, then the About Page",
     "Open…",
     "Save as…",
     "Export diagram…",
+    "Expand preset",
     "Story Circle",
     "Save the Cat",
     "About d4",
@@ -66,7 +67,7 @@ for (const [way, close] of Object.entries(closings)) {
 test("a Template is chosen by keyboard, and focus returns to File", async ({ page }) => {
   await openFileMenuByKeyboard(page);
 
-  for (let step = 0; step < 4; step++) await page.keyboard.press("ArrowDown");
+  for (let step = 0; step < 5; step++) await page.keyboard.press("ArrowDown");
   await expect(menuItem(page, "Save the Cat")).toBeFocused();
   await page.keyboard.press("Enter");
 

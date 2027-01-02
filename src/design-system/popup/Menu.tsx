@@ -11,6 +11,7 @@ interface MenuProps {
   defaultOpen?: boolean;
   /** Set to false to leave the rest of the page usable while open. */
   modal?: boolean;
+  onOpenChange?: (isOpen: boolean) => void;
 }
 
 /** A button that opens a list of actions. */

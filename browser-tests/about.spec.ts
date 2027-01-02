@@ -16,6 +16,7 @@ test.describe("a new visitor", () => {
   test("sees the About Page once, then the web editor", async ({ page }) => {
     await page.goto("/");
     await expect(page).toHaveURL("/about");
+    await expect(page).toHaveTitle("d4: data-driven drama diagrams");
     await expect(heading(page)).toBeVisible();
 
     await page.goto("/");

@@ -1,7 +1,8 @@
 /** prism-react-editor keeps its DOM internal: re-check these fixes on upgrade. */
 import type { PrismEditor } from "prism-react-editor";
 
-/** While composing, Enter and arrows pick characters. Safari marks the confirming Enter 229. */
+/** While composing, Enter and arrows pick characters. Safari marks the confirming Enter 229.
+ * Textarea listeners run too late, so capture on the container. */
 export function leaveKeysToComposition({ container }: PrismEditor) {
   if (!container) return;
   const stop = (event: KeyboardEvent) => {

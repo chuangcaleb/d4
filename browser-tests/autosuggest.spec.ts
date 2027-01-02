@@ -88,9 +88,10 @@ test("a phone keyboard's composed words open the list", async ({ page, browserNa
 test("leaving the editor right after a composed word keeps the list closed", async ({ page }) => {
   await typeAfter(page, LANE, "t");
   await page.keyboard.press("Escape");
-  await source(page).evaluate((textarea) => {
+  await source(page).evaluate(async (textarea) => {
     textarea.dispatchEvent(new InputEvent("input", { inputType: "insertCompositionText" }));
     textarea.blur();
+    await new Promise((resolve) => setTimeout(resolve));
   });
 
   await expect(suggestions(page)).toBeHidden();

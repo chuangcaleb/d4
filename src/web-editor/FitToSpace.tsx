@@ -20,6 +20,8 @@ export function FitToSpace({ isFit, isCentered = false, children }: FitToSpacePr
 function keepFitting(content: HTMLElement | null) {
   if (!content?.parentElement) return;
   const space = content.parentElement;
+  // iOS can keep the old scroll offset once nothing overflows: https://webkit.org/b/228898
+  space.parentElement?.scrollTo(0, 0);
   const observer = new ResizeObserver(() => {
     const scale = Math.min(
       1,
